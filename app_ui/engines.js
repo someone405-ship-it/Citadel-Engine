@@ -37,7 +37,7 @@
     }
     if (!engine.available) {
       const env = ({unity:'LUMA_UNITY',unreal:'LUMA_UNREAL',godot:'LUMA_GODOT',blender:'LUMA_BLENDER',gamemaker:'LUMA_GAMEMAKER',o3de:'LUMA_O3DE',roblox:'LUMA_ROBLOX_STUDIO',maya:'LUMA_MAYA',houdini:'LUMA_HOUDINI',cinema4d:'LUMA_C4D',vscode:'LUMA_VSCODE',ollama:'LUMA_OLLAMA_URL'})[id];
-      window.alert(`${engine.name} was not detected. Set ${env} to the full executable path, then restart Luma and refresh discovery.`);
+      window.alert(`${engine.name} was not detected. Set ${env} to the full executable path, then restart Citadel Engine and refresh discovery.`);
       return;
     }
     const button = grid.querySelector(`[data-engine="${id}"]`);
