@@ -2,24 +2,13 @@
   "mcpServers": {
     "roblox": {
       "command": "python",
-      "args": [
-        "launch_studio_mcp.py"
-      ],
+      "args": ["launch_studio_mcp.py"],
       "description": "Roblox Studio MCP via StudioMCP.exe discovery"
     },
     "citadel": {
       "command": "python",
-      "args": [
-        "citadel_mcp_server.py"
-      ],
-      "description": "Citadel Engine local tools (vault, Sculta, VoiceStudio bridge)"
-    },
-    "voicestudio": {
-      "url": "http://127.0.0.1:3900/mcp/",
-      "headers": {
-        "X-OmniVoice-Client-Id": "citadel-engine"
-      },
-      "description": "VoiceStudio local MCP — open VoiceStudio first (TTS, clone, transcribe, SFX via Citadel bridge)"
+      "args": ["citadel_mcp_server.py"],
+      "description": "Citadel Engine local tools (vault, Sculta, feature tree)"
     },
     "figma": {
       "url": "https://mcp.figma.com/mcp",
@@ -29,7 +18,6 @@
   "product": "Citadel Engine",
   "version": "1.0.0",
   "studioMcpPort": 13469,
-  "voiceStudioPort": 3900,
   "providers": {
     "defaultArchitect": "claude",
     "defaultBuilder": "chatgpt"
@@ -41,9 +29,6 @@
     "preferredEndpoint": "https://mcp.figma.com/mcp",
     "desktopEndpoint": "http://127.0.0.1:3845/mcp",
     "skill": "figma-to-roblox-ui",
-    "partners": [
-      "figbloxui",
-      "uilint"
-    ]
+    "partners": ["figbloxui", "uilint"]
   }
 }

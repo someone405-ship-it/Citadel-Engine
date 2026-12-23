@@ -15,7 +15,7 @@ INJECT_SNIPPET = (
     b'\n<link rel="stylesheet" href="/citadel-engine-theme.css" />\n'
     b'<script src="/citadel-branding.js" defer></script>\n'
     b'<script src="/agent-mode-bar.js" defer></script>\n'
-    b'<script src="/voicestudio-panel.js" defer></script>\n'
+    b'<script src="/feature-tree.js" defer></script>\n'
 )
 
 
@@ -44,7 +44,7 @@ def _read_json_body(handler) -> dict:
         return {}
 
 
-def _patch_voicestudio_api(citadel_app) -> None:
+def _patch_localhost_api(citadel_app) -> None:
     handler_cls = None
     for name in dir(citadel_app):
         obj = getattr(citadel_app, name)
@@ -55,19 +55,17 @@ def _patch_voicestudio_api(citadel_app) -> None:
         return
 
     try:
-        import voice_studio_bridge as vs
+        import feature_tree as ft
     except Exception:
-        vs = None  # type: ignore
+        ft = None  # type: ignore
 
     orig_get = getattr(handler_cls, "do_GET", None)
     orig_post = getattr(handler_cls, "do_POST", None)
 
     def do_GET(self):  # type: ignore[no-untyped-def]
         path = urlparse(getattr(self, "path", "") or "").path
-        if path == "/api/voicestudio/status":
-            if vs is None:
-                return _json_response(self, {"ok": False, "error": "voice_studio_bridge missing"}, 500)
-            return _json_response(self, vs.status())
+        if path == "/api/feature-tree" and ft is not None:
+            return _json_response(self, ft.get_tree())
         if path in ("/", "/index.html", "/app", "/ui") and orig_get:
             buf: list[bytes] = []
             real_wfile = self.wfile
@@ -85,9 +83,7 @@ def _patch_voicestudio_api(citadel_app) -> None:
             finally:
                 self.wfile = real_wfile  # type: ignore[assignment]
             body = b"".join(buf)
-            if b"</body>" in body and b"voicestudio-panel.js" not in body:
-                body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
-            elif b"</body>" in body and b"agent-mode-bar.js" not in body:
+            if b"</body>" in body and b"feature-tree.js" not in body:
                 body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
             try:
                 real_wfile.write(body)
@@ -100,35 +96,18 @@ def _patch_voicestudio_api(citadel_app) -> None:
 
     def do_POST(self):  # type: ignore[no-untyped-def]
         path = urlparse(getattr(self, "path", "") or "").path
-        if path.startswith("/api/voicestudio/"):
-            if vs is None:
-                return _json_response(self, {"ok": False, "error": "voice_studio_bridge missing"}, 500)
+        if path.startswith("/api/feature-tree") and ft is not None:
             body = _read_json_body(self)
             try:
-                if path == "/api/voicestudio/launch":
-                    return _json_response(self, vs.launch_app())
-                if path == "/api/voicestudio/speech":
-                    return _json_response(
-                        self,
-                        vs.generate_speech(
-                            body.get("text") or "",
-                            voice=body.get("voice") or "alloy",
-                            format=body.get("format") or "mp3",
-                            filename=body.get("filename"),
-                        ),
-                    )
-                if path == "/api/voicestudio/sfx":
-                    return _json_response(
-                        self,
-                        vs.generate_sfx(
-                            body.get("description") or body.get("text") or "",
-                            intensity=body.get("intensity") or "medium",
-                            filename=body.get("filename"),
-                        ),
-                    )
+                if path == "/api/feature-tree/add":
+                    return _json_response(self, ft.add_feature(body))
+                if path == "/api/feature-tree/connect":
+                    return _json_response(self, ft.connect_features(body))
+                if path == "/api/feature-tree/sync-vault":
+                    return _json_response(self, ft.sync_to_opensidian())
             except Exception as exc:
                 return _json_response(self, {"ok": False, "error": str(exc)}, 500)
-            return _json_response(self, {"ok": False, "error": "Unknown voicestudio route"}, 404)
+            return _json_response(self, {"ok": False, "error": "Unknown feature-tree route"}, 404)
         if orig_post:
             return orig_post(self)
         self.send_error(404)
@@ -152,7 +131,7 @@ def main() -> int:
 
     import app as citadel_app  # noqa: WPS433
 
-    _patch_voicestudio_api(citadel_app)
+    _patch_localhost_api(citadel_app)
 
     if citadel_app._existing_instance_alive(port):
         webbrowser.open(url)
