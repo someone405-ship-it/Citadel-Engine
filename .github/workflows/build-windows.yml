@@ -13,35 +13,112 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Reassemble split sources
+        shell: pwsh
+        run: |
+          $files = @("app.py","bridge.py","macos_extras.py","citadel_workspace.py","app_ui/app.js","app_ui/app-controller.js","app_ui/nexus-design-system.css","app_ui/base.styles.css")
+          foreach ($name in $files) {
+            $dir = Split-Path -Parent $name
+            $base = Split-Path -Leaf $name
+            if ($dir) {
+              $parts = Get-ChildItem -Path $dir -Filter "$base.part*" -ErrorAction SilentlyContinue | Sort-Object Name
+            } else {
+              $parts = Get-ChildItem -Path "$name.part*" -ErrorAction SilentlyContinue | Sort-Object Name
+            }
+            if ($parts) {
+              $sb = New-Object System.Text.StringBuilder
+              foreach ($p in $parts) {
+                [void]$sb.Append([IO.File]::ReadAllText($p.FullName))
+              }
+              $parent = Split-Path -Parent $name
+              if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+              [IO.File]::WriteAllText($name, $sb.ToString())
+              echo "Reassembled $name from $($parts.Count) parts ($($sb.Length) chars)"
+            } elseif (-not (Test-Path $name)) {
+              throw "Missing $name and no parts found"
+            } else {
+              echo "Using intact $name"
+            }
+          }
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if (Test-Path requirements-build.txt) { pip install -r requirements-build.txt }
           if (Test-Path requirements-desktop.txt) { pip install -r requirements-desktop.txt }
           pip install pyinstaller pillow pywebview
-      - name: PyInstaller
+
+      - name: Build icon
+        shell: pwsh
+        run: |
+          $png = "app_icon/citadel-engine-256.png"
+          if (-not (Test-Path $png)) { $png = "app_icon/citadel-engine-1024.png" }
+          if (-not (Test-Path $png)) { $png = Get-ChildItem -Recurse -Filter "citadel-engine-*.png" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+          if ($png -and (Test-Path $png)) {
+            python -c "from PIL import Image; img=Image.open(r'$png'); img.save('CitadelEngine.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
+            echo "Built CitadelEngine.ico from $png"
+          } else {
+            echo "No PNG icon — building without custom icon"
+          }
+
+      - name: PyInstaller onedir
         shell: pwsh
         run: |
           $addData = @()
           if (Test-Path app_ui) { $addData += "--add-data"; $addData += "app_ui;app_ui" }
           if (Test-Path skills) { $addData += "--add-data"; $addData += "skills;skills" }
           if (Test-Path app_icon) { $addData += "--add-data"; $addData += "app_icon;app_icon" }
-          if (-not (Test-Path app.py)) { throw "app.py missing — push full Citadel Engine source first" }
-          python -m PyInstaller --noconfirm --clean --onedir --windowed --name CitadelEngine --hidden-import bridge --hidden-import direct_browser --hidden-import advanced_integrations --hidden-import studio_access --hidden-import zeroscript_kit --hidden-import citadel_workspace --hidden-import citadel_unified --hidden-import citadel_providers --hidden-import skills_manager --hidden-import engine_registry --hidden-import macos_extras @addData app.py
+          $iconArg = @()
+          if (Test-Path CitadelEngine.ico) { $iconArg = @("--icon", "CitadelEngine.ico") }
+          elseif (Test-Path app_icon/CitadelEngine.ico) { $iconArg = @("--icon", "app_icon/CitadelEngine.ico") }
+          python -m PyInstaller `
+            --noconfirm --clean --onedir --windowed `
+            --name CitadelEngine `
+            @iconArg `
+            --hidden-import bridge `
+            --hidden-import engine_registry `
+            --hidden-import studio_access `
+            --hidden-import direct_browser `
+            --hidden-import citadel_kit `
+            --hidden-import zeroscript_kit `
+            --hidden-import citadel_workspace `
+            --hidden-import citadel_unified `
+            --hidden-import citadel_providers `
+            --hidden-import citadel_mcp_server `
+            --hidden-import skills_manager `
+            --hidden-import skill_bundle_importer `
+            --hidden-import skill_quality `
+            --hidden-import launch_studio_mcp `
+            --hidden-import launch_sculta_mcp `
+            --hidden-import macos_extras `
+            --hidden-import figma_bridge `
+            --hidden-import advanced_integrations `
+            @addData `
+            app.py
+
       - name: Portable ZIP
         shell: pwsh
         run: |
+          if (-not (Test-Path dist/CitadelEngine/CitadelEngine.exe)) { throw "EXE missing after PyInstaller" }
           Compress-Archive -Path "dist/CitadelEngine/*" -DestinationPath "Citadel-Engine-portable.zip" -Force
-      - name: Release
+          Get-Item Citadel-Engine-portable.zip | Format-List Name, Length
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           name: Citadel Engine
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.0.9-{0}', github.run_number) }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.0.0-{0}', github.run_number) }}
+          generate_release_notes: true
           prerelease: false
-          files: Citadel-Engine-portable.zip
+          files: |
+            Citadel-Engine-portable.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
