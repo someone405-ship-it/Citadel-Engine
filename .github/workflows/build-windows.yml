@@ -97,17 +97,60 @@ jobs:
           foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","requirements-desktop.txt","LICENSE")) {
             if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
           }
+          @"
+CITADEL ENGINE — HOW TO RUN
+===========================
+1. Extract this WHOLE zip to a folder (right-click → Extract All).
+2. Open that folder. You must see CitadelEngine.exe at the top level.
+3. Double-click CitadelEngine.exe.
+4. If Windows blocks it: More info → Run anyway.
+5. Install Edge WebView2 if the window is blank.
+
+Included next to the EXE:
+- skills/   (5000+ playbooks)
+- tools/sculta/  (Sculta)
+- extras/opensidian/  (OpenSidian installer)
+- app_ui/, config.json, etc.
+
+Do NOT run from inside the zip. Extract first.
+"@ | Set-Content -Path (Join-Path $root "START-HERE.txt") -Encoding UTF8
           $skillCount = (Get-ChildItem -Path "$root/skills" -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count
           if ($skillCount -lt 100) { throw "Skill library too small ($skillCount files)" }
           if (-not (Test-Path "$root/tools/sculta/sculta.exe")) { throw "Sculta was not copied next to the EXE" }
           if (-not (Test-Path "$root/extras/opensidian/OpenSidian-0.9.9-Windows-Setup-Unsigned.exe")) { throw "OpenSidian installer was not copied" }
+          if (-not (Test-Path "$root/CitadelEngine.exe")) { throw "CitadelEngine.exe missing from package root" }
           echo "Skills beside EXE: $skillCount"
+          echo "Top-level package contents:"
+          Get-ChildItem $root | Select-Object Name, Length, Mode | Format-Table -AutoSize | Out-String | Write-Host
 
       - name: Portable ZIP
         shell: pwsh
         run: |
           if (Test-Path Citadel-Engine-portable.zip) { Remove-Item Citadel-Engine-portable.zip -Force }
-          tar -a -cf Citadel-Engine-portable.zip -C dist/CitadelEngine .
+          # Standard ZIP via Python (more reliable for Windows Explorer than tar -a with 5k+ files)
+          python -c @"
+          import os, zipfile
+          from pathlib import Path
+          root = Path('dist/CitadelEngine').resolve()
+          out = Path('Citadel-Engine-portable.zip').resolve()
+          count = 0
+          with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
+              for dirpath, dirnames, filenames in os.walk(root):
+                  for name in filenames:
+                      full = Path(dirpath) / name
+                      rel = full.relative_to(root).as_posix()
+                      zf.write(full, rel)
+                      count += 1
+          print(f'Wrote {count} files into {out}')
+          with zipfile.ZipFile(out, 'r') as zf:
+              names = zf.namelist()
+              print('ZIP entries:', len(names))
+              top = sorted({n.split('/')[0] for n in names if n})
+              print('Top-level names:', ', '.join(top[:40]))
+              if 'CitadelEngine.exe' not in names and not any(n.endswith('/CitadelEngine.exe') for n in names):
+                  raise SystemExit('FATAL: CitadelEngine.exe is NOT inside the zip')
+              print('OK: CitadelEngine.exe is present in the zip')
+          "@
           $item = Get-Item Citadel-Engine-portable.zip
           echo "ZIP bytes: $($item.Length)"
           if ($item.Length -lt 25000000) { throw "Portable ZIP is unexpectedly small ($($item.Length) bytes). Skills/Sculta/OpenSidian were not packed." }
@@ -118,9 +161,16 @@ jobs:
           name: Citadel Engine
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.2.0-{0}', github.run_number) }}
           body: |
-            Citadel Engine desktop build.
-            Extract the whole ZIP, then run CitadelEngine.exe.
-            Includes the skill library, Sculta, and OpenSidian.
+            Citadel Engine desktop build (fixed packaging).
+
+            **How to run**
+            1. Download `Citadel-Engine-portable.zip`
+            2. Right-click → **Extract All** (do not open files from inside the zip)
+            3. Open the extracted folder — you must see `CitadelEngine.exe` and `START-HERE.txt`
+            4. Double-click `CitadelEngine.exe`
+
+            Includes the skill library (5000+), Sculta, and OpenSidian.
+            Requires Edge WebView2.
           prerelease: false
           make_latest: true
           files: |
