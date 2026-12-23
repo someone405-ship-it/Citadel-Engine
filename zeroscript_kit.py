@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Compatibility shim — use citadel_kit.
+"""Compatibility shim — Citadel Kit (legacy import name: zeroscript_kit).
 
-All former zeroscript_kit APIs live in citadel_kit. This module re-exports them
-so older imports keep working during the 1.0 transition.
+All APIs live in citadel_kit. This module re-exports them so older imports
+keep working. Dual/single agent orchestration is handled by the desktop UI
+(agent-mode-bar) and direct_browser launch_agents — not this shim.
 """
 from citadel_kit import *  # noqa: F401,F403
 from citadel_kit import (  # noqa: F401
@@ -23,3 +24,6 @@ from citadel_kit import (  # noqa: F401
     route_skills,
     toolkit_data,
 )
+
+# Explicit aliases for UI / dual-agent callers that still import zeroscript_kit
+CITADEL_AGENT_MODES = ("single", "dual")
