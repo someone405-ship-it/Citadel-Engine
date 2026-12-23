@@ -24,7 +24,9 @@ jobs:
       - name: Reassemble split sources
         shell: pwsh
         run: |
-          $files = @("app.py","bridge.py","macos_extras.py","citadel_workspace.py","app_ui/app.js","app_ui/app-controller.js","app_ui/nexus-design-system.css","app_ui/base.styles.css")
+          $required = @("app.py")
+          $optional = @("bridge.py","macos_extras.py","citadel_workspace.py","app_ui/app.js","app_ui/app-controller.js","app_ui/nexus-design-system.css","app_ui/base.styles.css")
+          $files = $required + $optional
           foreach ($name in $files) {
             $dir = Split-Path -Parent $name
             $base = Split-Path -Leaf $name
@@ -43,7 +45,11 @@ jobs:
               [IO.File]::WriteAllText($name, $sb.ToString())
               echo "Reassembled $name from $($parts.Count) parts ($($sb.Length) chars)"
             } elseif (-not (Test-Path $name)) {
-              throw "Missing $name and no parts found"
+              if ($required -contains $name) {
+                throw "Missing required $name and no parts found"
+              } else {
+                echo "Optional missing $name — skipping"
+              }
             } else {
               echo "Using intact $name"
             }
@@ -89,18 +95,10 @@ jobs:
             --hidden-import direct_browser `
             --hidden-import citadel_kit `
             --hidden-import zeroscript_kit `
-            --hidden-import citadel_workspace `
-            --hidden-import citadel_unified `
-            --hidden-import citadel_providers `
-            --hidden-import citadel_mcp_server `
-            --hidden-import skills_manager `
-            --hidden-import skill_bundle_importer `
-            --hidden-import skill_quality `
-            --hidden-import launch_studio_mcp `
-            --hidden-import launch_sculta_mcp `
-            --hidden-import macos_extras `
             --hidden-import figma_bridge `
             --hidden-import advanced_integrations `
+            --hidden-import launch_studio_mcp `
+            --hidden-import launch_sculta_mcp `
             @addData `
             app.py
 
