@@ -2,22 +2,49 @@
 """Start Citadel Engine on localhost and open the system browser (no WebView2 window)."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
 import urllib.request
 import webbrowser
+from urllib.parse import urlparse
 
 
 INJECT_SNIPPET = (
     b'\n<link rel="stylesheet" href="/citadel-engine-theme.css" />\n'
     b'<script src="/citadel-branding.js" defer></script>\n'
     b'<script src="/agent-mode-bar.js" defer></script>\n'
+    b'<script src="/voicestudio-panel.js" defer></script>\n'
 )
 
 
-def _patch_html_injection(citadel_app) -> None:
-    """Ensure Single/Dual agent bar scripts are present in served HTML."""
+def _json_response(handler, payload: dict, status: int = 200) -> None:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def _read_json_body(handler) -> dict:
+    try:
+        length = int(handler.headers.get("Content-Length") or 0)
+    except Exception:
+        length = 0
+    if length <= 0:
+        return {}
+    raw = handler.rfile.read(min(length, 1_000_000))
+    try:
+        data = json.loads(raw.decode("utf-8", errors="replace") or "{}")
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _patch_voicestudio_api(citadel_app) -> None:
     handler_cls = None
     for name in dir(citadel_app):
         obj = getattr(citadel_app, name)
@@ -27,46 +54,87 @@ def _patch_html_injection(citadel_app) -> None:
     if handler_cls is None:
         return
 
-    orig_end = getattr(handler_cls, "end_headers", None)
-    orig_wfile_write = None
+    try:
+        import voice_studio_bridge as vs
+    except Exception:
+        vs = None  # type: ignore
 
-    # Prefer wrapping do_GET if present
-    if hasattr(handler_cls, "do_GET"):
-        orig_get = handler_cls.do_GET
+    orig_get = getattr(handler_cls, "do_GET", None)
+    orig_post = getattr(handler_cls, "do_POST", None)
 
-        def do_GET(self):  # type: ignore[no-untyped-def]
-            path = getattr(self, "path", "") or ""
-            # Let normal handler run; for index responses we post-filter via wfile
-            if path in ("/", "/index.html", "/app", "/ui"):
-                buf: list[bytes] = []
-                real_wfile = self.wfile
+    def do_GET(self):  # type: ignore[no-untyped-def]
+        path = urlparse(getattr(self, "path", "") or "").path
+        if path == "/api/voicestudio/status":
+            if vs is None:
+                return _json_response(self, {"ok": False, "error": "voice_studio_bridge missing"}, 500)
+            return _json_response(self, vs.status())
+        if path in ("/", "/index.html", "/app", "/ui") and orig_get:
+            buf: list[bytes] = []
+            real_wfile = self.wfile
 
-                class _Buf:
-                    def write(self, data):
-                        if isinstance(data, bytes):
-                            buf.append(data)
-                        else:
-                            buf.append(bytes(data))
+            class _Buf:
+                def write(self, data):
+                    buf.append(data if isinstance(data, bytes) else bytes(data))
 
-                    def flush(self):
-                        return None
+                def flush(self):
+                    return None
 
-                self.wfile = _Buf()  # type: ignore[assignment]
-                try:
-                    orig_get(self)
-                finally:
-                    self.wfile = real_wfile  # type: ignore[assignment]
-                body = b"".join(buf)
-                if b"</body>" in body and b"agent-mode-bar.js" not in body:
-                    body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
-                try:
-                    real_wfile.write(body)
-                except Exception:
-                    pass
-                return
+            self.wfile = _Buf()  # type: ignore[assignment]
+            try:
+                orig_get(self)
+            finally:
+                self.wfile = real_wfile  # type: ignore[assignment]
+            body = b"".join(buf)
+            if b"</body>" in body and b"voicestudio-panel.js" not in body:
+                body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
+            elif b"</body>" in body and b"agent-mode-bar.js" not in body:
+                body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
+            try:
+                real_wfile.write(body)
+            except Exception:
+                pass
+            return
+        if orig_get:
             return orig_get(self)
+        self.send_error(404)
 
-        handler_cls.do_GET = do_GET  # type: ignore[method-assign]
+    def do_POST(self):  # type: ignore[no-untyped-def]
+        path = urlparse(getattr(self, "path", "") or "").path
+        if path.startswith("/api/voicestudio/"):
+            if vs is None:
+                return _json_response(self, {"ok": False, "error": "voice_studio_bridge missing"}, 500)
+            body = _read_json_body(self)
+            try:
+                if path == "/api/voicestudio/launch":
+                    return _json_response(self, vs.launch_app())
+                if path == "/api/voicestudio/speech":
+                    return _json_response(
+                        self,
+                        vs.generate_speech(
+                            body.get("text") or "",
+                            voice=body.get("voice") or "alloy",
+                            format=body.get("format") or "mp3",
+                            filename=body.get("filename"),
+                        ),
+                    )
+                if path == "/api/voicestudio/sfx":
+                    return _json_response(
+                        self,
+                        vs.generate_sfx(
+                            body.get("description") or body.get("text") or "",
+                            intensity=body.get("intensity") or "medium",
+                            filename=body.get("filename"),
+                        ),
+                    )
+            except Exception as exc:
+                return _json_response(self, {"ok": False, "error": str(exc)}, 500)
+            return _json_response(self, {"ok": False, "error": "Unknown voicestudio route"}, 404)
+        if orig_post:
+            return orig_post(self)
+        self.send_error(404)
+
+    handler_cls.do_GET = do_GET  # type: ignore[method-assign]
+    handler_cls.do_POST = do_POST  # type: ignore[method-assign]
 
 
 def main() -> int:
@@ -84,7 +152,7 @@ def main() -> int:
 
     import app as citadel_app  # noqa: WPS433
 
-    _patch_html_injection(citadel_app)
+    _patch_voicestudio_api(citadel_app)
 
     if citadel_app._existing_instance_alive(port):
         webbrowser.open(url)
