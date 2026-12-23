@@ -97,23 +97,24 @@ jobs:
           foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","requirements-desktop.txt","LICENSE")) {
             if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
           }
-          @"
-CITADEL ENGINE — HOW TO RUN
-===========================
-1. Extract this WHOLE zip to a folder (right-click → Extract All).
-2. Open that folder. You must see CitadelEngine.exe at the top level.
-3. Double-click CitadelEngine.exe.
-4. If Windows blocks it: More info → Run anyway.
-5. Install Edge WebView2 if the window is blank.
-
-Included next to the EXE:
-- skills/   (5000+ playbooks)
-- tools/sculta/  (Sculta)
-- extras/opensidian/  (OpenSidian installer)
-- app_ui/, config.json, etc.
-
-Do NOT run from inside the zip. Extract first.
-"@ | Set-Content -Path (Join-Path $root "START-HERE.txt") -Encoding UTF8
+          $readme = @(
+            'CITADEL ENGINE — HOW TO RUN',
+            '===========================',
+            '1. Extract this WHOLE zip to a folder (right-click -> Extract All).',
+            '2. Open that folder. You must see CitadelEngine.exe at the top level.',
+            '3. Double-click CitadelEngine.exe.',
+            '4. If Windows blocks it: More info -> Run anyway.',
+            '5. Install Edge WebView2 if the window is blank.',
+            '',
+            'Included next to the EXE:',
+            '- skills/   (5000+ playbooks)',
+            '- tools/sculta/  (Sculta)',
+            '- extras/opensidian/  (OpenSidian installer)',
+            '- app_ui/, config.json, etc.',
+            '',
+            'Do NOT run from inside the zip. Extract first.'
+          ) -join "`n"
+          Set-Content -Path (Join-Path $root "START-HERE.txt") -Value $readme -Encoding UTF8
           $skillCount = (Get-ChildItem -Path "$root/skills" -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count
           if ($skillCount -lt 100) { throw "Skill library too small ($skillCount files)" }
           if (-not (Test-Path "$root/tools/sculta/sculta.exe")) { throw "Sculta was not copied next to the EXE" }
@@ -121,36 +122,36 @@ Do NOT run from inside the zip. Extract first.
           if (-not (Test-Path "$root/CitadelEngine.exe")) { throw "CitadelEngine.exe missing from package root" }
           echo "Skills beside EXE: $skillCount"
           echo "Top-level package contents:"
-          Get-ChildItem $root | Select-Object Name, Length, Mode | Format-Table -AutoSize | Out-String | Write-Host
+          Get-ChildItem $root | ForEach-Object { echo ("  " + $_.Name) }
 
       - name: Portable ZIP
         shell: pwsh
         run: |
           if (Test-Path Citadel-Engine-portable.zip) { Remove-Item Citadel-Engine-portable.zip -Force }
-          # Standard ZIP via Python (more reliable for Windows Explorer than tar -a with 5k+ files)
-          python -c @"
+          @'
           import os, zipfile
           from pathlib import Path
-          root = Path('dist/CitadelEngine').resolve()
-          out = Path('Citadel-Engine-portable.zip').resolve()
+          root = Path("dist/CitadelEngine").resolve()
+          out = Path("Citadel-Engine-portable.zip").resolve()
           count = 0
-          with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
               for dirpath, dirnames, filenames in os.walk(root):
                   for name in filenames:
                       full = Path(dirpath) / name
                       rel = full.relative_to(root).as_posix()
                       zf.write(full, rel)
                       count += 1
-          print(f'Wrote {count} files into {out}')
-          with zipfile.ZipFile(out, 'r') as zf:
+          print(f"Wrote {count} files into {out}")
+          with zipfile.ZipFile(out, "r") as zf:
               names = zf.namelist()
-              print('ZIP entries:', len(names))
-              top = sorted({n.split('/')[0] for n in names if n})
-              print('Top-level names:', ', '.join(top[:40]))
-              if 'CitadelEngine.exe' not in names and not any(n.endswith('/CitadelEngine.exe') for n in names):
-                  raise SystemExit('FATAL: CitadelEngine.exe is NOT inside the zip')
-              print('OK: CitadelEngine.exe is present in the zip')
-          "@
+              print("ZIP entries:", len(names))
+              top = sorted({n.split("/")[0] for n in names if n})
+              print("Top-level names:", ", ".join(top[:40]))
+              if "CitadelEngine.exe" not in names and not any(n.endswith("/CitadelEngine.exe") for n in names):
+                  raise SystemExit("FATAL: CitadelEngine.exe is NOT inside the zip")
+              print("OK: CitadelEngine.exe is present in the zip")
+          '@ | Set-Content -Path pack_zip.py -Encoding UTF8
+          python pack_zip.py
           $item = Get-Item Citadel-Engine-portable.zip
           echo "ZIP bytes: $($item.Length)"
           if ($item.Length -lt 25000000) { throw "Portable ZIP is unexpectedly small ($($item.Length) bytes). Skills/Sculta/OpenSidian were not packed." }
