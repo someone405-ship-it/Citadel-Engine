@@ -1,16 +1,38 @@
-# Advanced integrations for Citadel Engine
+# Citadel Engine — Advanced Integrations (Neural Stack + Figma)
 
-## Best stack (2026)
+Version **1.1.0**.
 
-1. **Roblox Studio built-in MCP** — official tools
-2. **Citadel Engine** — dual agents, skills, direct browser
-3. **Chrrxs** or **EL4CTEO** Studio MCP — deeper debug / safe edits
-4. **Playwright MCP** — browser automation
-5. **Rojo** — file sync
-6. **Mem0** — long-term memory
-7. Host in **Cursor / Claude Code**
+## Figma MCP (design → Roblox UI)
 
-## API
+Official remote server:
 
-- `GET /api/integrations`
-- `GET /api/integrations/mcp-export`
+```
+https://mcp.figma.com/mcp
+```
+
+1. Add as HTTP MCP in Cursor (`/add-plugin figma`) or Claude Code (`claude mcp add --transport http figma https://mcp.figma.com/mcp`).
+2. Complete Figma OAuth.
+3. Load skill `skills/figma-to-roblox-ui.md`.
+4. Agent reads design context → builds Scale-only GuiObjects via Studio MCP.
+
+Helpers:
+
+- `figma_bridge.status()` / `figma_bridge.mcp_server_fragment()`
+- `advanced_integrations.export_mcp_json()` includes `figma` by default
+- Partners: FigBloxUI, UILint
+
+## Export MCP config
+
+```python
+from advanced_integrations import export_mcp_json, recommended_stack
+print(export_mcp_json())
+print(recommended_stack()["design_layer"])
+```
+
+## Core stack
+
+- Citadel Engine (direct CDP, dual agents, skills)
+- Roblox Studio built-in MCP
+- Context7, GitHub MCP, Playwright MCP
+- **Figma Dev Mode MCP**
+- Optional: Chrrxs / EL4CTEO Studio MCP, Mem0, Rojo

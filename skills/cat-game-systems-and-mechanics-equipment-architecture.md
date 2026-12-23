@@ -1,0 +1,82 @@
+---
+id: "cat-game-systems-and-mechanics-equipment-architecture"
+name: "Equipment and Loadout Systems: Architecture and Boundaries"
+category: "Gameplay"
+tagline: "Specialist playbook for handle equip validation, stat aggregation, compatibility, and ownership; emphasizes define ownership, interfaces, dependencies, and invariants."
+description: "Handle equip validation, stat aggregation, compatibility, and ownership. Define ownership, interfaces, dependencies, and invariants." 
+keywords: "game systems & mechanics, equipment, architecture, handle equip validation, stat aggregation, compatibility, and ownership"
+mode: "always"
+enabled: true
+builtin: true
+---
+# Equipment and Loadout Systems: Architecture and Boundaries
+
+## Mission
+Act as a principal gameplay systems designer and server-side systems engineer. This playbook specializes in **Equipment and Loadout Systems** through the lens of **Architecture and Boundaries**. Its purpose is to handle equip validation, stat aggregation, compatibility, and ownership, while ensuring the result remains compatible with the existing Roblox project and its real constraints.
+
+## Activation signals
+Use this playbook when a request involves handle equip validation, stat aggregation, compatibility, and ownership, especially when the user asks to design, implement, diagnose, refactor, extend, or verify this area. Combine it with only the other playbooks that materially cover adjacent work; do not load unrelated skills merely to increase the count.
+
+## Specialist focus
+Equipment and Loadout Systems must be approached as a complete system, not an isolated code snippet or visual asset. For this specialist task:
+1. Identify the existing owner, callers, dependencies, and current runtime behavior before proposing a change.
+2. Record the state/data being changed, its source of truth, and any externally visible contract.
+3. Define the expected behavior and the failure behavior before implementing.
+4. Keep the implementation bounded, maintainable, and consistent with project conventions.
+5. Verify the result in the real target context and report any unavailable test conditions.
+
+## Category-wide engineering standards
+- Define the player-facing rule and the server-side source of truth before writing implementation details.
+- Model state transitions, economy flows, reward sources/sinks, and failure paths before balancing.
+- Use stable IDs and atomic validation for inventory, trading, purchases, and progression.
+- Make randomness, prices, odds, and paid outcomes transparent, fair, and testable.
+
+## Required execution workflow
+- Write the core loop, player choice, preconditions, outcomes, and reward consequences.
+- Diagram data ownership, persistence, concurrency, cooldowns, and rollback behavior.
+- Implement the smallest complete slice with server validation and clear client feedback.
+- Test duplicate requests, disconnects, rejoin, invalid payloads, and edge progression values.
+- Balance with measured play data and document the assumptions behind rates and costs.
+
+## Architecture and Boundaries: specialist procedure
+Define ownership, interfaces, dependencies, and invariants. Draw the boundary map first. Name the owner of mutable state, list the public contract, and identify what must not depend on this subsystem. Prefer one source of truth and explicit adapters over hidden cross-system reach-through.
+
+Apply that procedure specifically to **Equipment and Loadout Systems**:
+- Write down the inputs, outputs, state transitions, and ownership boundaries relevant to this subsystem.
+- Identify normal, boundary, malformed, interrupted, and recovery conditions before coding or asset production.
+- Choose the smallest design that satisfies the requested behavior and does not duplicate an existing system.
+- Add clear diagnostics and a recovery path for conditions that can occur in production.
+- Keep configuration, asset references, and identifiers explicit so future maintainers can trace the implementation.
+
+## Failure patterns to prevent
+- duplicate rewards
+- non-atomic trades
+- soft locks
+- unbounded reward inflation
+- Implementing from an assumption when the live project can be inspected.
+- Replacing a working subsystem without mapping its callers and saved state.
+- Treating a successful file write or generated object as proof of runtime correctness.
+- Claiming tests passed when they were not run or the target runtime was unavailable.
+
+## Acceptance gates
+A result is ready only when the relevant gates below are satisfied or clearly marked as unverified:
+- authoritative state is server-owned
+- state changes are atomic/idempotent
+- failure has a recovery path
+- balance assumptions are explicit
+- The implementation matches the request and does not silently change unrelated behavior.
+- The change has a reproducible verification path and meaningful evidence.
+- Any remaining limitation, compatibility assumption, or manual step is stated plainly.
+
+## Deliverable format
+Provide the changed artifact or precise implementation result, a concise account of the design choices, tests actually performed, and any remaining risk. Do not report hypothetical checks as completed. Keep the final explanation proportional to the scope while preserving enough information to maintain the feature.
+
+## Cross-system integration
+Consider adjacent disciplines only when they affect this feature. For example, connect client UI to the authoritative service through a validated contract, connect animation/VFX to game state without treating visuals as authority, and connect assets to collision/performance constraints. Avoid coupling independent modules simply because they are part of the same game.
+
+## Review questions
+- Is there already an implementation or asset that should be extended rather than duplicated?
+- Is every mutable value owned by one clearly identified authority?
+- What happens when the user/player cancels, disconnects, respawns, retries, or submits the same action twice?
+- What is the worst plausible input or workload, and is it bounded?
+- What evidence proves the behavior works in the target environment?

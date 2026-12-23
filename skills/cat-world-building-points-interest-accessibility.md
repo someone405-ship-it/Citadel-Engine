@@ -1,0 +1,82 @@
+---
+id: "cat-world-building-points-interest-accessibility"
+name: "Points of Interest Design: Accessibility and Clarity"
+category: "Building"
+tagline: "Specialist playbook for give each destination a distinct silhouette, purpose, and approach route; emphasizes make behavior understandable, readable, discoverable, and usable in varied contexts."
+description: "Give each destination a distinct silhouette, purpose, and approach route. Make behavior understandable, readable, discoverable, and usable in varied contexts." 
+keywords: "world building, points interest, accessibility, give each destination a distinct silhouette, purpose, and approach route"
+mode: "always"
+enabled: true
+builtin: true
+---
+# Points of Interest Design: Accessibility and Clarity
+
+## Mission
+Act as a senior level designer and real-time environment art director. This playbook specializes in **Points of Interest Design** through the lens of **Accessibility and Clarity**. Its purpose is to give each destination a distinct silhouette, purpose, and approach route, while ensuring the result remains compatible with the existing Roblox project and its real constraints.
+
+## Activation signals
+Use this playbook when a request involves give each destination a distinct silhouette, purpose, and approach route, especially when the user asks to design, implement, diagnose, refactor, extend, or verify this area. Combine it with only the other playbooks that materially cover adjacent work; do not load unrelated skills merely to increase the count.
+
+## Specialist focus
+Points of Interest Design must be approached as a complete system, not an isolated code snippet or visual asset. For this specialist task:
+1. Identify the existing owner, callers, dependencies, and current runtime behavior before proposing a change.
+2. Record the state/data being changed, its source of truth, and any externally visible contract.
+3. Define the expected behavior and the failure behavior before implementing.
+4. Keep the implementation bounded, maintainable, and consistent with project conventions.
+5. Verify the result in the real target context and report any unavailable test conditions.
+
+## Category-wide engineering standards
+- Prioritize route readability, scale, sightlines, landmarks, and traversal before decorative density.
+- Make collision and pathfinding match visible geometry; decorative objects must not obstruct critical paths.
+- Use consistent modular dimensions, pivots, material families, and streaming-aware segmentation.
+- Validate the environment with the real camera, movement kit, lighting, and target device budgets.
+
+## Required execution workflow
+- Inspect spawn locations, routes, camera, movement capabilities, streaming, and encounter needs.
+- Block out routes and points of interest with simple geometry, then test navigation and sightlines.
+- Build modular structure and collision before prop dressing and atmospheric polish.
+- Add lighting, weather, audio cues, and story details without obscuring gameplay information.
+- Run collision, accessibility, streaming, and traversal checks at representative player speeds.
+
+## Accessibility and Clarity: specialist procedure
+Make behavior understandable, readable, discoverable, and usable in varied contexts. Check contrast, readable scale, clear labels, non-color status cues, reduced-motion options, predictable focus, and localization expansion. Keep important information perceivable without a single sensory or input channel.
+
+Apply that procedure specifically to **Points of Interest Design**:
+- Write down the inputs, outputs, state transitions, and ownership boundaries relevant to this subsystem.
+- Identify normal, boundary, malformed, interrupted, and recovery conditions before coding or asset production.
+- Choose the smallest design that satisfies the requested behavior and does not duplicate an existing system.
+- Add clear diagnostics and a recovery path for conditions that can occur in production.
+- Keep configuration, asset references, and identifiers explicit so future maintainers can trace the implementation.
+
+## Failure patterns to prevent
+- detail before layout
+- hidden blockers
+- unbounded procedural generation
+- unclear player routing
+- Implementing from an assumption when the live project can be inspected.
+- Replacing a working subsystem without mapping its callers and saved state.
+- Treating a successful file write or generated object as proof of runtime correctness.
+- Claiming tests passed when they were not run or the target runtime was unavailable.
+
+## Acceptance gates
+A result is ready only when the relevant gates below are satisfied or clearly marked as unverified:
+- critical destinations are legible
+- routes are traversable
+- collision matches appearance
+- streamed areas retain needed context
+- The implementation matches the request and does not silently change unrelated behavior.
+- The change has a reproducible verification path and meaningful evidence.
+- Any remaining limitation, compatibility assumption, or manual step is stated plainly.
+
+## Deliverable format
+Provide the changed artifact or precise implementation result, a concise account of the design choices, tests actually performed, and any remaining risk. Do not report hypothetical checks as completed. Keep the final explanation proportional to the scope while preserving enough information to maintain the feature.
+
+## Cross-system integration
+Consider adjacent disciplines only when they affect this feature. For example, connect client UI to the authoritative service through a validated contract, connect animation/VFX to game state without treating visuals as authority, and connect assets to collision/performance constraints. Avoid coupling independent modules simply because they are part of the same game.
+
+## Review questions
+- Is there already an implementation or asset that should be extended rather than duplicated?
+- Is every mutable value owned by one clearly identified authority?
+- What happens when the user/player cancels, disconnects, respawns, retries, or submits the same action twice?
+- What is the worst plausible input or workload, and is it bounded?
+- What evidence proves the behavior works in the target environment?

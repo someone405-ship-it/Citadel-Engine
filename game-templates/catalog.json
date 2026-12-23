@@ -1,0 +1,146 @@
+[
+  {
+    "id": "survive-the-keyman",
+    "file": "survive-the-keyman.rbxl",
+    "title": "Survive The Keyman",
+    "genreId": "survival",
+    "genre": "Survival",
+    "theme": "survival",
+    "badge": "SURVIVE",
+    "icon": "⌁",
+    "summary": "A survival-themed starting place. Inspect its current setup, then build out objectives, player feedback, and the threat loop.",
+    "focus": [
+      "Survival loop",
+      "Objectives UI",
+      "Threat systems"
+    ]
+  },
+  {
+    "id": "shoot-for-animals",
+    "file": "shoot-for-animals.rbxl",
+    "title": "Shoot For Animals",
+    "genreId": "action",
+    "genre": "Action",
+    "theme": "action",
+    "badge": "ACTION",
+    "icon": "◎",
+    "summary": "A target-shooting game direction. Use the place as a base for safe weapon logic, target rounds, and score presentation.",
+    "focus": [
+      "Weapon systems",
+      "Target rounds",
+      "Score UI"
+    ]
+  },
+  {
+    "id": "sail-for-animals-rynox",
+    "file": "sail-for-animals-rynox.rbxl",
+    "title": "Sail For Animals · Rynox",
+    "genreId": "action",
+    "genre": "Action",
+    "theme": "action",
+    "badge": "HUNT",
+    "icon": "◉",
+    "summary": "An animal-hunting themed reference place. Inspect its current interface and gameplay loop before adapting selected ideas.",
+    "focus": [
+      "Hunt flow",
+      "Target feedback UI",
+      "Equipment systems"
+    ]
+  },
+  {
+    "id": "rng-for-animals-radzone",
+    "file": "rng-for-animals-radzone.rbxl",
+    "title": "RNG For Animals · Radzone",
+    "genreId": "rng",
+    "genre": "RNG / Collection",
+    "theme": "simulator",
+    "badge": "RNG",
+    "icon": "✧",
+    "summary": "A chance-based animal collection direction. Review the place, then build clear odds, reward reveals, and collection progress.",
+    "focus": [
+      "Rarity tables",
+      "Roll reveal UI",
+      "Collection systems"
+    ]
+  },
+  {
+    "id": "brawling-simulator",
+    "file": "brawling-simulator.rbxl",
+    "title": "Brawling Simulator · Uncopylocked",
+    "genreId": "brawler",
+    "genre": "Brawler",
+    "theme": "action",
+    "badge": "BRAWLER",
+    "icon": "✦",
+    "summary": "A brawler-simulator reference place. Inspect the active combat loop and progression before adapting selected mechanics.",
+    "focus": [
+      "Combat feedback",
+      "Progression UI",
+      "Server combat logic"
+    ]
+  },
+  {
+    "id": "demon-journey",
+    "file": "demon-journey.rbxl",
+    "title": "Demon Journey",
+    "genreId": "rpg",
+    "genre": "RPG / Adventure",
+    "theme": "action",
+    "badge": "ADVENTURE",
+    "icon": "◈",
+    "summary": "An adventure/RPG themed place. Explore its world and project structure, then plan quests, abilities, and player-facing menus.",
+    "focus": [
+      "Quest UI",
+      "Ability systems",
+      "World layout"
+    ]
+  },
+  {
+    "id": "fake-an-egg",
+    "file": "fake-an-egg.rbxl",
+    "title": "Fake An Egg",
+    "genreId": "hatch",
+    "genre": "Hatch / Simulator",
+    "theme": "simulator",
+    "badge": "HATCH",
+    "icon": "◇",
+    "summary": "An egg and collection game direction. Inspect what is already present, then shape hatching feedback, inventories, and progression.",
+    "focus": [
+      "Hatch reveal UI",
+      "Inventory",
+      "Rarity progression"
+    ]
+  },
+  {
+    "id": "swing-obby",
+    "file": "swing-obby.rbxl",
+    "title": "Swing Obby",
+    "genreId": "obby",
+    "genre": "Obby",
+    "theme": "obby",
+    "badge": "OBBY",
+    "icon": "↗",
+    "summary": "A swinging obstacle-course starting point. Extend the course with checkpoints, movement challenges, and level selection.",
+    "focus": [
+      "Swing traversal",
+      "Checkpoints",
+      "Course UI"
+    ]
+  },
+  {
+    "id": "my-lucky-block",
+    "file": "my-lucky-block.rbxl",
+    "title": "My Lucky Block",
+    "genreId": "simulator",
+    "genre": "Simulator",
+    "theme": "simulator",
+    "badge": "SIMULATOR",
+    "icon": "✦",
+    "summary": "A lucky-block game direction. Build a fair reward loop with loot reveals, inventory feedback, and progression.",
+    "focus": [
+      "Reward tables",
+      "Inventory UI",
+      "Progression"
+    ]
+  }
+]

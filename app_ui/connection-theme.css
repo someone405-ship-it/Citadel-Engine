@@ -1,0 +1,137 @@
+/* Citadel Engine 1.0.9 — Direct Connection UI (no extension) */
+:root {
+  --cx-bg: #07090f;
+  --cx-panel: #0d111a;
+  --cx-line: rgba(94, 234, 212, 0.18);
+  --cx-teal: #5eead4;
+  --cx-violet: #a78bfa;
+  --cx-text: #e8eefc;
+  --cx-dim: #7b849c;
+  --cx-danger: #fb7185;
+  --cx-ok: #34d399;
+}
+
+.connection-shell,
+.provider-grid,
+.citadel-agent-panel,
+#sub-providers,
+.agents-launch-panel {
+  --accent: var(--cx-teal);
+}
+
+.provider-card, .agent-provider-card, .conn-card {
+  background: linear-gradient(160deg, rgba(16,22,34,0.95), rgba(8,10,16,0.98)) !important;
+  border: 1px solid var(--cx-line) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.02), 0 12px 40px rgba(0,0,0,0.35) !important;
+  transition: border-color 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.provider-card:hover, .conn-card:hover {
+  border-color: rgba(94, 234, 212, 0.45) !important;
+  box-shadow: 0 0 28px rgba(94, 234, 212, 0.12) !important;
+  transform: translateY(-2px);
+}
+
+.conn-banner {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+  margin: 12px 0 18px;
+  border-radius: 16px;
+  background:
+    radial-gradient(600px 120px at 0% 0%, rgba(94,234,212,0.12), transparent 60%),
+    radial-gradient(500px 120px at 100% 0%, rgba(167,139,250,0.10), transparent 55%),
+    var(--cx-panel);
+  border: 1px solid var(--cx-line);
+}
+.conn-banner-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #000;
+  box-shadow: 0 0 20px rgba(94,234,212,0.25);
+}
+.conn-banner h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cx-text);
+}
+.conn-banner p {
+  margin: 0;
+  color: var(--cx-dim);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--cx-line);
+  color: var(--cx-teal);
+  background: rgba(94,234,212,0.08);
+}
+.conn-pill.ok::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cx-ok);
+  box-shadow: 0 0 8px var(--cx-ok);
+}
+.conn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.conn-actions button, .btn-direct-connect {
+  background: linear-gradient(135deg, #2dd4bf, #5eead4) !important;
+  color: #042f2e !important;
+  border: none !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  padding: 10px 16px !important;
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.25);
+}
+.btn-direct-secondary {
+  background: transparent !important;
+  color: var(--cx-text) !important;
+  border: 1px solid var(--cx-line) !important;
+  border-radius: 10px !important;
+}
+
+/* Mission control agent strips */
+.citadel-agent-card {
+  border-color: var(--cx-line) !important;
+  background: rgba(10, 14, 22, 0.9) !important;
+}
+.citadel-agent-card .role-tag {
+  color: var(--cx-violet) !important;
+}
+
+/* Status strip */
+.direct-status-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(94, 234, 212, 0.05);
+  border: 1px dashed rgba(94, 234, 212, 0.25);
+  color: var(--cx-dim);
+  font-size: 12px;
+}
+.direct-status-bar strong {
+  color: var(--cx-teal);
+  font-weight: 600;
+}

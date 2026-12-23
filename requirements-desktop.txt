@@ -1,1 +1,2 @@
-pywebview
+pywebview>=5.0
+websockets>=12.0

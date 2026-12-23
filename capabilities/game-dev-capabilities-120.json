@@ -1,0 +1,740 @@
+{
+  "title": "Luma Infinite Citadel Game Development Capability Library",
+  "count": 120,
+  "categories": [
+    "Game Architecture & Project Systems",
+    "Luau Engineering & Tooling",
+    "AI NPCs & Behavior",
+    "Combat, Abilities & Game Feel",
+    "Player Movement & Character Systems",
+    "UI/UX & Interaction Design",
+    "World Building & Procedural Content",
+    "Networking & Multiplayer",
+    "Persistence, Economy & Progression",
+    "Animation, VFX & Audio",
+    "Quality Assurance & Security",
+    "Optimization & Analytics"
+  ],
+  "capabilities": [
+    {
+      "id": "CAP-01-01",
+      "category": "Game Architecture & Project Systems",
+      "name": "Project decomposition and milestone planning",
+      "workflow": "Define explicit requirements and invariants for project decomposition and milestone planning; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-02",
+      "category": "Game Architecture & Project Systems",
+      "name": "Service boundaries and dependency graphs",
+      "workflow": "Define explicit requirements and invariants for service boundaries and dependency graphs; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-03",
+      "category": "Game Architecture & Project Systems",
+      "name": "Server-authoritative architecture",
+      "workflow": "Define explicit requirements and invariants for server-authoritative architecture; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-04",
+      "category": "Game Architecture & Project Systems",
+      "name": "Data contracts and schema versioning",
+      "workflow": "Define explicit requirements and invariants for data contracts and schema versioning; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-05",
+      "category": "Game Architecture & Project Systems",
+      "name": "Configuration and feature flags",
+      "workflow": "Define explicit requirements and invariants for configuration and feature flags; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-06",
+      "category": "Game Architecture & Project Systems",
+      "name": "State-machine design and transitions",
+      "workflow": "Define explicit requirements and invariants for state-machine design and transitions; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-07",
+      "category": "Game Architecture & Project Systems",
+      "name": "Event-driven messaging and signals",
+      "workflow": "Define explicit requirements and invariants for event-driven messaging and signals; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-08",
+      "category": "Game Architecture & Project Systems",
+      "name": "Modular Luau packaging and naming",
+      "workflow": "Define explicit requirements and invariants for modular luau packaging and naming; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-09",
+      "category": "Game Architecture & Project Systems",
+      "name": "Cross-system integration and ownership",
+      "workflow": "Define explicit requirements and invariants for cross-system integration and ownership; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-01-10",
+      "category": "Game Architecture & Project Systems",
+      "name": "Release plans and rollback strategy",
+      "workflow": "Define explicit requirements and invariants for release plans and rollback strategy; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-01",
+      "category": "Luau Engineering & Tooling",
+      "name": "Typed Luau APIs and strict mode",
+      "workflow": "Define explicit requirements and invariants for typed luau apis and strict mode; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-02",
+      "category": "Luau Engineering & Tooling",
+      "name": "ModuleScript API design",
+      "workflow": "Define explicit requirements and invariants for modulescript api design; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-03",
+      "category": "Luau Engineering & Tooling",
+      "name": "Dependency injection and test seams",
+      "workflow": "Define explicit requirements and invariants for dependency injection and test seams; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-04",
+      "category": "Luau Engineering & Tooling",
+      "name": "Structured logging and diagnostics",
+      "workflow": "Define explicit requirements and invariants for structured logging and diagnostics; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-05",
+      "category": "Luau Engineering & Tooling",
+      "name": "Error boundaries and recovery",
+      "workflow": "Define explicit requirements and invariants for error boundaries and recovery; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-06",
+      "category": "Luau Engineering & Tooling",
+      "name": "Async task lifecycle management",
+      "workflow": "Define explicit requirements and invariants for async task lifecycle management; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-07",
+      "category": "Luau Engineering & Tooling",
+      "name": "Promise and cancellation patterns",
+      "workflow": "Define explicit requirements and invariants for promise and cancellation patterns; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-08",
+      "category": "Luau Engineering & Tooling",
+      "name": "Static analysis and lint workflows",
+      "workflow": "Define explicit requirements and invariants for static analysis and lint workflows; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-09",
+      "category": "Luau Engineering & Tooling",
+      "name": "Code review and maintainability checks",
+      "workflow": "Define explicit requirements and invariants for code review and maintainability checks; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-02-10",
+      "category": "Luau Engineering & Tooling",
+      "name": "Automated refactoring with regression tests",
+      "workflow": "Define explicit requirements and invariants for automated refactoring with regression tests; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-01",
+      "category": "AI NPCs & Behavior",
+      "name": "Finite-state NPC controllers",
+      "workflow": "Define explicit requirements and invariants for finite-state npc controllers; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-02",
+      "category": "AI NPCs & Behavior",
+      "name": "Behavior trees and utility AI",
+      "workflow": "Define explicit requirements and invariants for behavior trees and utility ai; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-03",
+      "category": "AI NPCs & Behavior",
+      "name": "Navigation, pathfinding and stuck recovery",
+      "workflow": "Define explicit requirements and invariants for navigation, pathfinding and stuck recovery; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-04",
+      "category": "AI NPCs & Behavior",
+      "name": "Perception and line-of-sight queries",
+      "workflow": "Define explicit requirements and invariants for perception and line-of-sight queries; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-05",
+      "category": "AI NPCs & Behavior",
+      "name": "Combat decision scoring",
+      "workflow": "Define explicit requirements and invariants for combat decision scoring; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-06",
+      "category": "AI NPCs & Behavior",
+      "name": "Squad roles and coordinated tactics",
+      "workflow": "Define explicit requirements and invariants for squad roles and coordinated tactics; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-07",
+      "category": "AI NPCs & Behavior",
+      "name": "NPC memory and relationship state",
+      "workflow": "Define explicit requirements and invariants for npc memory and relationship state; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-08",
+      "category": "AI NPCs & Behavior",
+      "name": "Animation-aware behavior transitions",
+      "workflow": "Define explicit requirements and invariants for animation-aware behavior transitions; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-09",
+      "category": "AI NPCs & Behavior",
+      "name": "Server-side authority and exploit resistance",
+      "workflow": "Define explicit requirements and invariants for server-side authority and exploit resistance; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-03-10",
+      "category": "AI NPCs & Behavior",
+      "name": "Performance budgets for crowds",
+      "workflow": "Define explicit requirements and invariants for performance budgets for crowds; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-01",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Hit validation and damage pipelines",
+      "workflow": "Define explicit requirements and invariants for hit validation and damage pipelines; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-02",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Cooldown and resource systems",
+      "workflow": "Define explicit requirements and invariants for cooldown and resource systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-03",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Melee combo state machines",
+      "workflow": "Define explicit requirements and invariants for melee combo state machines; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-04",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Projectile simulation and prediction",
+      "workflow": "Define explicit requirements and invariants for projectile simulation and prediction; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-05",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Ability targeting and range checks",
+      "workflow": "Define explicit requirements and invariants for ability targeting and range checks; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-06",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Status effects and stacking rules",
+      "workflow": "Define explicit requirements and invariants for status effects and stacking rules; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-07",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Knockback and physics constraints",
+      "workflow": "Define explicit requirements and invariants for knockback and physics constraints; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-08",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Telegraphing, hitstop and feedback",
+      "workflow": "Define explicit requirements and invariants for telegraphing, hitstop and feedback; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-09",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Anti-cheat validation and rate limits",
+      "workflow": "Define explicit requirements and invariants for anti-cheat validation and rate limits; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-04-10",
+      "category": "Combat, Abilities & Game Feel",
+      "name": "Combat balance telemetry",
+      "workflow": "Define explicit requirements and invariants for combat balance telemetry; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-01",
+      "category": "Player Movement & Character Systems",
+      "name": "Responsive movement controllers",
+      "workflow": "Define explicit requirements and invariants for responsive movement controllers; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-02",
+      "category": "Player Movement & Character Systems",
+      "name": "Dash, sprint and slide mechanics",
+      "workflow": "Define explicit requirements and invariants for dash, sprint and slide mechanics; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-03",
+      "category": "Player Movement & Character Systems",
+      "name": "Wall interaction and climbing",
+      "workflow": "Define explicit requirements and invariants for wall interaction and climbing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-04",
+      "category": "Player Movement & Character Systems",
+      "name": "Ragdoll and recovery states",
+      "workflow": "Define explicit requirements and invariants for ragdoll and recovery states; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-05",
+      "category": "Player Movement & Character Systems",
+      "name": "Character rig compatibility",
+      "workflow": "Define explicit requirements and invariants for character rig compatibility; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-06",
+      "category": "Player Movement & Character Systems",
+      "name": "Input buffering and coyote time",
+      "workflow": "Define explicit requirements and invariants for input buffering and coyote time; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-07",
+      "category": "Player Movement & Character Systems",
+      "name": "Movement replication and prediction",
+      "workflow": "Define explicit requirements and invariants for movement replication and prediction; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-08",
+      "category": "Player Movement & Character Systems",
+      "name": "Camera collision and smoothing",
+      "workflow": "Define explicit requirements and invariants for camera collision and smoothing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-09",
+      "category": "Player Movement & Character Systems",
+      "name": "Character customization pipelines",
+      "workflow": "Define explicit requirements and invariants for character customization pipelines; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-05-10",
+      "category": "Player Movement & Character Systems",
+      "name": "Accessibility and control remapping",
+      "workflow": "Define explicit requirements and invariants for accessibility and control remapping; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-01",
+      "category": "UI/UX & Interaction Design",
+      "name": "Responsive UI layout systems",
+      "workflow": "Define explicit requirements and invariants for responsive ui layout systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-02",
+      "category": "UI/UX & Interaction Design",
+      "name": "Design tokens and theme architecture",
+      "workflow": "Define explicit requirements and invariants for design tokens and theme architecture; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-03",
+      "category": "UI/UX & Interaction Design",
+      "name": "Reusable component libraries",
+      "workflow": "Define explicit requirements and invariants for reusable component libraries; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-04",
+      "category": "UI/UX & Interaction Design",
+      "name": "Controller and touch navigation",
+      "workflow": "Define explicit requirements and invariants for controller and touch navigation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-05",
+      "category": "UI/UX & Interaction Design",
+      "name": "Focus order and keyboard accessibility",
+      "workflow": "Define explicit requirements and invariants for focus order and keyboard accessibility; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-06",
+      "category": "UI/UX & Interaction Design",
+      "name": "Input validation and feedback states",
+      "workflow": "Define explicit requirements and invariants for input validation and feedback states; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-07",
+      "category": "UI/UX & Interaction Design",
+      "name": "Inventory and equipment interfaces",
+      "workflow": "Define explicit requirements and invariants for inventory and equipment interfaces; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-08",
+      "category": "UI/UX & Interaction Design",
+      "name": "Shop and progression flows",
+      "workflow": "Define explicit requirements and invariants for shop and progression flows; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-09",
+      "category": "UI/UX & Interaction Design",
+      "name": "HUD performance and cleanup",
+      "workflow": "Define explicit requirements and invariants for hud performance and cleanup; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-06-10",
+      "category": "UI/UX & Interaction Design",
+      "name": "User research and usability testing",
+      "workflow": "Define explicit requirements and invariants for user research and usability testing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-01",
+      "category": "World Building & Procedural Content",
+      "name": "Terrain composition and biome transitions",
+      "workflow": "Define explicit requirements and invariants for terrain composition and biome transitions; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-02",
+      "category": "World Building & Procedural Content",
+      "name": "Procedural level generation",
+      "workflow": "Define explicit requirements and invariants for procedural level generation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-03",
+      "category": "World Building & Procedural Content",
+      "name": "Streaming-enabled map partitioning",
+      "workflow": "Define explicit requirements and invariants for streaming-enabled map partitioning; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-04",
+      "category": "World Building & Procedural Content",
+      "name": "Lighting and atmosphere presets",
+      "workflow": "Define explicit requirements and invariants for lighting and atmosphere presets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-05",
+      "category": "World Building & Procedural Content",
+      "name": "Prop dressing and spatial storytelling",
+      "workflow": "Define explicit requirements and invariants for prop dressing and spatial storytelling; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-06",
+      "category": "World Building & Procedural Content",
+      "name": "Interactive world objects",
+      "workflow": "Define explicit requirements and invariants for interactive world objects; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-07",
+      "category": "World Building & Procedural Content",
+      "name": "Destructible environment systems",
+      "workflow": "Define explicit requirements and invariants for destructible environment systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-08",
+      "category": "World Building & Procedural Content",
+      "name": "Spawn and checkpoint placement",
+      "workflow": "Define explicit requirements and invariants for spawn and checkpoint placement; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-09",
+      "category": "World Building & Procedural Content",
+      "name": "Collision and navigation validation",
+      "workflow": "Define explicit requirements and invariants for collision and navigation validation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-07-10",
+      "category": "World Building & Procedural Content",
+      "name": "World performance budgets",
+      "workflow": "Define explicit requirements and invariants for world performance budgets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-01",
+      "category": "Networking & Multiplayer",
+      "name": "RemoteEvent and RemoteFunction contracts",
+      "workflow": "Define explicit requirements and invariants for remoteevent and remotefunction contracts; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-02",
+      "category": "Networking & Multiplayer",
+      "name": "Server input validation",
+      "workflow": "Define explicit requirements and invariants for server input validation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-03",
+      "category": "Networking & Multiplayer",
+      "name": "Network ownership and physics safety",
+      "workflow": "Define explicit requirements and invariants for network ownership and physics safety; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-04",
+      "category": "Networking & Multiplayer",
+      "name": "Client prediction and reconciliation",
+      "workflow": "Define explicit requirements and invariants for client prediction and reconciliation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-05",
+      "category": "Networking & Multiplayer",
+      "name": "Replication frequency tuning",
+      "workflow": "Define explicit requirements and invariants for replication frequency tuning; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-06",
+      "category": "Networking & Multiplayer",
+      "name": "Matchmaking and party flows",
+      "workflow": "Define explicit requirements and invariants for matchmaking and party flows; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-07",
+      "category": "Networking & Multiplayer",
+      "name": "Cross-server messaging",
+      "workflow": "Define explicit requirements and invariants for cross-server messaging; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-08",
+      "category": "Networking & Multiplayer",
+      "name": "Teleport and session lifecycle",
+      "workflow": "Define explicit requirements and invariants for teleport and session lifecycle; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-09",
+      "category": "Networking & Multiplayer",
+      "name": "Abuse prevention and request throttling",
+      "workflow": "Define explicit requirements and invariants for abuse prevention and request throttling; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-08-10",
+      "category": "Networking & Multiplayer",
+      "name": "Latency and packet-loss testing",
+      "workflow": "Define explicit requirements and invariants for latency and packet-loss testing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-01",
+      "category": "Persistence, Economy & Progression",
+      "name": "DataStore schema and migrations",
+      "workflow": "Define explicit requirements and invariants for datastore schema and migrations; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-02",
+      "category": "Persistence, Economy & Progression",
+      "name": "Session locking and conflict resolution",
+      "workflow": "Define explicit requirements and invariants for session locking and conflict resolution; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-03",
+      "category": "Persistence, Economy & Progression",
+      "name": "Retry-safe save pipelines",
+      "workflow": "Define explicit requirements and invariants for retry-safe save pipelines; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-04",
+      "category": "Persistence, Economy & Progression",
+      "name": "Inventory serialization and validation",
+      "workflow": "Define explicit requirements and invariants for inventory serialization and validation; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-05",
+      "category": "Persistence, Economy & Progression",
+      "name": "Currency sinks and faucets",
+      "workflow": "Define explicit requirements and invariants for currency sinks and faucets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-06",
+      "category": "Persistence, Economy & Progression",
+      "name": "Trading and duplication prevention",
+      "workflow": "Define explicit requirements and invariants for trading and duplication prevention; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-07",
+      "category": "Persistence, Economy & Progression",
+      "name": "Quest and achievement progression",
+      "workflow": "Define explicit requirements and invariants for quest and achievement progression; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-08",
+      "category": "Persistence, Economy & Progression",
+      "name": "Reward RNG and pity systems",
+      "workflow": "Define explicit requirements and invariants for reward rng and pity systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-09",
+      "category": "Persistence, Economy & Progression",
+      "name": "Seasonal content and live operations",
+      "workflow": "Define explicit requirements and invariants for seasonal content and live operations; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-09-10",
+      "category": "Persistence, Economy & Progression",
+      "name": "Backup, restore and recovery drills",
+      "workflow": "Define explicit requirements and invariants for backup, restore and recovery drills; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-01",
+      "category": "Animation, VFX & Audio",
+      "name": "Animation state graph design",
+      "workflow": "Define explicit requirements and invariants for animation state graph design; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-02",
+      "category": "Animation, VFX & Audio",
+      "name": "Marker-driven combat timing",
+      "workflow": "Define explicit requirements and invariants for marker-driven combat timing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-03",
+      "category": "Animation, VFX & Audio",
+      "name": "Rig and retargeting workflows",
+      "workflow": "Define explicit requirements and invariants for rig and retargeting workflows; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-04",
+      "category": "Animation, VFX & Audio",
+      "name": "Layered animation blending",
+      "workflow": "Define explicit requirements and invariants for layered animation blending; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-05",
+      "category": "Animation, VFX & Audio",
+      "name": "VFX pooling and lifecycle",
+      "workflow": "Define explicit requirements and invariants for vfx pooling and lifecycle; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-06",
+      "category": "Animation, VFX & Audio",
+      "name": "Particle and GPU/CPU budgets",
+      "workflow": "Define explicit requirements and invariants for particle and gpu/cpu budgets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-07",
+      "category": "Animation, VFX & Audio",
+      "name": "Camera shake and impact response",
+      "workflow": "Define explicit requirements and invariants for camera shake and impact response; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-08",
+      "category": "Animation, VFX & Audio",
+      "name": "Spatial audio and rolloff",
+      "workflow": "Define explicit requirements and invariants for spatial audio and rolloff; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-09",
+      "category": "Animation, VFX & Audio",
+      "name": "Dialogue and subtitle systems",
+      "workflow": "Define explicit requirements and invariants for dialogue and subtitle systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-10-10",
+      "category": "Animation, VFX & Audio",
+      "name": "Cutscene sequencing and skip rules",
+      "workflow": "Define explicit requirements and invariants for cutscene sequencing and skip rules; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-01",
+      "category": "Quality Assurance & Security",
+      "name": "Unit and integration test planning",
+      "workflow": "Define explicit requirements and invariants for unit and integration test planning; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-02",
+      "category": "Quality Assurance & Security",
+      "name": "Studio Play Solo test harnesses",
+      "workflow": "Define explicit requirements and invariants for studio play solo test harnesses; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-03",
+      "category": "Quality Assurance & Security",
+      "name": "Regression and compatibility suites",
+      "workflow": "Define explicit requirements and invariants for regression and compatibility suites; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-04",
+      "category": "Quality Assurance & Security",
+      "name": "Exploit and abuse test cases",
+      "workflow": "Define explicit requirements and invariants for exploit and abuse test cases; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-05",
+      "category": "Quality Assurance & Security",
+      "name": "Permission and trust-boundary reviews",
+      "workflow": "Define explicit requirements and invariants for permission and trust-boundary reviews; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-06",
+      "category": "Quality Assurance & Security",
+      "name": "Input fuzzing and malformed payload tests",
+      "workflow": "Define explicit requirements and invariants for input fuzzing and malformed payload tests; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-07",
+      "category": "Quality Assurance & Security",
+      "name": "Data privacy and secret handling",
+      "workflow": "Define explicit requirements and invariants for data privacy and secret handling; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-08",
+      "category": "Quality Assurance & Security",
+      "name": "Crash reproduction and triage",
+      "workflow": "Define explicit requirements and invariants for crash reproduction and triage; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-09",
+      "category": "Quality Assurance & Security",
+      "name": "Evidence-based acceptance checks",
+      "workflow": "Define explicit requirements and invariants for evidence-based acceptance checks; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-11-10",
+      "category": "Quality Assurance & Security",
+      "name": "Release smoke tests and rollback",
+      "workflow": "Define explicit requirements and invariants for release smoke tests and rollback; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-01",
+      "category": "Optimization & Analytics",
+      "name": "Frame-time and memory profiling",
+      "workflow": "Define explicit requirements and invariants for frame-time and memory profiling; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-02",
+      "category": "Optimization & Analytics",
+      "name": "Luau allocation and garbage collection",
+      "workflow": "Define explicit requirements and invariants for luau allocation and garbage collection; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-03",
+      "category": "Optimization & Analytics",
+      "name": "Instance and connection lifecycle audits",
+      "workflow": "Define explicit requirements and invariants for instance and connection lifecycle audits; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-04",
+      "category": "Optimization & Analytics",
+      "name": "Asset streaming and content budgets",
+      "workflow": "Define explicit requirements and invariants for asset streaming and content budgets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-05",
+      "category": "Optimization & Analytics",
+      "name": "Batching and update scheduling",
+      "workflow": "Define explicit requirements and invariants for batching and update scheduling; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-06",
+      "category": "Optimization & Analytics",
+      "name": "LOD and visibility systems",
+      "workflow": "Define explicit requirements and invariants for lod and visibility systems; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-07",
+      "category": "Optimization & Analytics",
+      "name": "Server CPU and physics budgets",
+      "workflow": "Define explicit requirements and invariants for server cpu and physics budgets; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-08",
+      "category": "Optimization & Analytics",
+      "name": "Network bandwidth optimization",
+      "workflow": "Define explicit requirements and invariants for network bandwidth optimization; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-09",
+      "category": "Optimization & Analytics",
+      "name": "Telemetry and funnel analysis",
+      "workflow": "Define explicit requirements and invariants for telemetry and funnel analysis; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    },
+    {
+      "id": "CAP-12-10",
+      "category": "Optimization & Analytics",
+      "name": "Load, soak and stress testing",
+      "workflow": "Define explicit requirements and invariants for load, soak and stress testing; implement in small server/client-owned modules, add failure-path handling, test in Roblox Studio, and record the verification evidence in the Citadel task and Obsidian vault."
+    }
+  ]
+}

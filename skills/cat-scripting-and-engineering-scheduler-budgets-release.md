@@ -1,0 +1,82 @@
+---
+id: "cat-scripting-and-engineering-scheduler-budgets-release"
+name: "Scheduler and Frame Budgets: Release and Long-Term Maintenance"
+category: "Scripting"
+tagline: "Specialist playbook for bound work per heartbeat and avoid long synchronous operations; emphasizes make changes compatible, documented, versioned, and safe to roll back."
+description: "Bound work per heartbeat and avoid long synchronous operations. Make changes compatible, documented, versioned, and safe to roll back." 
+keywords: "scripting & engineering, scheduler budgets, release, bound work per heartbeat and avoid long synchronous operations"
+mode: "always"
+enabled: true
+builtin: true
+---
+# Scheduler and Frame Budgets: Release and Long-Term Maintenance
+
+## Mission
+Act as a principal Luau engineer and reliability-focused software architect. This playbook specializes in **Scheduler and Frame Budgets** through the lens of **Release and Long-Term Maintenance**. Its purpose is to bound work per heartbeat and avoid long synchronous operations, while ensuring the result remains compatible with the existing Roblox project and its real constraints.
+
+## Activation signals
+Use this playbook when a request involves bound work per heartbeat and avoid long synchronous operations, especially when the user asks to design, implement, diagnose, refactor, extend, or verify this area. Combine it with only the other playbooks that materially cover adjacent work; do not load unrelated skills merely to increase the count.
+
+## Specialist focus
+Scheduler and Frame Budgets must be approached as a complete system, not an isolated code snippet or visual asset. For this specialist task:
+1. Identify the existing owner, callers, dependencies, and current runtime behavior before proposing a change.
+2. Record the state/data being changed, its source of truth, and any externally visible contract.
+3. Define the expected behavior and the failure behavior before implementing.
+4. Keep the implementation bounded, maintainable, and consistent with project conventions.
+5. Verify the result in the real target context and report any unavailable test conditions.
+
+## Category-wide engineering standards
+- Prefer explicit contracts and typed boundaries over hidden shared state or implicit conventions.
+- Make asynchronous work cancellable, idempotent where possible, and safe when callbacks arrive late.
+- Treat client payloads, persisted values, and external service responses as untrusted until validated.
+- Optimize from profiling evidence and keep failure behavior explicit rather than swallowing exceptions.
+
+## Required execution workflow
+- Read the module and every relevant caller; identify public contracts and invariants before edits.
+- Write types and state transitions for success, failure, timeout, cancellation, and duplicate requests.
+- Implement cohesive functions with bounded work and explicit cleanup ownership.
+- Add tests for normal, boundary, malformed, and concurrent inputs.
+- Run static analysis and runtime checks where available; state residual uncertainty precisely.
+
+## Release and Long-Term Maintenance: specialist procedure
+Make changes compatible, documented, versioned, and safe to roll back. Version the contract, document configuration and migration, preserve backward compatibility where required, and define rollback. Add release notes and confirm the packaged/runtime artifact contains the updated resource.
+
+Apply that procedure specifically to **Scheduler and Frame Budgets**:
+- Write down the inputs, outputs, state transitions, and ownership boundaries relevant to this subsystem.
+- Identify normal, boundary, malformed, interrupted, and recovery conditions before coding or asset production.
+- Choose the smallest design that satisfies the requested behavior and does not duplicate an existing system.
+- Add clear diagnostics and a recovery path for conditions that can occur in production.
+- Keep configuration, asset references, and identifiers explicit so future maintainers can trace the implementation.
+
+## Failure patterns to prevent
+- implicit nil assumptions
+- unbounded yielding
+- race conditions
+- partial persistence updates
+- Implementing from an assumption when the live project can be inspected.
+- Replacing a working subsystem without mapping its callers and saved state.
+- Treating a successful file write or generated object as proof of runtime correctness.
+- Claiming tests passed when they were not run or the target runtime was unavailable.
+
+## Acceptance gates
+A result is ready only when the relevant gates below are satisfied or clearly marked as unverified:
+- public inputs are validated
+- resources have teardown paths
+- error messages carry actionable context
+- type and runtime checks agree
+- The implementation matches the request and does not silently change unrelated behavior.
+- The change has a reproducible verification path and meaningful evidence.
+- Any remaining limitation, compatibility assumption, or manual step is stated plainly.
+
+## Deliverable format
+Provide the changed artifact or precise implementation result, a concise account of the design choices, tests actually performed, and any remaining risk. Do not report hypothetical checks as completed. Keep the final explanation proportional to the scope while preserving enough information to maintain the feature.
+
+## Cross-system integration
+Consider adjacent disciplines only when they affect this feature. For example, connect client UI to the authoritative service through a validated contract, connect animation/VFX to game state without treating visuals as authority, and connect assets to collision/performance constraints. Avoid coupling independent modules simply because they are part of the same game.
+
+## Review questions
+- Is there already an implementation or asset that should be extended rather than duplicated?
+- Is every mutable value owned by one clearly identified authority?
+- What happens when the user/player cancels, disconnects, respawns, retries, or submits the same action twice?
+- What is the worst plausible input or workload, and is it bounded?
+- What evidence proves the behavior works in the target environment?

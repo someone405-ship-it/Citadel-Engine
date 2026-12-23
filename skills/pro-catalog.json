@@ -1,0 +1,2264 @@
+{
+  "schema": 2,
+  "new_playbooks": 320,
+  "categories": [
+    "UX & Interface",
+    "Game Design",
+    "Worldbuilding",
+    "3D Assets",
+    "Animation",
+    "Combat & Movement",
+    "Luau Engineering",
+    "NPC & AI",
+    "Multiplayer & Networking",
+    "Security & Data",
+    "Economy & LiveOps",
+    "Audio & VFX",
+    "QA & Testing",
+    "Performance",
+    "Automation & Tooling",
+    "Accessibility"
+  ],
+  "skills": [
+    {
+      "id": "pro-ui-hud-information-architecture",
+      "name": "HUD Information Architecture",
+      "category": "UX & Interface",
+      "tagline": "HUD, status, objective, combat and screen hierarchy",
+      "file": "pro-ui-hud-information-architecture.md"
+    },
+    {
+      "id": "pro-ui-typography-system",
+      "name": "Roblox UI Typography System",
+      "category": "UX & Interface",
+      "tagline": "fonts, text hierarchy, readability and localization",
+      "file": "pro-ui-typography-system.md"
+    },
+    {
+      "id": "pro-ui-responsive-layout-engine",
+      "name": "Responsive Layout Engine",
+      "category": "UX & Interface",
+      "tagline": "desktop tablet phone and aspect ratios",
+      "file": "pro-ui-responsive-layout-engine.md"
+    },
+    {
+      "id": "pro-ui-inventory-interaction",
+      "name": "Inventory Interaction Design",
+      "category": "UX & Interface",
+      "tagline": "inventory grids, selection, equip, drag and drop",
+      "file": "pro-ui-inventory-interaction.md"
+    },
+    {
+      "id": "pro-ui-shop-conversion-flow",
+      "name": "Shop UX and Purchase Flow",
+      "category": "UX & Interface",
+      "tagline": "shops, product details, checkout and receipts",
+      "file": "pro-ui-shop-conversion-flow.md"
+    },
+    {
+      "id": "pro-ui-minimap-navigation",
+      "name": "Minimap and Navigation UI",
+      "category": "UX & Interface",
+      "tagline": "minimap, waypoints, route and objective markers",
+      "file": "pro-ui-minimap-navigation.md"
+    },
+    {
+      "id": "pro-ui-settings-preferences",
+      "name": "Settings and Preferences UX",
+      "category": "UX & Interface",
+      "tagline": "settings, graphics, audio, controls and saved preferences",
+      "file": "pro-ui-settings-preferences.md"
+    },
+    {
+      "id": "pro-ui-notification-center",
+      "name": "Notification and Toast Center",
+      "category": "UX & Interface",
+      "tagline": "notifications, toast, queue and inbox",
+      "file": "pro-ui-notification-center.md"
+    },
+    {
+      "id": "pro-ui-onboarding-guidance",
+      "name": "Interactive Onboarding UX",
+      "category": "UX & Interface",
+      "tagline": "tutorial, first-run flow and guided objectives",
+      "file": "pro-ui-onboarding-guidance.md"
+    },
+    {
+      "id": "pro-ui-modal-navigation",
+      "name": "Modal and Dialog Navigation",
+      "category": "UX & Interface",
+      "tagline": "modals, confirmation, nested dialogs and focus",
+      "file": "pro-ui-modal-navigation.md"
+    },
+    {
+      "id": "pro-ui-gamepad-focus",
+      "name": "Gamepad Focus Navigation",
+      "category": "UX & Interface",
+      "tagline": "controller navigation, selection and focus restoration",
+      "file": "pro-ui-gamepad-focus.md"
+    },
+    {
+      "id": "pro-ui-touch-gesture-controls",
+      "name": "Touch Gesture Interaction",
+      "category": "UX & Interface",
+      "tagline": "mobile touch, gestures and multi-touch",
+      "file": "pro-ui-touch-gesture-controls.md"
+    },
+    {
+      "id": "pro-ui-world-map-interface",
+      "name": "World Map Interface",
+      "category": "UX & Interface",
+      "tagline": "world map, region selection and fast travel",
+      "file": "pro-ui-world-map-interface.md"
+    },
+    {
+      "id": "pro-ui-dialogue-interface",
+      "name": "Dialogue and Choice UI",
+      "category": "UX & Interface",
+      "tagline": "dialogue trees, choices, portraits and subtitles",
+      "file": "pro-ui-dialogue-interface.md"
+    },
+    {
+      "id": "pro-ui-iconography-system",
+      "name": "Icon and Symbol System",
+      "category": "UX & Interface",
+      "tagline": "icons, badges, symbols and affordances",
+      "file": "pro-ui-iconography-system.md"
+    },
+    {
+      "id": "pro-ui-motion-language",
+      "name": "UI Motion and Transition Language",
+      "category": "UX & Interface",
+      "tagline": "transitions, tween, animation and feedback",
+      "file": "pro-ui-motion-language.md"
+    },
+    {
+      "id": "pro-ui-localization-layout",
+      "name": "Localization-Resilient UI",
+      "category": "UX & Interface",
+      "tagline": "localization, text expansion and RTL layout",
+      "file": "pro-ui-localization-layout.md"
+    },
+    {
+      "id": "pro-ui-loading-experience",
+      "name": "Loading and Progress Experience",
+      "category": "UX & Interface",
+      "tagline": "loading screens, loading progress and retry",
+      "file": "pro-ui-loading-experience.md"
+    },
+    {
+      "id": "pro-ui-component-contracts",
+      "name": "Reusable UI Component Contracts",
+      "category": "UX & Interface",
+      "tagline": "component library, props and state",
+      "file": "pro-ui-component-contracts.md"
+    },
+    {
+      "id": "pro-ui-data-empty-error-states",
+      "name": "UI Empty Error and Offline States",
+      "category": "UX & Interface",
+      "tagline": "empty state, error, offline and retry",
+      "file": "pro-ui-data-empty-error-states.md"
+    },
+    {
+      "id": "pro-core-loop-architecture",
+      "name": "Core Gameplay Loop Architecture",
+      "category": "Game Design",
+      "tagline": "core loop, session loop and player promise",
+      "file": "pro-core-loop-architecture.md"
+    },
+    {
+      "id": "pro-player-progression-curve",
+      "name": "Player Progression Curve Design",
+      "category": "Game Design",
+      "tagline": "XP, levels, unlocks and mastery",
+      "file": "pro-player-progression-curve.md"
+    },
+    {
+      "id": "pro-difficulty-adaptation",
+      "name": "Adaptive Difficulty Director",
+      "category": "Game Design",
+      "tagline": "difficulty scaling, challenge and player skill",
+      "file": "pro-difficulty-adaptation.md"
+    },
+    {
+      "id": "pro-first-session-success",
+      "name": "First Session Success Design",
+      "category": "Game Design",
+      "tagline": "new players, first ten minutes and activation",
+      "file": "pro-first-session-success.md"
+    },
+    {
+      "id": "pro-level-pacing-blueprint",
+      "name": "Level and Encounter Pacing",
+      "category": "Game Design",
+      "tagline": "level flow, rest beats and encounter rhythm",
+      "file": "pro-level-pacing-blueprint.md"
+    },
+    {
+      "id": "pro-quest-structure-design",
+      "name": "Quest Structure and Objectives",
+      "category": "Game Design",
+      "tagline": "quests, objectives, branching and completion",
+      "file": "pro-quest-structure-design.md"
+    },
+    {
+      "id": "pro-boss-encounter-design",
+      "name": "Boss Encounter Design",
+      "category": "Game Design",
+      "tagline": "boss phases, telegraphs and counterplay",
+      "file": "pro-boss-encounter-design.md"
+    },
+    {
+      "id": "pro-roguelite-run-structure",
+      "name": "Roguelite Run Structure",
+      "category": "Game Design",
+      "tagline": "runs, random upgrades and meta progression",
+      "file": "pro-roguelite-run-structure.md"
+    },
+    {
+      "id": "pro-horror-tension-pacing",
+      "name": "Horror Tension and Release",
+      "category": "Game Design",
+      "tagline": "horror, suspense, scares and safe beats",
+      "file": "pro-horror-tension-pacing.md"
+    },
+    {
+      "id": "pro-social-cooperative-design",
+      "name": "Cooperative Social Loop Design",
+      "category": "Game Design",
+      "tagline": "co-op, teamwork and shared objectives",
+      "file": "pro-social-cooperative-design.md"
+    },
+    {
+      "id": "pro-round-based-match-flow",
+      "name": "Round-Based Match Flow",
+      "category": "Game Design",
+      "tagline": "rounds, intermission, spawn and victory",
+      "file": "pro-round-based-match-flow.md"
+    },
+    {
+      "id": "pro-challenge-and-achievement-design",
+      "name": "Challenge and Achievement Design",
+      "category": "Game Design",
+      "tagline": "achievements, badges and skill challenges",
+      "file": "pro-challenge-and-achievement-design.md"
+    },
+    {
+      "id": "pro-sandbox-emergent-systems",
+      "name": "Sandbox Emergent Gameplay",
+      "category": "Game Design",
+      "tagline": "sandbox, building, physics and player creativity",
+      "file": "pro-sandbox-emergent-systems.md"
+    },
+    {
+      "id": "pro-survival-pressure-design",
+      "name": "Survival Pressure and Resource Loops",
+      "category": "Game Design",
+      "tagline": "survival, hunger, weather and resource scarcity",
+      "file": "pro-survival-pressure-design.md"
+    },
+    {
+      "id": "pro-extraction-risk-reward",
+      "name": "Extraction Risk and Reward",
+      "category": "Game Design",
+      "tagline": "extraction, loot, escape and loss",
+      "file": "pro-extraction-risk-reward.md"
+    },
+    {
+      "id": "pro-player-choice-consequences",
+      "name": "Meaningful Player Choice Design",
+      "category": "Game Design",
+      "tagline": "choices, branching consequences and replay",
+      "file": "pro-player-choice-consequences.md"
+    },
+    {
+      "id": "pro-session-length-architecture",
+      "name": "Session Length and Return Points",
+      "category": "Game Design",
+      "tagline": "short sessions, long sessions and save points",
+      "file": "pro-session-length-architecture.md"
+    },
+    {
+      "id": "pro-anti-grind-progression",
+      "name": "Anti-Grind Progression Audit",
+      "category": "Game Design",
+      "tagline": "grind, repetition and progression fatigue",
+      "file": "pro-anti-grind-progression.md"
+    },
+    {
+      "id": "pro-content-cadence-planning",
+      "name": "Live Content Cadence Planner",
+      "category": "Game Design",
+      "tagline": "updates, seasons and content roadmap",
+      "file": "pro-content-cadence-planning.md"
+    },
+    {
+      "id": "pro-telemetry-driven-design",
+      "name": "Telemetry-Informed Design Decisions",
+      "category": "Game Design",
+      "tagline": "analytics, funnel, retention and behavior",
+      "file": "pro-telemetry-driven-design.md"
+    },
+    {
+      "id": "pro-open-world-route-planning",
+      "name": "Open World Route Planning",
+      "category": "Worldbuilding",
+      "tagline": "open world, traversal and landmarks",
+      "file": "pro-open-world-route-planning.md"
+    },
+    {
+      "id": "pro-urban-street-network",
+      "name": "Urban Street and Road Network",
+      "category": "Worldbuilding",
+      "tagline": "cities, roads, intersections and sidewalks",
+      "file": "pro-urban-street-network.md"
+    },
+    {
+      "id": "pro-modular-interior-kit",
+      "name": "Modular Interior Construction Kit",
+      "category": "Worldbuilding",
+      "tagline": "interiors, rooms, walls and trim",
+      "file": "pro-modular-interior-kit.md"
+    },
+    {
+      "id": "pro-natural-biome-composition",
+      "name": "Natural Biome Composition",
+      "category": "Worldbuilding",
+      "tagline": "biomes, vegetation and terrain transition",
+      "file": "pro-natural-biome-composition.md"
+    },
+    {
+      "id": "pro-procedural-dungeon-layout",
+      "name": "Procedural Dungeon Layout",
+      "category": "Worldbuilding",
+      "tagline": "dungeon generation, rooms and corridors",
+      "file": "pro-procedural-dungeon-layout.md"
+    },
+    {
+      "id": "pro-cave-navigation-design",
+      "name": "Cave Navigation and Readability",
+      "category": "Worldbuilding",
+      "tagline": "caves, tunnels, lighting and exploration",
+      "file": "pro-cave-navigation-design.md"
+    },
+    {
+      "id": "pro-world-landmark-hierarchy",
+      "name": "World Landmark Hierarchy",
+      "category": "Worldbuilding",
+      "tagline": "landmarks, skyline and navigation",
+      "file": "pro-world-landmark-hierarchy.md"
+    },
+    {
+      "id": "pro-terrain-sculpting-workflow",
+      "name": "Terrain Sculpting Workflow",
+      "category": "Worldbuilding",
+      "tagline": "Terrain Editor, elevation and sculpting",
+      "file": "pro-terrain-sculpting-workflow.md"
+    },
+    {
+      "id": "pro-forest-density-engine",
+      "name": "Forest Density and Canopy System",
+      "category": "Worldbuilding",
+      "tagline": "forest, trees, undergrowth and sightlines",
+      "file": "pro-forest-density-engine.md"
+    },
+    {
+      "id": "pro-island-and-coastline-design",
+      "name": "Island and Coastline Design",
+      "category": "Worldbuilding",
+      "tagline": "islands, shorelines and coast",
+      "file": "pro-island-and-coastline-design.md"
+    },
+    {
+      "id": "pro-large-world-streaming-layout",
+      "name": "Large World Streaming Layout",
+      "category": "Worldbuilding",
+      "tagline": "streaming, regions and memory boundaries",
+      "file": "pro-large-world-streaming-layout.md"
+    },
+    {
+      "id": "pro-level-sightline-composition",
+      "name": "Level Sightline Composition",
+      "category": "Worldbuilding",
+      "tagline": "sightlines, combat arenas and focal points",
+      "file": "pro-level-sightline-composition.md"
+    },
+    {
+      "id": "pro-spawn-and-safe-zone-layout",
+      "name": "Spawn and Safe Zone Planning",
+      "category": "Worldbuilding",
+      "tagline": "spawn points, hubs and safe zones",
+      "file": "pro-spawn-and-safe-zone-layout.md"
+    },
+    {
+      "id": "pro-modular-facade-architecture",
+      "name": "Modular Building Facades",
+      "category": "Worldbuilding",
+      "tagline": "facades, windows, doors and rooflines",
+      "file": "pro-modular-facade-architecture.md"
+    },
+    {
+      "id": "pro-environmental-storytelling-layout",
+      "name": "Environmental Storytelling Layout",
+      "category": "Worldbuilding",
+      "tagline": "environmental storytelling and clues",
+      "file": "pro-environmental-storytelling-layout.md"
+    },
+    {
+      "id": "pro-waterfall-and-river-systems",
+      "name": "River and Waterfall Environment Systems",
+      "category": "Worldbuilding",
+      "tagline": "rivers, waterfalls and water flow",
+      "file": "pro-waterfall-and-river-systems.md"
+    },
+    {
+      "id": "pro-verticality-and-climbing-routes",
+      "name": "Verticality and Climbing Routes",
+      "category": "Worldbuilding",
+      "tagline": "vertical maps, climbing and traversal",
+      "file": "pro-verticality-and-climbing-routes.md"
+    },
+    {
+      "id": "pro-occlusion-and-visibility-planning",
+      "name": "Occlusion and Visibility Planning",
+      "category": "Worldbuilding",
+      "tagline": "occlusion, indoor outdoor transitions",
+      "file": "pro-occlusion-and-visibility-planning.md"
+    },
+    {
+      "id": "pro-procedural-prop-placement",
+      "name": "Procedural Prop Placement Rules",
+      "category": "Worldbuilding",
+      "tagline": "procedural dressing, props and clutter",
+      "file": "pro-procedural-prop-placement.md"
+    },
+    {
+      "id": "pro-world-art-direction-bible",
+      "name": "World Art Direction Bible",
+      "category": "Worldbuilding",
+      "tagline": "art direction, color zones and visual consistency",
+      "file": "pro-world-art-direction-bible.md"
+    },
+    {
+      "id": "pro-blender-to-roblox-pipeline",
+      "name": "Blender to Roblox Asset Pipeline",
+      "category": "3D Assets",
+      "tagline": "Blender, export, import and scale",
+      "file": "pro-blender-to-roblox-pipeline.md"
+    },
+    {
+      "id": "pro-low-poly-asset-engineering",
+      "name": "Low-Poly Asset Engineering",
+      "category": "3D Assets",
+      "tagline": "low poly, stylized props and budgets",
+      "file": "pro-low-poly-asset-engineering.md"
+    },
+    {
+      "id": "pro-hard-surface-modeling",
+      "name": "Hard-Surface Modeling Standards",
+      "category": "3D Assets",
+      "tagline": "hard surface, bevels and mechanical props",
+      "file": "pro-hard-surface-modeling.md"
+    },
+    {
+      "id": "pro-organic-creature-modeling",
+      "name": "Organic Creature Modeling",
+      "category": "3D Assets",
+      "tagline": "creatures, anatomy and deformation",
+      "file": "pro-organic-creature-modeling.md"
+    },
+    {
+      "id": "pro-uv-layout-and-texel-density",
+      "name": "UV Layout and Texel Density",
+      "category": "3D Assets",
+      "tagline": "UVs, seams and texture mapping",
+      "file": "pro-uv-layout-and-texel-density.md"
+    },
+    {
+      "id": "pro-pbr-material-authoring",
+      "name": "PBR Material Authoring",
+      "category": "3D Assets",
+      "tagline": "SurfaceAppearance, maps and materials",
+      "file": "pro-pbr-material-authoring.md"
+    },
+    {
+      "id": "pro-collision-mesh-authoring",
+      "name": "Collision Mesh Authoring",
+      "category": "3D Assets",
+      "tagline": "collision, hit volumes and physics",
+      "file": "pro-collision-mesh-authoring.md"
+    },
+    {
+      "id": "pro-asset-pivot-and-attachment-design",
+      "name": "Asset Pivot and Attachment Design",
+      "category": "3D Assets",
+      "tagline": "pivots, attachments and rig anchors",
+      "file": "pro-asset-pivot-and-attachment-design.md"
+    },
+    {
+      "id": "pro-modular-asset-kit-design",
+      "name": "Modular Asset Kit Design",
+      "category": "3D Assets",
+      "tagline": "modular kits and reusable pieces",
+      "file": "pro-modular-asset-kit-design.md"
+    },
+    {
+      "id": "pro-vehicle-mesh-production",
+      "name": "Vehicle Mesh Production",
+      "category": "3D Assets",
+      "tagline": "cars, aircraft and vehicle parts",
+      "file": "pro-vehicle-mesh-production.md"
+    },
+    {
+      "id": "pro-weapon-prop-asset-pipeline",
+      "name": "Weapon and Tool Prop Pipeline",
+      "category": "3D Assets",
+      "tagline": "weapons, tools and equip assets",
+      "file": "pro-weapon-prop-asset-pipeline.md"
+    },
+    {
+      "id": "pro-character-accessory-optimization",
+      "name": "Character Accessory Optimization",
+      "category": "3D Assets",
+      "tagline": "accessories, layered clothing and avatars",
+      "file": "pro-character-accessory-optimization.md"
+    },
+    {
+      "id": "pro-mesh-lod-strategy",
+      "name": "Mesh Level of Detail Strategy",
+      "category": "3D Assets",
+      "tagline": "LOD, distance and detail reduction",
+      "file": "pro-mesh-lod-strategy.md"
+    },
+    {
+      "id": "pro-texture-atlas-planning",
+      "name": "Texture Atlas Planning",
+      "category": "3D Assets",
+      "tagline": "atlases, materials and texture budgets",
+      "file": "pro-texture-atlas-planning.md"
+    },
+    {
+      "id": "pro-asset-naming-and-library",
+      "name": "Asset Naming and Library Governance",
+      "category": "3D Assets",
+      "tagline": "asset naming, folders and reuse",
+      "file": "pro-asset-naming-and-library.md"
+    },
+    {
+      "id": "pro-mechanical-rig-ready-assets",
+      "name": "Mechanical Rig-Ready Asset Design",
+      "category": "3D Assets",
+      "tagline": "hinges, joints and mechanical assemblies",
+      "file": "pro-mechanical-rig-ready-assets.md"
+    },
+    {
+      "id": "pro-creature-rigging-prep",
+      "name": "Creature Rigging Preparation",
+      "category": "3D Assets",
+      "tagline": "creature rigs, joints and deformations",
+      "file": "pro-creature-rigging-prep.md"
+    },
+    {
+      "id": "pro-terrain-prop-integration",
+      "name": "Terrain and Prop Integration",
+      "category": "3D Assets",
+      "tagline": "terrain props, rocks and foliage",
+      "file": "pro-terrain-prop-integration.md"
+    },
+    {
+      "id": "pro-asset-lighting-validation",
+      "name": "Asset Lighting Validation",
+      "category": "3D Assets",
+      "tagline": "asset review, lighting and materials",
+      "file": "pro-asset-lighting-validation.md"
+    },
+    {
+      "id": "pro-import-failure-recovery",
+      "name": "Asset Import Failure Recovery",
+      "category": "3D Assets",
+      "tagline": "asset upload errors and import validation",
+      "file": "pro-import-failure-recovery.md"
+    },
+    {
+      "id": "pro-motor6d-animation-architecture",
+      "name": "Motor6D Animation Architecture",
+      "category": "Animation",
+      "tagline": "Motor6D, rigs and animation controllers",
+      "file": "pro-motor6d-animation-architecture.md"
+    },
+    {
+      "id": "pro-animation-state-machine",
+      "name": "Animation State Machine Design",
+      "category": "Animation",
+      "tagline": "locomotion, action and state transitions",
+      "file": "pro-animation-state-machine.md"
+    },
+    {
+      "id": "pro-procedural-locomotion",
+      "name": "Procedural Locomotion System",
+      "category": "Animation",
+      "tagline": "procedural gait, foot placement and stride",
+      "file": "pro-procedural-locomotion.md"
+    },
+    {
+      "id": "pro-inverse-kinematics-integration",
+      "name": "Inverse Kinematics Integration",
+      "category": "Animation",
+      "tagline": "IKControl, reach and target constraints",
+      "file": "pro-inverse-kinematics-integration.md"
+    },
+    {
+      "id": "pro-creature-gait-library",
+      "name": "Creature Gait Library",
+      "category": "Animation",
+      "tagline": "quadruped, wings, tails and gait cycles",
+      "file": "pro-creature-gait-library.md"
+    },
+    {
+      "id": "pro-facial-expression-state-system",
+      "name": "Facial Expression State System",
+      "category": "Animation",
+      "tagline": "FaceControls, expressions and emotion states",
+      "file": "pro-facial-expression-state-system.md"
+    },
+    {
+      "id": "pro-animation-retargeting-workflow",
+      "name": "Animation Retargeting Workflow",
+      "category": "Animation",
+      "tagline": "retarget, rig mapping and pose transfer",
+      "file": "pro-animation-retargeting-workflow.md"
+    },
+    {
+      "id": "pro-animation-marker-contracts",
+      "name": "Animation Marker Contracts",
+      "category": "Animation",
+      "tagline": "KeyframeMarkers, effects and timing",
+      "file": "pro-animation-marker-contracts.md"
+    },
+    {
+      "id": "pro-locomotion-blend-space",
+      "name": "Locomotion Blend-Space Design",
+      "category": "Animation",
+      "tagline": "walk, run, strafe and directional blend",
+      "file": "pro-locomotion-blend-space.md"
+    },
+    {
+      "id": "pro-ragdoll-and-recovery",
+      "name": "Ragdoll and Recovery System",
+      "category": "Animation",
+      "tagline": "ragdoll, constraints and get-up",
+      "file": "pro-ragdoll-and-recovery.md"
+    },
+    {
+      "id": "pro-weapon-animation-library",
+      "name": "Weapon Animation Library",
+      "category": "Animation",
+      "tagline": "equip, reload, inspect and melee clips",
+      "file": "pro-weapon-animation-library.md"
+    },
+    {
+      "id": "pro-emote-and-social-animation",
+      "name": "Emote and Social Animation System",
+      "category": "Animation",
+      "tagline": "emotes, synchronized actions and cancellation",
+      "file": "pro-emote-and-social-animation.md"
+    },
+    {
+      "id": "pro-hit-reaction-animation",
+      "name": "Hit Reaction Animation System",
+      "category": "Animation",
+      "tagline": "flinch, stagger and reaction layering",
+      "file": "pro-hit-reaction-animation.md"
+    },
+    {
+      "id": "pro-animation-network-ownership",
+      "name": "Networked Animation Ownership",
+      "category": "Animation",
+      "tagline": "replication, Animator and ownership",
+      "file": "pro-animation-network-ownership.md"
+    },
+    {
+      "id": "pro-camera-motion-layering",
+      "name": "Camera Motion Layering",
+      "category": "Animation",
+      "tagline": "camera recoil, sway and procedural motion",
+      "file": "pro-camera-motion-layering.md"
+    },
+    {
+      "id": "pro-cutscene-animation-blocking",
+      "name": "Cutscene Animation Blocking",
+      "category": "Animation",
+      "tagline": "cinematic beats and animation",
+      "file": "pro-cutscene-animation-blocking.md"
+    },
+    {
+      "id": "pro-animation-performance-budget",
+      "name": "Animation Performance Budget",
+      "category": "Animation",
+      "tagline": "animation tracks and many characters",
+      "file": "pro-animation-performance-budget.md"
+    },
+    {
+      "id": "pro-r6-r15-rig-compatibility",
+      "name": "R6 and R15 Rig Compatibility",
+      "category": "Animation",
+      "tagline": "R6, R15 and custom rigs",
+      "file": "pro-r6-r15-rig-compatibility.md"
+    },
+    {
+      "id": "pro-procedural-tail-and-wing-motion",
+      "name": "Procedural Tail and Wing Motion",
+      "category": "Animation",
+      "tagline": "tails, wings and secondary motion",
+      "file": "pro-procedural-tail-and-wing-motion.md"
+    },
+    {
+      "id": "pro-lip-sync-and-dialogue-motion",
+      "name": "Dialogue Lip-Sync and Face Motion",
+      "category": "Animation",
+      "tagline": "lip sync, voice and dialogue",
+      "file": "pro-lip-sync-and-dialogue-motion.md"
+    },
+    {
+      "id": "pro-server-authoritative-melee",
+      "name": "Server-Authoritative Melee Combat",
+      "category": "Combat & Movement",
+      "tagline": "melee, hit windows and damage",
+      "file": "pro-server-authoritative-melee.md"
+    },
+    {
+      "id": "pro-ranged-projectile-simulation",
+      "name": "Ranged Projectile Simulation",
+      "category": "Combat & Movement",
+      "tagline": "projectiles, raycast and travel time",
+      "file": "pro-ranged-projectile-simulation.md"
+    },
+    {
+      "id": "pro-parry-and-block-windows",
+      "name": "Parry and Block Timing",
+      "category": "Combat & Movement",
+      "tagline": "parry, block, guard break and timing",
+      "file": "pro-parry-and-block-windows.md"
+    },
+    {
+      "id": "pro-movement-controller-architecture",
+      "name": "Character Movement Controller",
+      "category": "Combat & Movement",
+      "tagline": "movement, acceleration and state ownership",
+      "file": "pro-movement-controller-architecture.md"
+    },
+    {
+      "id": "pro-advanced-dash-and-dodge",
+      "name": "Dash and Dodge Mechanics",
+      "category": "Combat & Movement",
+      "tagline": "dash, i-frames and directional movement",
+      "file": "pro-advanced-dash-and-dodge.md"
+    },
+    {
+      "id": "pro-parkour-traversal-system",
+      "name": "Parkour Traversal System",
+      "category": "Combat & Movement",
+      "tagline": "vault, climb, slide and wall run",
+      "file": "pro-parkour-traversal-system.md"
+    },
+    {
+      "id": "pro-vehicle-handling-tuning",
+      "name": "Vehicle Handling and Physics Tuning",
+      "category": "Combat & Movement",
+      "tagline": "cars, boats, aircraft and suspension",
+      "file": "pro-vehicle-handling-tuning.md"
+    },
+    {
+      "id": "pro-hitbox-query-architecture",
+      "name": "Hitbox Query Architecture",
+      "category": "Combat & Movement",
+      "tagline": "overlap, shapecasts and collision filters",
+      "file": "pro-hitbox-query-architecture.md"
+    },
+    {
+      "id": "pro-knockback-and-launch-control",
+      "name": "Knockback and Launch Control",
+      "category": "Combat & Movement",
+      "tagline": "knockback, launch and ragdoll forces",
+      "file": "pro-knockback-and-launch-control.md"
+    },
+    {
+      "id": "pro-status-effect-framework",
+      "name": "Combat Status Effect Framework",
+      "category": "Combat & Movement",
+      "tagline": "stun, slow, burn and debuffs",
+      "file": "pro-status-effect-framework.md"
+    },
+    {
+      "id": "pro-weapon-recoil-and-spread",
+      "name": "Weapon Recoil and Spread",
+      "category": "Combat & Movement",
+      "tagline": "recoil, spread and aim feel",
+      "file": "pro-weapon-recoil-and-spread.md"
+    },
+    {
+      "id": "pro-ability-cooldown-resource-system",
+      "name": "Ability Cooldown and Resource System",
+      "category": "Combat & Movement",
+      "tagline": "abilities, cooldown and energy costs",
+      "file": "pro-ability-cooldown-resource-system.md"
+    },
+    {
+      "id": "pro-combat-target-lock",
+      "name": "Combat Target Lock System",
+      "category": "Combat & Movement",
+      "tagline": "target lock, camera focus and targeting",
+      "file": "pro-combat-target-lock.md"
+    },
+    {
+      "id": "pro-combat-hit-feedback",
+      "name": "Combat Hit Feedback Design",
+      "category": "Combat & Movement",
+      "tagline": "hitstop, damage numbers and impact cues",
+      "file": "pro-combat-hit-feedback.md"
+    },
+    {
+      "id": "pro-weapon-balance-framework",
+      "name": "Weapon and Ability Balance Framework",
+      "category": "Combat & Movement",
+      "tagline": "weapon stats, TTK and tradeoffs",
+      "file": "pro-weapon-balance-framework.md"
+    },
+    {
+      "id": "pro-boss-attack-director",
+      "name": "Boss Attack Director",
+      "category": "Combat & Movement",
+      "tagline": "boss telegraphs, arena attacks and phases",
+      "file": "pro-boss-attack-director.md"
+    },
+    {
+      "id": "pro-combat-destructible-objects",
+      "name": "Combat Destructible Objects",
+      "category": "Combat & Movement",
+      "tagline": "destruction, breakables and impact",
+      "file": "pro-combat-destructible-objects.md"
+    },
+    {
+      "id": "pro-combat-anti-exploit-validation",
+      "name": "Combat Anti-Exploit Validation",
+      "category": "Combat & Movement",
+      "tagline": "speed hacks, reach and attack replay",
+      "file": "pro-combat-anti-exploit-validation.md"
+    },
+    {
+      "id": "pro-combat-training-and-tutorial",
+      "name": "Combat Training and Practice Mode",
+      "category": "Combat & Movement",
+      "tagline": "training dummy, practice and timing",
+      "file": "pro-combat-training-and-tutorial.md"
+    },
+    {
+      "id": "pro-combat-regression-matrix",
+      "name": "Combat Regression Matrix",
+      "category": "Combat & Movement",
+      "tagline": "combat tests, simultaneous hits and respawn",
+      "file": "pro-combat-regression-matrix.md"
+    },
+    {
+      "id": "pro-luau-service-boundaries",
+      "name": "Luau Service Boundary Design",
+      "category": "Luau Engineering",
+      "tagline": "service modules and ownership",
+      "file": "pro-luau-service-boundaries.md"
+    },
+    {
+      "id": "pro-strict-typing-rollout",
+      "name": "Strict Luau Typing Rollout",
+      "category": "Luau Engineering",
+      "tagline": "--!strict, type definitions and migration",
+      "file": "pro-strict-typing-rollout.md"
+    },
+    {
+      "id": "pro-signal-and-event-architecture",
+      "name": "Signal and Event Architecture",
+      "category": "Luau Engineering",
+      "tagline": "BindableEvents, signals and lifecycle",
+      "file": "pro-signal-and-event-architecture.md"
+    },
+    {
+      "id": "pro-finite-state-machine-library",
+      "name": "Reusable Finite State Machine Library",
+      "category": "Luau Engineering",
+      "tagline": "FSM, state guards and transitions",
+      "file": "pro-finite-state-machine-library.md"
+    },
+    {
+      "id": "pro-async-task-orchestration",
+      "name": "Async Task Orchestration",
+      "category": "Luau Engineering",
+      "tagline": "task.spawn, cancellation and concurrency",
+      "file": "pro-async-task-orchestration.md"
+    },
+    {
+      "id": "pro-structured-error-handling",
+      "name": "Structured Error Handling",
+      "category": "Luau Engineering",
+      "tagline": "pcall, error context and recovery",
+      "file": "pro-structured-error-handling.md"
+    },
+    {
+      "id": "pro-configuration-schema-engine",
+      "name": "Configuration Schema Engine",
+      "category": "Luau Engineering",
+      "tagline": "config tables, defaults and validation",
+      "file": "pro-configuration-schema-engine.md"
+    },
+    {
+      "id": "pro-luau-dependency-graph",
+      "name": "Luau Dependency Graph Management",
+      "category": "Luau Engineering",
+      "tagline": "require graph and circular dependencies",
+      "file": "pro-luau-dependency-graph.md"
+    },
+    {
+      "id": "pro-resource-lifecycle-manager",
+      "name": "Resource Lifecycle and Cleanup",
+      "category": "Luau Engineering",
+      "tagline": "connections, instances and Janitor patterns",
+      "file": "pro-resource-lifecycle-manager.md"
+    },
+    {
+      "id": "pro-api-compatibility-adapter",
+      "name": "Roblox API Compatibility Adapter",
+      "category": "Luau Engineering",
+      "tagline": "API changes, feature detection and compatibility",
+      "file": "pro-api-compatibility-adapter.md"
+    },
+    {
+      "id": "pro-luau-code-review-rubric",
+      "name": "Luau Code Review Rubric",
+      "category": "Luau Engineering",
+      "tagline": "code review, maintainability and correctness",
+      "file": "pro-luau-code-review-rubric.md"
+    },
+    {
+      "id": "pro-module-public-contracts",
+      "name": "ModuleScript Public Contracts",
+      "category": "Luau Engineering",
+      "tagline": "module APIs, exports and documentation",
+      "file": "pro-module-public-contracts.md"
+    },
+    {
+      "id": "pro-script-migration-engine",
+      "name": "Script Migration and Refactor Engine",
+      "category": "Luau Engineering",
+      "tagline": "migration, rename and refactor",
+      "file": "pro-script-migration-engine.md"
+    },
+    {
+      "id": "pro-concurrency-race-audit",
+      "name": "Concurrency and Race Audit",
+      "category": "Luau Engineering",
+      "tagline": "race conditions, yields and async writes",
+      "file": "pro-concurrency-race-audit.md"
+    },
+    {
+      "id": "pro-idempotent-command-design",
+      "name": "Idempotent Command Design",
+      "category": "Luau Engineering",
+      "tagline": "retries, duplicate requests and commands",
+      "file": "pro-idempotent-command-design.md"
+    },
+    {
+      "id": "pro-luau-test-harness-design",
+      "name": "Luau Test Harness Design",
+      "category": "Luau Engineering",
+      "tagline": "TestEZ, test data and mocks",
+      "file": "pro-luau-test-harness-design.md"
+    },
+    {
+      "id": "pro-observability-and-logging",
+      "name": "Structured Observability for Luau",
+      "category": "Luau Engineering",
+      "tagline": "logs, metrics and correlation IDs",
+      "file": "pro-observability-and-logging.md"
+    },
+    {
+      "id": "pro-safe-serialization-patterns",
+      "name": "Safe Serialization Patterns",
+      "category": "Luau Engineering",
+      "tagline": "JSON, attributes and data records",
+      "file": "pro-safe-serialization-patterns.md"
+    },
+    {
+      "id": "pro-feature-flag-architecture",
+      "name": "Feature Flag Architecture",
+      "category": "Luau Engineering",
+      "tagline": "feature flags, rollout and kill switches",
+      "file": "pro-feature-flag-architecture.md"
+    },
+    {
+      "id": "pro-codebase-architecture-documentation",
+      "name": "Codebase Architecture Documentation",
+      "category": "Luau Engineering",
+      "tagline": "architecture map, ownership and ADRs",
+      "file": "pro-codebase-architecture-documentation.md"
+    },
+    {
+      "id": "pro-npc-pathfinding-reliability",
+      "name": "NPC Pathfinding Reliability",
+      "category": "NPC & AI",
+      "tagline": "PathfindingService, blocked paths and recovery",
+      "file": "pro-npc-pathfinding-reliability.md"
+    },
+    {
+      "id": "pro-npc-behavior-tree-engine",
+      "name": "NPC Behavior Tree Engine",
+      "category": "NPC & AI",
+      "tagline": "behavior trees, selectors and decorators",
+      "file": "pro-npc-behavior-tree-engine.md"
+    },
+    {
+      "id": "pro-npc-perception-system",
+      "name": "NPC Perception and Target Awareness",
+      "category": "NPC & AI",
+      "tagline": "vision, hearing and sensing",
+      "file": "pro-npc-perception-system.md"
+    },
+    {
+      "id": "pro-npc-tactical-cover-ai",
+      "name": "Tactical Cover and Positioning AI",
+      "category": "NPC & AI",
+      "tagline": "cover, flank and combat positioning",
+      "file": "pro-npc-tactical-cover-ai.md"
+    },
+    {
+      "id": "pro-npc-squad-coordination",
+      "name": "NPC Squad Coordination",
+      "category": "NPC & AI",
+      "tagline": "squads, roles and shared target",
+      "file": "pro-npc-squad-coordination.md"
+    },
+    {
+      "id": "pro-npc-dialogue-director",
+      "name": "NPC Dialogue Director",
+      "category": "NPC & AI",
+      "tagline": "dialogue trees, conditions and state",
+      "file": "pro-npc-dialogue-director.md"
+    },
+    {
+      "id": "pro-npc-memory-and-relationship",
+      "name": "NPC Memory and Relationship System",
+      "category": "NPC & AI",
+      "tagline": "NPC memory, reputation and player relation",
+      "file": "pro-npc-memory-and-relationship.md"
+    },
+    {
+      "id": "pro-npc-spawn-director",
+      "name": "NPC Spawn Director",
+      "category": "NPC & AI",
+      "tagline": "spawning, density and encounter budget",
+      "file": "pro-npc-spawn-director.md"
+    },
+    {
+      "id": "pro-npc-companion-following",
+      "name": "Companion Follow and Formation AI",
+      "category": "NPC & AI",
+      "tagline": "pets, companions and follow movement",
+      "file": "pro-npc-companion-following.md"
+    },
+    {
+      "id": "pro-npc-adaptive-difficulty",
+      "name": "NPC Adaptive Difficulty",
+      "category": "NPC & AI",
+      "tagline": "adaptive AI, learning and fairness",
+      "file": "pro-npc-adaptive-difficulty.md"
+    },
+    {
+      "id": "pro-npc-civilian-schedule",
+      "name": "Civilian NPC Schedule System",
+      "category": "NPC & AI",
+      "tagline": "civilian routines, day cycle and schedules",
+      "file": "pro-npc-civilian-schedule.md"
+    },
+    {
+      "id": "pro-npc-boss-phase-controller",
+      "name": "NPC Boss Phase Controller",
+      "category": "NPC & AI",
+      "tagline": "boss phase, thresholds and attack pools",
+      "file": "pro-npc-boss-phase-controller.md"
+    },
+    {
+      "id": "pro-npc-flocking-and-crowds",
+      "name": "NPC Flocking and Crowd Movement",
+      "category": "NPC & AI",
+      "tagline": "flocking, crowds and local avoidance",
+      "file": "pro-npc-flocking-and-crowds.md"
+    },
+    {
+      "id": "pro-npc-scheduler-and-budget",
+      "name": "NPC Think Scheduler and Budget",
+      "category": "NPC & AI",
+      "tagline": "AI update scheduling and budget",
+      "file": "pro-npc-scheduler-and-budget.md"
+    },
+    {
+      "id": "pro-npc-navigation-telemetry",
+      "name": "NPC Navigation Telemetry",
+      "category": "NPC & AI",
+      "tagline": "path diagnostics and debug overlays",
+      "file": "pro-npc-navigation-telemetry.md"
+    },
+    {
+      "id": "pro-npc-goal-planning",
+      "name": "NPC Goal Planning System",
+      "category": "NPC & AI",
+      "tagline": "goals, utility scoring and priority",
+      "file": "pro-npc-goal-planning.md"
+    },
+    {
+      "id": "pro-npc-threat-evaluation",
+      "name": "NPC Threat Evaluation",
+      "category": "NPC & AI",
+      "tagline": "threat, aggro and target priority",
+      "file": "pro-npc-threat-evaluation.md"
+    },
+    {
+      "id": "pro-npc-ai-network-authority",
+      "name": "NPC AI Network Authority",
+      "category": "NPC & AI",
+      "tagline": "server ownership and replication",
+      "file": "pro-npc-ai-network-authority.md"
+    },
+    {
+      "id": "pro-npc-stuck-recovery",
+      "name": "NPC Stuck Detection and Recovery",
+      "category": "NPC & AI",
+      "tagline": "NPC stuck, wedged and unreachable",
+      "file": "pro-npc-stuck-recovery.md"
+    },
+    {
+      "id": "pro-npc-ai-playtest-suite",
+      "name": "NPC AI Playtest Suite",
+      "category": "NPC & AI",
+      "tagline": "NPC testing, crowd tests and edge cases",
+      "file": "pro-npc-ai-playtest-suite.md"
+    },
+    {
+      "id": "pro-remote-protocol-design",
+      "name": "Remote Protocol Design",
+      "category": "Multiplayer & Networking",
+      "tagline": "RemoteEvent schemas and versioning",
+      "file": "pro-remote-protocol-design.md"
+    },
+    {
+      "id": "pro-replication-state-ownership",
+      "name": "Replication State Ownership",
+      "category": "Multiplayer & Networking",
+      "tagline": "replication, server state and client state",
+      "file": "pro-replication-state-ownership.md"
+    },
+    {
+      "id": "pro-client-prediction-reconciliation",
+      "name": "Client Prediction and Reconciliation",
+      "category": "Multiplayer & Networking",
+      "tagline": "prediction, latency and correction",
+      "file": "pro-client-prediction-reconciliation.md"
+    },
+    {
+      "id": "pro-network-interpolation-smoothing",
+      "name": "Network Interpolation and Smoothing",
+      "category": "Multiplayer & Networking",
+      "tagline": "interpolation, jitter and snapshots",
+      "file": "pro-network-interpolation-smoothing.md"
+    },
+    {
+      "id": "pro-lag-compensation-policy",
+      "name": "Lag Compensation Policy",
+      "category": "Multiplayer & Networking",
+      "tagline": "lag compensation, fairness and hit history",
+      "file": "pro-lag-compensation-policy.md"
+    },
+    {
+      "id": "pro-matchmaking-queue-engine",
+      "name": "Matchmaking Queue Engine",
+      "category": "Multiplayer & Networking",
+      "tagline": "queues, skill bands and parties",
+      "file": "pro-matchmaking-queue-engine.md"
+    },
+    {
+      "id": "pro-lobby-and-party-state",
+      "name": "Lobby and Party State Management",
+      "category": "Multiplayer & Networking",
+      "tagline": "lobbies, parties and invitations",
+      "file": "pro-lobby-and-party-state.md"
+    },
+    {
+      "id": "pro-reserved-server-handoff",
+      "name": "Reserved Server Handoff",
+      "category": "Multiplayer & Networking",
+      "tagline": "TeleportService, match allocation and teleport",
+      "file": "pro-reserved-server-handoff.md"
+    },
+    {
+      "id": "pro-cross-server-messaging",
+      "name": "Cross-Server Messaging Design",
+      "category": "Multiplayer & Networking",
+      "tagline": "MessagingService and pub/sub",
+      "file": "pro-cross-server-messaging.md"
+    },
+    {
+      "id": "pro-network-reconnect-recovery",
+      "name": "Multiplayer Reconnect Recovery",
+      "category": "Multiplayer & Networking",
+      "tagline": "disconnect, reconnect and session resume",
+      "file": "pro-network-reconnect-recovery.md"
+    },
+    {
+      "id": "pro-network-ownership-physics",
+      "name": "Network Ownership and Physics",
+      "category": "Multiplayer & Networking",
+      "tagline": "SetNetworkOwner and physics authority",
+      "file": "pro-network-ownership-physics.md"
+    },
+    {
+      "id": "pro-remote-rate-limiting",
+      "name": "Remote Rate Limiting",
+      "category": "Multiplayer & Networking",
+      "tagline": "remote spam, buckets and burst protection",
+      "file": "pro-remote-rate-limiting.md"
+    },
+    {
+      "id": "pro-replication-bandwidth-budget",
+      "name": "Replication Bandwidth Budget",
+      "category": "Multiplayer & Networking",
+      "tagline": "network bandwidth, payloads and frequency",
+      "file": "pro-replication-bandwidth-budget.md"
+    },
+    {
+      "id": "pro-server-region-allocation",
+      "name": "Server Region Allocation",
+      "category": "Multiplayer & Networking",
+      "tagline": "region selection and latency",
+      "file": "pro-server-region-allocation.md"
+    },
+    {
+      "id": "pro-cross-server-leaderboards",
+      "name": "Cross-Server Leaderboard Pipeline",
+      "category": "Multiplayer & Networking",
+      "tagline": "leaderboards, ordered data and cache",
+      "file": "pro-cross-server-leaderboards.md"
+    },
+    {
+      "id": "pro-server-capacity-planning",
+      "name": "Server Capacity and Player Scaling",
+      "category": "Multiplayer & Networking",
+      "tagline": "player caps, memory and server scale",
+      "file": "pro-server-capacity-planning.md"
+    },
+    {
+      "id": "pro-multiplayer-state-sync",
+      "name": "Multiplayer State Synchronization",
+      "category": "Multiplayer & Networking",
+      "tagline": "state sync, sequence and revision",
+      "file": "pro-multiplayer-state-sync.md"
+    },
+    {
+      "id": "pro-network-observability",
+      "name": "Network Observability and Debugging",
+      "category": "Multiplayer & Networking",
+      "tagline": "ping, packet stats and remote traces",
+      "file": "pro-network-observability.md"
+    },
+    {
+      "id": "pro-session-locking-and-leases",
+      "name": "Session Locking and Leases",
+      "category": "Multiplayer & Networking",
+      "tagline": "session locks and ownership",
+      "file": "pro-session-locking-and-leases.md"
+    },
+    {
+      "id": "pro-multiplayer-load-testing",
+      "name": "Multiplayer Load Testing",
+      "category": "Multiplayer & Networking",
+      "tagline": "load test, concurrency and churn",
+      "file": "pro-multiplayer-load-testing.md"
+    },
+    {
+      "id": "pro-remote-input-validation",
+      "name": "Remote Input Validation",
+      "category": "Security & Data",
+      "tagline": "RemoteEvent exploit and argument validation",
+      "file": "pro-remote-input-validation.md"
+    },
+    {
+      "id": "pro-profile-data-architecture",
+      "name": "Player Profile Data Architecture",
+      "category": "Security & Data",
+      "tagline": "DataStore, profile and schema",
+      "file": "pro-profile-data-architecture.md"
+    },
+    {
+      "id": "pro-session-lock-recovery",
+      "name": "Session Lock and Recovery",
+      "category": "Security & Data",
+      "tagline": "session lock, crashes and duplicate servers",
+      "file": "pro-session-lock-recovery.md"
+    },
+    {
+      "id": "pro-idempotent-purchase-receipts",
+      "name": "Idempotent Purchase Receipt Handling",
+      "category": "Security & Data",
+      "tagline": "ProcessReceipt and duplicate receipts",
+      "file": "pro-idempotent-purchase-receipts.md"
+    },
+    {
+      "id": "pro-secure-trading-transactions",
+      "name": "Secure Player Trading Transactions",
+      "category": "Security & Data",
+      "tagline": "trading, offer and confirmation",
+      "file": "pro-secure-trading-transactions.md"
+    },
+    {
+      "id": "pro-anti-dupe-invariants",
+      "name": "Anti-Dupe Data Invariants",
+      "category": "Security & Data",
+      "tagline": "dupe, inventory and currency consistency",
+      "file": "pro-anti-dupe-invariants.md"
+    },
+    {
+      "id": "pro-schema-migration-engine",
+      "name": "Player Data Schema Migration",
+      "category": "Security & Data",
+      "tagline": "profile migration, versioning and rollback",
+      "file": "pro-schema-migration-engine.md"
+    },
+    {
+      "id": "pro-secure-serialization-boundary",
+      "name": "Secure Serialization Boundary",
+      "category": "Security & Data",
+      "tagline": "JSON encode, decode and payload limits",
+      "file": "pro-secure-serialization-boundary.md"
+    },
+    {
+      "id": "pro-server-permission-model",
+      "name": "Server Permission and Role Model",
+      "category": "Security & Data",
+      "tagline": "admin, staff and privilege checks",
+      "file": "pro-server-permission-model.md"
+    },
+    {
+      "id": "pro-anti-cheat-signal-design",
+      "name": "Anti-Cheat Signal Design",
+      "category": "Security & Data",
+      "tagline": "speed hack, teleport and suspicious patterns",
+      "file": "pro-anti-cheat-signal-design.md"
+    },
+    {
+      "id": "pro-secure-admin-command-framework",
+      "name": "Secure Admin Command Framework",
+      "category": "Security & Data",
+      "tagline": "admin commands, audit and role restrictions",
+      "file": "pro-secure-admin-command-framework.md"
+    },
+    {
+      "id": "pro-privacy-safe-telemetry",
+      "name": "Privacy-Safe Player Telemetry",
+      "category": "Security & Data",
+      "tagline": "analytics, player data and privacy",
+      "file": "pro-privacy-safe-telemetry.md"
+    },
+    {
+      "id": "pro-data-backup-and-recovery",
+      "name": "Data Backup and Recovery Plan",
+      "category": "Security & Data",
+      "tagline": "backup, restore and recovery",
+      "file": "pro-data-backup-and-recovery.md"
+    },
+    {
+      "id": "pro-secure-inventory-ownership",
+      "name": "Inventory Ownership Integrity",
+      "category": "Security & Data",
+      "tagline": "inventory, equipment and item ownership",
+      "file": "pro-secure-inventory-ownership.md"
+    },
+    {
+      "id": "pro-currency-conservation-audit",
+      "name": "Currency Conservation Audit",
+      "category": "Security & Data",
+      "tagline": "currency, balance and transaction ledger",
+      "file": "pro-currency-conservation-audit.md"
+    },
+    {
+      "id": "pro-ugc-input-safety",
+      "name": "User-Generated Content Safety",
+      "category": "Security & Data",
+      "tagline": "user text, names and player submissions",
+      "file": "pro-ugc-input-safety.md"
+    },
+    {
+      "id": "pro-secret-and-config-hygiene",
+      "name": "Secret and Configuration Hygiene",
+      "category": "Security & Data",
+      "tagline": "API keys, environment and source control",
+      "file": "pro-secret-and-config-hygiene.md"
+    },
+    {
+      "id": "pro-secure-developer-product-flow",
+      "name": "Secure Developer Product Flow",
+      "category": "Security & Data",
+      "tagline": "developer products, entitlements and receipt flow",
+      "file": "pro-secure-developer-product-flow.md"
+    },
+    {
+      "id": "pro-secure-teleport-authorization",
+      "name": "Teleport Authorization and Validation",
+      "category": "Security & Data",
+      "tagline": "teleports, destination and party roster",
+      "file": "pro-secure-teleport-authorization.md"
+    },
+    {
+      "id": "pro-security-incident-response",
+      "name": "Security Incident Response Playbook",
+      "category": "Security & Data",
+      "tagline": "abuse reports, exploit incidents and rollback",
+      "file": "pro-security-incident-response.md"
+    },
+    {
+      "id": "pro-currency-source-sink-model",
+      "name": "Currency Source and Sink Model",
+      "category": "Economy & LiveOps",
+      "tagline": "currency economy and inflation",
+      "file": "pro-currency-source-sink-model.md"
+    },
+    {
+      "id": "pro-shop-pricing-architecture",
+      "name": "Shop Pricing Architecture",
+      "category": "Economy & LiveOps",
+      "tagline": "shop prices and value tiers",
+      "file": "pro-shop-pricing-architecture.md"
+    },
+    {
+      "id": "pro-reward-distribution-engine",
+      "name": "Fair Reward Distribution Engine",
+      "category": "Economy & LiveOps",
+      "tagline": "rewards, odds and pity systems",
+      "file": "pro-reward-distribution-engine.md"
+    },
+    {
+      "id": "pro-seasonal-event-framework",
+      "name": "Seasonal Event Framework",
+      "category": "Economy & LiveOps",
+      "tagline": "season, event schedule and milestones",
+      "file": "pro-seasonal-event-framework.md"
+    },
+    {
+      "id": "pro-battle-pass-progression",
+      "name": "Battle Pass Progression Design",
+      "category": "Economy & LiveOps",
+      "tagline": "battle pass, tiers and challenges",
+      "file": "pro-battle-pass-progression.md"
+    },
+    {
+      "id": "pro-daily-reward-streaks",
+      "name": "Daily Reward and Streak System",
+      "category": "Economy & LiveOps",
+      "tagline": "daily rewards, streak and timezone",
+      "file": "pro-daily-reward-streaks.md"
+    },
+    {
+      "id": "pro-quest-reward-economy",
+      "name": "Quest Reward Economy",
+      "category": "Economy & LiveOps",
+      "tagline": "quest payouts and progression costs",
+      "file": "pro-quest-reward-economy.md"
+    },
+    {
+      "id": "pro-crafting-cost-balance",
+      "name": "Crafting Cost and Material Balance",
+      "category": "Economy & LiveOps",
+      "tagline": "crafting, materials and recipes",
+      "file": "pro-crafting-cost-balance.md"
+    },
+    {
+      "id": "pro-trading-market-economy",
+      "name": "Player Trading Market Economy",
+      "category": "Economy & LiveOps",
+      "tagline": "marketplace, trading and price stability",
+      "file": "pro-trading-market-economy.md"
+    },
+    {
+      "id": "pro-monetization-fairness-review",
+      "name": "Fair Monetization Review",
+      "category": "Economy & LiveOps",
+      "tagline": "gamepass, convenience and fairness",
+      "file": "pro-monetization-fairness-review.md"
+    },
+    {
+      "id": "pro-retention-cohort-analysis",
+      "name": "Retention Cohort Analysis",
+      "category": "Economy & LiveOps",
+      "tagline": "retention, cohort and funnel",
+      "file": "pro-retention-cohort-analysis.md"
+    },
+    {
+      "id": "pro-liveops-config-rollouts",
+      "name": "LiveOps Configuration Rollouts",
+      "category": "Economy & LiveOps",
+      "tagline": "feature rollout and live config",
+      "file": "pro-liveops-config-rollouts.md"
+    },
+    {
+      "id": "pro-limited-time-event-design",
+      "name": "Limited-Time Event Design",
+      "category": "Economy & LiveOps",
+      "tagline": "limited time, participation and catch-up",
+      "file": "pro-limited-time-event-design.md"
+    },
+    {
+      "id": "pro-progression-reward-schedule",
+      "name": "Progression Reward Schedule",
+      "category": "Economy & LiveOps",
+      "tagline": "level rewards and milestone cadence",
+      "file": "pro-progression-reward-schedule.md"
+    },
+    {
+      "id": "pro-economy-abuse-monitoring",
+      "name": "Economy Abuse Monitoring",
+      "category": "Economy & LiveOps",
+      "tagline": "farm bots, abnormal earning and fraud",
+      "file": "pro-economy-abuse-monitoring.md"
+    },
+    {
+      "id": "pro-economy-sink-design",
+      "name": "Currency Sink Design",
+      "category": "Economy & LiveOps",
+      "tagline": "currency sinks and long-term balance",
+      "file": "pro-economy-sink-design.md"
+    },
+    {
+      "id": "pro-economy-simulation-workbench",
+      "name": "Economy Simulation Workbench",
+      "category": "Economy & LiveOps",
+      "tagline": "simulate rewards and inflation",
+      "file": "pro-economy-simulation-workbench.md"
+    },
+    {
+      "id": "pro-live-event-operations",
+      "name": "Live Event Operations Runbook",
+      "category": "Economy & LiveOps",
+      "tagline": "live event, staffing and rollback",
+      "file": "pro-live-event-operations.md"
+    },
+    {
+      "id": "pro-player-segmentation-design",
+      "name": "Player Segment Design",
+      "category": "Economy & LiveOps",
+      "tagline": "new, casual, engaged and returning players",
+      "file": "pro-player-segmentation-design.md"
+    },
+    {
+      "id": "pro-reward-claim-state-machine",
+      "name": "Reward Claim State Machine",
+      "category": "Economy & LiveOps",
+      "tagline": "claim, pending and duplicate rewards",
+      "file": "pro-reward-claim-state-machine.md"
+    },
+    {
+      "id": "pro-particle-effect-architecture",
+      "name": "Particle Effect Architecture",
+      "category": "Audio & VFX",
+      "tagline": "ParticleEmitter and effect ownership",
+      "file": "pro-particle-effect-architecture.md"
+    },
+    {
+      "id": "pro-impact-vfx-language",
+      "name": "Impact VFX Language",
+      "category": "Audio & VFX",
+      "tagline": "hits, impacts and readable feedback",
+      "file": "pro-impact-vfx-language.md"
+    },
+    {
+      "id": "pro-beam-and-trail-effects",
+      "name": "Beam and Trail Effects",
+      "category": "Audio & VFX",
+      "tagline": "Beams, Trails and attachments",
+      "file": "pro-beam-and-trail-effects.md"
+    },
+    {
+      "id": "pro-explosion-effect-budget",
+      "name": "Explosion and Burst Effect Budget",
+      "category": "Audio & VFX",
+      "tagline": "explosions, debris and burst",
+      "file": "pro-explosion-effect-budget.md"
+    },
+    {
+      "id": "pro-spatial-audio-mix",
+      "name": "Spatial Audio Mix Architecture",
+      "category": "Audio & VFX",
+      "tagline": "spatial audio, rolloff and emitter placement",
+      "file": "pro-spatial-audio-mix.md"
+    },
+    {
+      "id": "pro-adaptive-music-states",
+      "name": "Adaptive Music State Director",
+      "category": "Audio & VFX",
+      "tagline": "music, tension and gameplay state",
+      "file": "pro-adaptive-music-states.md"
+    },
+    {
+      "id": "pro-ambient-soundscape-design",
+      "name": "Ambient Soundscape Design",
+      "category": "Audio & VFX",
+      "tagline": "ambience, biomes and looping beds",
+      "file": "pro-ambient-soundscape-design.md"
+    },
+    {
+      "id": "pro-surface-footstep-audio",
+      "name": "Surface-Aware Footstep Audio",
+      "category": "Audio & VFX",
+      "tagline": "footsteps, materials and movement",
+      "file": "pro-surface-footstep-audio.md"
+    },
+    {
+      "id": "pro-post-processing-direction",
+      "name": "Post-Processing Direction",
+      "category": "Audio & VFX",
+      "tagline": "Bloom, color correction and depth of field",
+      "file": "pro-post-processing-direction.md"
+    },
+    {
+      "id": "pro-atmosphere-and-fog-control",
+      "name": "Atmosphere and Fog Control",
+      "category": "Audio & VFX",
+      "tagline": "Atmosphere, fog and visibility",
+      "file": "pro-atmosphere-and-fog-control.md"
+    },
+    {
+      "id": "pro-vfx-object-pooling",
+      "name": "VFX Object Pooling",
+      "category": "Audio & VFX",
+      "tagline": "pooling, cleanup and burst systems",
+      "file": "pro-vfx-object-pooling.md"
+    },
+    {
+      "id": "pro-ui-audio-feedback",
+      "name": "UI Audio Feedback Design",
+      "category": "Audio & VFX",
+      "tagline": "UI sounds, hover and confirmation",
+      "file": "pro-ui-audio-feedback.md"
+    },
+    {
+      "id": "pro-magic-energy-effects",
+      "name": "Stylized Energy and Magic Effects",
+      "category": "Audio & VFX",
+      "tagline": "energy, aura and spell visuals",
+      "file": "pro-magic-energy-effects.md"
+    },
+    {
+      "id": "pro-weather-visual-effects",
+      "name": "Weather Visual Effects",
+      "category": "Audio & VFX",
+      "tagline": "rain, snow, wind and storms",
+      "file": "pro-weather-visual-effects.md"
+    },
+    {
+      "id": "pro-water-surface-effects",
+      "name": "Water Surface and Splash Effects",
+      "category": "Audio & VFX",
+      "tagline": "water, splashes and wakes",
+      "file": "pro-water-surface-effects.md"
+    },
+    {
+      "id": "pro-camera-impact-feedback",
+      "name": "Camera Impact Feedback",
+      "category": "Audio & VFX",
+      "tagline": "camera shake, recoil and impact",
+      "file": "pro-camera-impact-feedback.md"
+    },
+    {
+      "id": "pro-vfx-distance-quality",
+      "name": "Distance-Based VFX Quality",
+      "category": "Audio & VFX",
+      "tagline": "distance culling and effects tiers",
+      "file": "pro-vfx-distance-quality.md"
+    },
+    {
+      "id": "pro-cinematic-audio-mixing",
+      "name": "Cinematic Audio Mixing",
+      "category": "Audio & VFX",
+      "tagline": "cutscenes, dialogue and music mix",
+      "file": "pro-cinematic-audio-mixing.md"
+    },
+    {
+      "id": "pro-audio-asset-governance",
+      "name": "Audio Asset Governance",
+      "category": "Audio & VFX",
+      "tagline": "audio library, naming and permissions",
+      "file": "pro-audio-asset-governance.md"
+    },
+    {
+      "id": "pro-vfx-performance-telemetry",
+      "name": "VFX Performance Telemetry",
+      "category": "Audio & VFX",
+      "tagline": "particle cost, lights and profiling",
+      "file": "pro-vfx-performance-telemetry.md"
+    },
+    {
+      "id": "pro-acceptance-criteria-engineering",
+      "name": "Acceptance Criteria Engineering",
+      "category": "QA & Testing",
+      "tagline": "requirements, tests and completion",
+      "file": "pro-acceptance-criteria-engineering.md"
+    },
+    {
+      "id": "pro-luau-unit-test-strategy",
+      "name": "Luau Unit Test Strategy",
+      "category": "QA & Testing",
+      "tagline": "unit tests, pure functions and TestEZ",
+      "file": "pro-luau-unit-test-strategy.md"
+    },
+    {
+      "id": "pro-studio-integration-testing",
+      "name": "Studio Integration Testing",
+      "category": "QA & Testing",
+      "tagline": "MCP, services and full-system behavior",
+      "file": "pro-studio-integration-testing.md"
+    },
+    {
+      "id": "pro-multiplayer-playtest-plan",
+      "name": "Multiplayer Playtest Plan",
+      "category": "QA & Testing",
+      "tagline": "multiplayer, parties and race conditions",
+      "file": "pro-multiplayer-playtest-plan.md"
+    },
+    {
+      "id": "pro-ui-viewport-test-matrix",
+      "name": "UI Viewport Test Matrix",
+      "category": "QA & Testing",
+      "tagline": "resolution, aspect ratio and scaling",
+      "file": "pro-ui-viewport-test-matrix.md"
+    },
+    {
+      "id": "pro-controller-qa-matrix",
+      "name": "Controller and Gamepad QA",
+      "category": "QA & Testing",
+      "tagline": "gamepad, focus and navigation tests",
+      "file": "pro-controller-qa-matrix.md"
+    },
+    {
+      "id": "pro-touch-qa-matrix",
+      "name": "Mobile Touch QA Matrix",
+      "category": "QA & Testing",
+      "tagline": "touch, gestures and small screens",
+      "file": "pro-touch-qa-matrix.md"
+    },
+    {
+      "id": "pro-persistence-failure-testing",
+      "name": "Persistence Failure Testing",
+      "category": "QA & Testing",
+      "tagline": "DataStore, save failure and recovery",
+      "file": "pro-persistence-failure-testing.md"
+    },
+    {
+      "id": "pro-remote-abuse-test-suite",
+      "name": "Remote Abuse Test Suite",
+      "category": "QA & Testing",
+      "tagline": "remote spoofing, replay and rate abuse",
+      "file": "pro-remote-abuse-test-suite.md"
+    },
+    {
+      "id": "pro-performance-regression-gates",
+      "name": "Performance Regression Gates",
+      "category": "QA & Testing",
+      "tagline": "performance thresholds and baseline",
+      "file": "pro-performance-regression-gates.md"
+    },
+    {
+      "id": "pro-automated-smoke-test-plan",
+      "name": "Automated Smoke Test Plan",
+      "category": "QA & Testing",
+      "tagline": "smoke tests and fast checks",
+      "file": "pro-automated-smoke-test-plan.md"
+    },
+    {
+      "id": "pro-bug-reproduction-template",
+      "name": "Bug Reproduction and Triage",
+      "category": "QA & Testing",
+      "tagline": "bugs, reproduction and severity",
+      "file": "pro-bug-reproduction-template.md"
+    },
+    {
+      "id": "pro-release-readiness-checklist",
+      "name": "Release Readiness Checklist",
+      "category": "QA & Testing",
+      "tagline": "release, publish and go/no-go",
+      "file": "pro-release-readiness-checklist.md"
+    },
+    {
+      "id": "pro-asset-validation-tests",
+      "name": "Asset Pipeline Validation Tests",
+      "category": "QA & Testing",
+      "tagline": "mesh imports, textures and collision",
+      "file": "pro-asset-validation-tests.md"
+    },
+    {
+      "id": "pro-long-session-soak-testing",
+      "name": "Long-Session Soak Testing",
+      "category": "QA & Testing",
+      "tagline": "memory leaks and long-running sessions",
+      "file": "pro-long-session-soak-testing.md"
+    },
+    {
+      "id": "pro-visual-regression-review",
+      "name": "Visual Regression Review",
+      "category": "QA & Testing",
+      "tagline": "screenshots, UI and scene comparisons",
+      "file": "pro-visual-regression-review.md"
+    },
+    {
+      "id": "pro-telemetry-event-validation",
+      "name": "Telemetry Event Validation",
+      "category": "QA & Testing",
+      "tagline": "analytics events and schema checks",
+      "file": "pro-telemetry-event-validation.md"
+    },
+    {
+      "id": "pro-cross-version-compatibility-test",
+      "name": "Cross-Version Compatibility Testing",
+      "category": "QA & Testing",
+      "tagline": "migration and old data compatibility",
+      "file": "pro-cross-version-compatibility-test.md"
+    },
+    {
+      "id": "pro-failure-injection-testing",
+      "name": "Failure Injection and Resilience Testing",
+      "category": "QA & Testing",
+      "tagline": "timeouts, disconnect and fault injection",
+      "file": "pro-failure-injection-testing.md"
+    },
+    {
+      "id": "pro-playtest-observation-protocol",
+      "name": "Playtest Observation Protocol",
+      "category": "QA & Testing",
+      "tagline": "usability, observation and player feedback",
+      "file": "pro-playtest-observation-protocol.md"
+    },
+    {
+      "id": "pro-script-performance-profiling",
+      "name": "Script Performance Profiling",
+      "category": "Performance",
+      "tagline": "MicroProfiler, scripts and CPU hotspots",
+      "file": "pro-script-performance-profiling.md"
+    },
+    {
+      "id": "pro-memory-growth-investigation",
+      "name": "Memory Growth Investigation",
+      "category": "Performance",
+      "tagline": "memory categories and leaks",
+      "file": "pro-memory-growth-investigation.md"
+    },
+    {
+      "id": "pro-physics-broadphase-budget",
+      "name": "Physics and Collision Budget",
+      "category": "Performance",
+      "tagline": "physics, contacts and assemblies",
+      "file": "pro-physics-broadphase-budget.md"
+    },
+    {
+      "id": "pro-replication-cost-optimization",
+      "name": "Replication Cost Optimization",
+      "category": "Performance",
+      "tagline": "replication, properties and network",
+      "file": "pro-replication-cost-optimization.md"
+    },
+    {
+      "id": "pro-mobile-rendering-budget",
+      "name": "Mobile Rendering Budget",
+      "category": "Performance",
+      "tagline": "mobile GPU, overdraw and materials",
+      "file": "pro-mobile-rendering-budget.md"
+    },
+    {
+      "id": "pro-streaming-memory-optimization",
+      "name": "Streaming and Memory Optimization",
+      "category": "Performance",
+      "tagline": "StreamingEnabled, regions and assets",
+      "file": "pro-streaming-memory-optimization.md"
+    },
+    {
+      "id": "pro-object-pool-capacity-design",
+      "name": "Object Pool Capacity Design",
+      "category": "Performance",
+      "tagline": "object pooling, capacity and burst",
+      "file": "pro-object-pool-capacity-design.md"
+    },
+    {
+      "id": "pro-connection-leak-detection",
+      "name": "Connection Leak Detection",
+      "category": "Performance",
+      "tagline": "RBXScriptConnection and cleanup",
+      "file": "pro-connection-leak-detection.md"
+    },
+    {
+      "id": "pro-npc-scale-performance",
+      "name": "NPC Scale Performance",
+      "category": "Performance",
+      "tagline": "many NPCs and AI update rates",
+      "file": "pro-npc-scale-performance.md"
+    },
+    {
+      "id": "pro-render-distance-lod",
+      "name": "Render Distance and LOD Policy",
+      "category": "Performance",
+      "tagline": "LOD, distance and culling",
+      "file": "pro-render-distance-lod.md"
+    },
+    {
+      "id": "pro-texture-and-mesh-memory-budget",
+      "name": "Texture and Mesh Memory Budget",
+      "category": "Performance",
+      "tagline": "textures, meshes and memory",
+      "file": "pro-texture-and-mesh-memory-budget.md"
+    },
+    {
+      "id": "pro-ui-render-performance",
+      "name": "UI Render Performance",
+      "category": "Performance",
+      "tagline": "UI hierarchy, transparency and redraw",
+      "file": "pro-ui-render-performance.md"
+    },
+    {
+      "id": "pro-network-frame-budget",
+      "name": "Network and Heartbeat Budget",
+      "category": "Performance",
+      "tagline": "heartbeat, remotes and frame budget",
+      "file": "pro-network-frame-budget.md"
+    },
+    {
+      "id": "pro-startup-and-join-performance",
+      "name": "Startup and Join-Time Performance",
+      "category": "Performance",
+      "tagline": "startup, replication and loading",
+      "file": "pro-startup-and-join-performance.md"
+    },
+    {
+      "id": "pro-allocation-and-garbage-control",
+      "name": "Allocation and Garbage Control",
+      "category": "Performance",
+      "tagline": "garbage collection and allocations",
+      "file": "pro-allocation-and-garbage-control.md"
+    },
+    {
+      "id": "pro-particle-and-light-budget",
+      "name": "Particle and Light Budget",
+      "category": "Performance",
+      "tagline": "particle count and dynamic lights",
+      "file": "pro-particle-and-light-budget.md"
+    },
+    {
+      "id": "pro-server-capacity-benchmark",
+      "name": "Server Capacity Benchmarking",
+      "category": "Performance",
+      "tagline": "server load, player count and scaling",
+      "file": "pro-server-capacity-benchmark.md"
+    },
+    {
+      "id": "pro-animation-evaluation-budget",
+      "name": "Animation Evaluation Budget",
+      "category": "Performance",
+      "tagline": "animation tracks and rigs",
+      "file": "pro-animation-evaluation-budget.md"
+    },
+    {
+      "id": "pro-asset-streaming-audit",
+      "name": "Asset Streaming Audit",
+      "category": "Performance",
+      "tagline": "asset streaming and content loading",
+      "file": "pro-asset-streaming-audit.md"
+    },
+    {
+      "id": "pro-battery-and-thermal-awareness",
+      "name": "Mobile Battery and Thermal Awareness",
+      "category": "Performance",
+      "tagline": "mobile battery, heat and frame pacing",
+      "file": "pro-battery-and-thermal-awareness.md"
+    },
+    {
+      "id": "pro-performance-release-report",
+      "name": "Performance Release Report",
+      "category": "Performance",
+      "tagline": "optimization report and budgets",
+      "file": "pro-performance-release-report.md"
+    },
+    {
+      "id": "pro-rojo-project-architecture",
+      "name": "Rojo Project Architecture",
+      "category": "Automation & Tooling",
+      "tagline": "Rojo, project.json and sync",
+      "file": "pro-rojo-project-architecture.md"
+    },
+    {
+      "id": "pro-roblox-git-workflow",
+      "name": "Roblox Git Workflow",
+      "category": "Automation & Tooling",
+      "tagline": "Git branches, commits and collaboration",
+      "file": "pro-roblox-git-workflow.md"
+    },
+    {
+      "id": "pro-continuous-integration-pipeline",
+      "name": "Roblox CI Pipeline",
+      "category": "Automation & Tooling",
+      "tagline": "CI, lint, test and build",
+      "file": "pro-continuous-integration-pipeline.md"
+    },
+    {
+      "id": "pro-studio-plugin-engineering",
+      "name": "Roblox Studio Plugin Engineering",
+      "category": "Automation & Tooling",
+      "tagline": "Studio plugin, toolbar and widgets",
+      "file": "pro-studio-plugin-engineering.md"
+    },
+    {
+      "id": "pro-mcp-tool-contract-design",
+      "name": "MCP Tool Contract Design",
+      "category": "Automation & Tooling",
+      "tagline": "MCP tools, schemas and errors",
+      "file": "pro-mcp-tool-contract-design.md"
+    },
+    {
+      "id": "pro-skill-library-governance",
+      "name": "AI Skill Library Governance",
+      "category": "Automation & Tooling",
+      "tagline": "skills, catalog and routing",
+      "file": "pro-skill-library-governance.md"
+    },
+    {
+      "id": "pro-ai-provider-adapter-design",
+      "name": "AI Provider Adapter Design",
+      "category": "Automation & Tooling",
+      "tagline": "provider APIs, adapters and normalization",
+      "file": "pro-ai-provider-adapter-design.md"
+    },
+    {
+      "id": "pro-local-model-integration",
+      "name": "Local Model Integration",
+      "category": "Automation & Tooling",
+      "tagline": "Ollama, local inference and endpoints",
+      "file": "pro-local-model-integration.md"
+    },
+    {
+      "id": "pro-prompt-context-orchestration",
+      "name": "Prompt and Context Orchestration",
+      "category": "Automation & Tooling",
+      "tagline": "system prompts, memory and context",
+      "file": "pro-prompt-context-orchestration.md"
+    },
+    {
+      "id": "pro-agent-tool-selection",
+      "name": "AI Agent Tool Selection",
+      "category": "Automation & Tooling",
+      "tagline": "tool routing and autonomous agents",
+      "file": "pro-agent-tool-selection.md"
+    },
+    {
+      "id": "pro-agent-action-approval",
+      "name": "Agent Action Approval Policy",
+      "category": "Automation & Tooling",
+      "tagline": "permissions, confirmation and safe actions",
+      "file": "pro-agent-action-approval.md"
+    },
+    {
+      "id": "pro-agent-memory-quality",
+      "name": "Agent Memory Quality Control",
+      "category": "Automation & Tooling",
+      "tagline": "project memory, facts and stale context",
+      "file": "pro-agent-memory-quality.md"
+    },
+    {
+      "id": "pro-extension-provider-maintenance",
+      "name": "Browser Extension Provider Maintenance",
+      "category": "Automation & Tooling",
+      "tagline": "content scripts, provider changes and DOM",
+      "file": "pro-extension-provider-maintenance.md"
+    },
+    {
+      "id": "pro-launcher-preflight-engine",
+      "name": "Launcher Preflight and Recovery",
+      "category": "Automation & Tooling",
+      "tagline": "bat, Python, dependencies and launch",
+      "file": "pro-launcher-preflight-engine.md"
+    },
+    {
+      "id": "pro-connection-resilience-design",
+      "name": "Local Connection Resilience",
+      "category": "Automation & Tooling",
+      "tagline": "websocket reconnect, heartbeat and timeouts",
+      "file": "pro-connection-resilience-design.md"
+    },
+    {
+      "id": "pro-structured-log-pipeline",
+      "name": "Structured Log Pipeline",
+      "category": "Automation & Tooling",
+      "tagline": "logs, rotation and diagnostics",
+      "file": "pro-structured-log-pipeline.md"
+    },
+    {
+      "id": "pro-release-version-parity",
+      "name": "Release Version Parity Automation",
+      "category": "Automation & Tooling",
+      "tagline": "version, extension and bridge parity",
+      "file": "pro-release-version-parity.md"
+    },
+    {
+      "id": "pro-safe-update-and-rollback",
+      "name": "Safe Update and Rollback Workflow",
+      "category": "Automation & Tooling",
+      "tagline": "updates, backups and recovery",
+      "file": "pro-safe-update-and-rollback.md"
+    },
+    {
+      "id": "pro-idea-generation-workbench",
+      "name": "Game Idea Generation Workbench",
+      "category": "Automation & Tooling",
+      "tagline": "ideas, concept design and prototypes",
+      "file": "pro-idea-generation-workbench.md"
+    },
+    {
+      "id": "pro-color-independent-state-design",
+      "name": "Color-Independent State Design",
+      "category": "Accessibility",
+      "tagline": "color blindness, alerts and status",
+      "file": "pro-color-independent-state-design.md"
+    },
+    {
+      "id": "pro-contrast-and-readability-audit",
+      "name": "Contrast and Readability Audit",
+      "category": "Accessibility",
+      "tagline": "contrast, text and overlays",
+      "file": "pro-contrast-and-readability-audit.md"
+    },
+    {
+      "id": "pro-subtitles-and-caption-system",
+      "name": "Subtitle and Caption System",
+      "category": "Accessibility",
+      "tagline": "subtitles, captions and dialogue",
+      "file": "pro-subtitles-and-caption-system.md"
+    },
+    {
+      "id": "pro-visual-audio-cue-parity",
+      "name": "Visual and Audio Cue Parity",
+      "category": "Accessibility",
+      "tagline": "audio cues and visual alternatives",
+      "file": "pro-visual-audio-cue-parity.md"
+    },
+    {
+      "id": "pro-reduced-motion-preferences",
+      "name": "Reduced Motion Preferences",
+      "category": "Accessibility",
+      "tagline": "camera shake, tween and motion",
+      "file": "pro-reduced-motion-preferences.md"
+    },
+    {
+      "id": "pro-accessible-gamepad-navigation",
+      "name": "Accessible Gamepad Navigation",
+      "category": "Accessibility",
+      "tagline": "controller, focus and navigation",
+      "file": "pro-accessible-gamepad-navigation.md"
+    },
+    {
+      "id": "pro-keyboard-remapping-system",
+      "name": "Keyboard and Input Remapping",
+      "category": "Accessibility",
+      "tagline": "keybinds, remap and conflicts",
+      "file": "pro-keyboard-remapping-system.md"
+    },
+    {
+      "id": "pro-large-text-interface",
+      "name": "Large Text and Scaling Support",
+      "category": "Accessibility",
+      "tagline": "text size, scale and layout",
+      "file": "pro-large-text-interface.md"
+    },
+    {
+      "id": "pro-mobile-touch-target-audit",
+      "name": "Mobile Touch Target Audit",
+      "category": "Accessibility",
+      "tagline": "touch targets and thumb reach",
+      "file": "pro-mobile-touch-target-audit.md"
+    },
+    {
+      "id": "pro-high-visibility-gameplay-mode",
+      "name": "High-Visibility Gameplay Mode",
+      "category": "Accessibility",
+      "tagline": "visibility, outline and cues",
+      "file": "pro-high-visibility-gameplay-mode.md"
+    },
+    {
+      "id": "pro-input-device-parity",
+      "name": "Input Device Parity Plan",
+      "category": "Accessibility",
+      "tagline": "keyboard, mouse, touch and controller",
+      "file": "pro-input-device-parity.md"
+    },
+    {
+      "id": "pro-accessible-tutorial-design",
+      "name": "Accessible Tutorial Design",
+      "category": "Accessibility",
+      "tagline": "tutorial, pacing and hints",
+      "file": "pro-accessible-tutorial-design.md"
+    },
+    {
+      "id": "pro-nonverbal-feedback-system",
+      "name": "Nonverbal Feedback System",
+      "category": "Accessibility",
+      "tagline": "icons, symbols and feedback",
+      "file": "pro-nonverbal-feedback-system.md"
+    },
+    {
+      "id": "pro-cognitive-load-reduction",
+      "name": "Cognitive Load Reduction",
+      "category": "Accessibility",
+      "tagline": "onboarding, menus and information density",
+      "file": "pro-cognitive-load-reduction.md"
+    },
+    {
+      "id": "pro-accessible-timing-windows",
+      "name": "Accessible Timing Window Design",
+      "category": "Accessibility",
+      "tagline": "quick time events and reaction windows",
+      "file": "pro-accessible-timing-windows.md"
+    },
+    {
+      "id": "pro-safe-flashing-and-strobe-audit",
+      "name": "Flashing and Strobe Safety Audit",
+      "category": "Accessibility",
+      "tagline": "flashes, explosions and transitions",
+      "file": "pro-safe-flashing-and-strobe-audit.md"
+    },
+    {
+      "id": "pro-voice-and-text-choice-parity",
+      "name": "Voice and Text Choice Parity",
+      "category": "Accessibility",
+      "tagline": "voice chat, text and social UX",
+      "file": "pro-voice-and-text-choice-parity.md"
+    },
+    {
+      "id": "pro-accessible-error-recovery",
+      "name": "Accessible Error Recovery UX",
+      "category": "Accessibility",
+      "tagline": "errors, retry and support",
+      "file": "pro-accessible-error-recovery.md"
+    },
+    {
+      "id": "pro-persistent-preference-management",
+      "name": "Persistent Accessibility Preferences",
+      "category": "Accessibility",
+      "tagline": "settings persistence and profiles",
+      "file": "pro-persistent-preference-management.md"
+    },
+    {
+      "id": "pro-accessibility-release-audit",
+      "name": "Accessibility Release Audit",
+      "category": "Accessibility",
+      "tagline": "final accessibility verification",
+      "file": "pro-accessibility-release-audit.md"
+    }
+  ]
+}

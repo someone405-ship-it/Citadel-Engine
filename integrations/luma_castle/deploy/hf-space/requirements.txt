@@ -1,0 +1,7 @@
+gradio==5.49.1
+spaces>=0.39,<1.0
+transformers>=4.51,<5.0
+accelerate>=1.6,<2.0
+safetensors>=0.5,<1.0
+# Hugging Face ZeroGPU provides the supported CUDA/PyTorch runtime. Do not
+# override it with a CPU-only torch wheel in this requirements file.

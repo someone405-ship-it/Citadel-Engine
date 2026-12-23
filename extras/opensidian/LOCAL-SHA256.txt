@@ -1,0 +1,1 @@
+f2cc1b944cfa221a3ec000d1c13b76cbfa8602bb01e55dfd6f366cfc789a654b  OpenSidian-0.9.9-Windows-Setup-Unsigned.exe

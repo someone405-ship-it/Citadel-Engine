@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#05080c" />
+  <meta name="description" content="LUMA CASTLE — your private cloud intelligence citadel." />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="color-scheme" content="dark" />
+  <title>LUMA CASTLE · Private AI Citadel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hack-font@3.3.0/build/web/hack-subset.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="/static/luma.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+
+  <div id="loginGate" class="login-gate hidden">
+    <div class="login-card glass-card auth-card">
+      <div class="brand-mark large">L<span>.</span></div>
+      <div class="eyebrow">PRIVATE OPERATIONS ENVIRONMENT · LUMA CASTLE 5.2</div>
+      <h1 id="authTitle">Access the console.</h1>
+      <p id="authSubtitle">Authenticate to open your private intelligence workspace.</p>
+      <div class="auth-mode-tabs" id="authModeTabs">
+        <button type="button" class="active" data-auth-mode="login">Sign in</button>
+        <button type="button" data-auth-mode="register" id="authRegisterTab">First-run setup</button>
+      </div>
+      <form id="loginForm" class="stack">
+        <div id="authNameGroup" class="auth-field hidden"><label class="field-label" for="registerName">Display name</label><input id="registerName" type="text" class="input" maxlength="100" autocomplete="name" /></div>
+        <div id="authEmailGroup" class="auth-field"><label class="field-label" for="loginEmail">Owner email</label><input id="loginEmail" type="email" class="input" maxlength="254" autocomplete="username" placeholder="you@example.com" /></div>
+        <div class="auth-field"><label class="field-label" for="loginPassword">Password</label><input id="loginPassword" type="password" class="input" autocomplete="current-password" required minlength="14" /></div>
+        <div id="authPasswordConfirmGroup" class="auth-field hidden"><label class="field-label" for="registerPasswordConfirm">Confirm password</label><input id="registerPasswordConfirm" type="password" class="input" autocomplete="new-password" minlength="14" /></div>
+        <div id="authSetupKeyGroup" class="auth-field hidden"><label class="field-label" for="setupKey">First-run setup key</label><input id="setupKey" type="password" class="input" autocomplete="off" /></div>
+        <div class="auth-honeypot" aria-hidden="true"><label for="authWebsite">Leave this field empty</label><input id="authWebsite" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <div id="authChallenge" class="auth-challenge hidden"><div id="turnstileWidget"></div><small>Cloudflare human verification · protects this private workspace</small></div>
+        <label id="authTermsRow" class="terms-accept hidden"><input id="acceptTerms" type="checkbox" /><span>I have read and accept the <button type="button" id="openTermsAuth" class="inline-link">Terms of Service</button> and Privacy Notice.</span></label>
+        <button type="button" id="recoverOwnerAccess" class="auth-recovery-link hidden">Recover owner access with setup key</button>
+        <button class="btn btn-primary full" id="authSubmit" type="submit">Unlock console <span>↗</span></button>
+        <div id="loginError" class="inline-error" role="alert"></div>
+      </form>
+      <div class="auth-footnote"><span class="tiny-live"></span><span>OWNER-ONLY · BOT SHIELD · HTTPS SESSION</span><button type="button" id="openTermsFooter">LEGAL</button></div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <!-- Retained as an off-canvas accessibility/navigation fallback; desktop navigation is in the top rail. -->
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="brand-row">
+        <div class="brand-mark">L<span>.</span></div>
+        <div><div class="brand-name">LUMA</div><div class="brand-sub">CASTLE <span>5.2</span></div></div>
+        <button class="icon-btn sidebar-close mobile-only" id="sidebarClose" aria-label="Close navigation">×</button>
+      </div>
+      <button class="new-chat-btn" id="newChatBtn"><span class="plus">＋</span> New session <kbd>⌘ K</kbd></button>
+      <div class="nav-section-label">OPERATIONS</div>
+      <nav class="main-nav">
+        <button class="nav-item active" data-view="chat"><span class="nav-icon">◈</span> Operations <span class="nav-indicator"></span></button>
+        <button class="nav-item" data-view="models"><span class="nav-icon">◉</span> Agents <span class="nav-count" id="modelCount">0</span></button>
+        <button class="nav-item" data-view="tasks"><span class="nav-icon">▣</span> Task board</button>
+        <button class="nav-item" data-view="skills"><span class="nav-icon">⌘</span> Skills <span class="nav-count" id="skillCount">0</span></button>
+        <button class="nav-item" data-view="plugins"><span class="nav-icon">⬡</span> Plugins <span class="nav-count" id="pluginCount">0</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">▤</span> Analytics</button>
+        <button class="nav-item" data-view="security"><span class="nav-icon">⛨</span> Security Center</button>
+      </nav>
+      <div class="history-header"><span class="nav-section-label">MEMORY / SESSIONS</span><button class="icon-btn mini" id="refreshHistory" title="Refresh history">↻</button></div>
+      <div class="history-search-wrap"><span>⌕</span><input id="historySearch" placeholder="Search sessions" autocomplete="off" /></div>
+      <div id="historyList" class="history-list"><div class="side-empty">Your sessions will appear here.</div></div>
+      <div class="sidebar-bottom">
+        <div class="usage-card"><div class="usage-top"><span class="status-dot"></span><span>WORKSPACE STATUS</span><span class="live-label">READY</span></div><div class="usage-title">Intelligence, in orbit.</div><div class="usage-sub">Cloud inference · Private memory</div></div>
+        <button class="profile-row" id="settingsNav"><div class="avatar">L</div><div class="profile-meta"><strong>Workspace owner</strong><small>Private environment</small></div><span class="profile-more">···</span></button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="luma-mark">L<span>·</span></div>
+          <div class="brand-copy"><strong>LUMA</strong><small>CASTLE · 5.2</small></div>
+        </div>
+        <span id="currentSection" class="sr-only">OPERATIONS</span>
+        <nav class="top-navigation" aria-label="Primary navigation">
+          <button class="nav-item active" data-view="chat">Operations</button>
+          <button class="nav-item" data-view="models">Agents</button>
+          <button class="nav-item" data-view="tasks">Tasks</button>
+          <button class="nav-item" data-view="skills">Skills</button>
+          <button class="nav-item" data-view="prompts">Playbooks</button>
+          <button class="memory-tab" id="memoryNav" data-view="memory" type="button">Memory</button>
+          <button class="nav-item" data-view="settings">Analytics</button>
+          <button class="nav-item" data-view="plugins">Integrations</button>
+          <button class="nav-item" data-view="reports">Reports</button>
+          <button class="nav-item" data-view="security">Security</button>
+        </nav>
+        <div class="topbar-actions">
+          <div class="connection-pill"><span class="status-dot"></span><span id="connectionText">CHECKING SYSTEM</span></div>
+          <button class="icon-btn" id="mobileMenu" aria-label="Open menu">☰</button>
+          <button class="icon-btn command-trigger" id="commandPaletteBtn" title="Command palette · Ctrl K" aria-label="Open command palette">⌘</button>
+          <button class="icon-btn" id="exportBtn" title="Export workspace" aria-label="Export workspace">⇩</button>
+          <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+          <button class="profile-chip" id="settingsTop" type="button"><span class="avatar">L</span><span><strong>Workspace</strong><small>OWNER ACCESS</small></span><b>⌄</b></button>
+        </div>
+      </header>
+
+      <section id="chatView" class="view active-view dashboard-view">
+        <div class="dashboard-grid">
+          <aside class="left-rail" aria-label="Workspace metrics">
+            <section class="panel index-panel">
+              <div class="panel-heading"><div><span class="eyebrow">WORKSPACE / 01</span><h2>Operational index</h2></div><span class="panel-kicker">LIVE</span></div>
+              <div class="index-number-row"><strong id="workspaceIndex">—</strong><span id="workspaceIndexUnit">READINESS</span></div>
+              <div class="index-caption" id="workspaceIndexCaption">Waiting for system diagnostics</div>
+              <div class="sparkline-wrap"><svg viewBox="0 0 220 54" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29a3d" stop-opacity=".32"/><stop offset="1" stop-color="#f29a3d" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="M0 43 L18 37 L34 40 L52 27 L68 34 L86 19 L102 25 L120 14 L138 20 L154 9 L172 17 L190 5 L220 0 L220 54 L0 54Z"/><path class="spark-line" d="M0 43 L18 37 L34 40 L52 27 L68 34 L86 19 L102 25 L120 14 L138 20 L154 9 L172 17 L190 5 L220 0"/></svg></div>
+              <div class="mini-stat-row"><div><small>SESSIONS</small><strong id="sessionCount">0</strong></div><div><small>MODELS</small><strong id="dashboardModelCount">0</strong></div><div><small>SKILLS</small><strong id="skillMetric">0</strong></div></div>
+            </section>
+
+            <section class="panel activity-panel">
+              <div class="panel-heading"><div><span class="eyebrow">WORKLOAD</span><h2>Conversation activity</h2></div><span class="panel-kicker">7 DAYS</span></div>
+              <div id="activityBars" class="activity-bars" aria-label="Conversation activity over seven days"><span class="activity-empty">Activity appears as sessions are created.</span></div>
+              <div class="activity-legend"><span><i class="legend-orange"></i>Sessions</span><span id="activityTotal">0 TOTAL</span></div>
+              <div class="load-grid"><div><small>PINNED</small><strong id="pinnedCount">0</strong></div><div><small>MESSAGES</small><strong id="messageCount">0</strong></div><div><small>ACTIVE SKILLS</small><strong id="activeSkillMetric">0</strong></div></div>
+            </section>
+
+            <section class="panel diagnostics-panel">
+              <div class="panel-heading"><div><span class="eyebrow">SYSTEM / HEALTH</span><h2>Diagnostics</h2></div><button class="text-action" id="refreshDiagnostics" type="button">REFRESH ↻</button></div>
+              <div class="diagnostic-list" id="diagnosticsList">
+                <div class="diagnostic-row"><span class="diag-dot pending"></span><span>API connection</span><b id="diagnosticApi">CHECKING</b></div>
+                <div class="diagnostic-row"><span class="diag-dot pending"></span><span>Cloud endpoints</span><b id="diagnosticModels">PENDING</b></div>
+                <div class="diagnostic-row"><span class="diag-dot pending"></span><span>Skill registry</span><b id="diagnosticSkills">CHECKING</b></div>
+                <div class="diagnostic-row"><span class="diag-dot pending"></span><span>Persistent storage</span><b id="diagnosticStorage">CHECKING</b></div>
+              </div>
+            </section>
+
+            <section class="panel health-panel">
+              <div class="panel-heading"><div><span class="eyebrow">SERVICE STATUS</span><h2>System readiness</h2></div><span class="panel-kicker">LIVE</span></div>
+              <div class="health-content"><div class="health-ring" id="apiHealthRing"><div><strong id="healthValue">—</strong><small>READINESS</small></div></div><div class="health-copy"><strong id="healthStatusText">Checking API</strong><small id="healthStatusDetail">Database and application checks</small><span class="health-tag" id="storageTag">STORAGE UNKNOWN</span></div></div>
+            </section>
+          </aside>
+
+          <section class="center-column" aria-label="Operations workspace">
+            <section class="hero-panel">
+              <div class="hero-topline"><span><i class="tiny-live"></i> INTELLIGENCE CORE</span><span id="heroTimestamp">LOCAL SESSION · READY</span><span class="hero-tools"><button class="icon-btn mini" id="chatSettingsBtn" title="Generation settings">☷</button><button class="icon-btn mini" id="heroNewChat" title="New session">＋</button></span></div>
+              <canvas id="orbCanvas" class="orb-canvas" aria-label="Animated cloud intelligence visualization"></canvas>
+              <div class="orb-annotations" aria-hidden="true"><span class="annotation annotation-a">REMOTE INFERENCE / <b>ACTIVE</b></span><span class="annotation annotation-b">MODEL ROUTER / <b>READY</b></span><span class="annotation annotation-c">MEMORY LAYER / <b>SYNCED</b></span></div>
+              <div id="welcomeState" class="welcome-state hero-copy">
+                <div class="welcome-kicker">LUMA CASTLE / PRIVATE COMMAND CITADEL</div>
+                <h1 id="chatTitle">What changed in your workspace since we last spoke?</h1>
+                <p id="chatSubtitle">Your private models, skills and memory — secured inside one operational citadel.</p>
+                <div class="hero-meta"><span><small>SESSION</small><b id="heroSessionLabel">NEW</b></span><span><small>MODEL ROUTING</small><b id="heroModelLabel">NOT CONFIGURED</b></span><span><small>ENVIRONMENT</small><b>PRIVATE</b></span></div>
+              </div>
+              <div class="hero-bottomline"><span>NODE: LUMA-CORE-01</span><span>ENCRYPTED SESSION CHANNEL</span><span>BUILD 5.2.0</span></div>
+            </section>
+
+            <div id="modelSetupNotice" class="setup-notice hidden"><div class="notice-symbol">✳</div><div><strong>Your model layer is not connected yet.</strong><p>Add a Hugging Face ZeroGPU Space in Agents. This application routes inference remotely; it does not run models on your laptop.</p></div><button class="btn btn-secondary" data-go="models">Configure models</button></div>
+
+            <div class="conversation-panel">
+              <div class="conversation-head"><div><span class="eyebrow">SESSION / COMPOSER</span><strong id="composerSessionTitle">Start a new operation</strong></div><span id="composerModelStatus" class="conversation-status">AWAITING INPUT</span></div>
+              <div id="messageList" class="message-list hidden" aria-live="polite"></div>
+              <div id="thinkingIndicator" class="thinking hidden"><span></span><span></span><span></span><small>REMOTE MODEL IS THINKING</small></div>
+              <div class="active-skills" id="activeSkills"></div>
+              <div class="composer">
+                <textarea id="messageInput" rows="2" placeholder="Ask LUMA CASTLE to analyze, build, research or reason…" aria-label="Message your AI model"></textarea>
+                <div class="composer-footer">
+                  <div class="composer-left"><button class="composer-tool" id="attachSkillBtn" title="Select skills">⌘ <span>Skills</span></button><span class="composer-divider"></span><span class="composer-hint">SHIFT + ENTER FOR NEW LINE</span></div>
+                  <div class="composer-right"><select id="modelSelect" class="select model-select" aria-label="Select AI model"><option value="">Add a cloud model</option></select><button class="icon-btn composer-settings" id="composerSettings" title="Generation controls">☷</button><span class="token-label" id="tokenLabel">512 TOKENS</span><button class="send-btn" id="sendBtn" aria-label="Send message">↗</button></div>
+                </div>
+              </div>
+              <div class="composer-caption"><span>POWERED BY YOUR CONFIGURED CLOUD MODELS</span><span>VERIFY IMPORTANT OUTPUT BEFORE USE</span></div>
+            </div>
+
+            <section class="analytics-grid" aria-label="Workspace analytics">
+              <article class="panel graph-panel"><div class="panel-heading"><div><span class="eyebrow">MEMORY / 01</span><h2>Session activity</h2></div><span class="panel-kicker">7D TREND</span></div><div id="sessionTrend" class="session-trend"><span class="empty-chart">No session activity recorded yet.</span></div><div class="chart-foot"><span>● SESSION CREATION</span><span id="sessionTrendTotal">0 SESSIONS</span></div></article>
+              <article class="panel throughput-panel"><div class="panel-heading"><div><span class="eyebrow">ROUTING / 02</span><h2>Registered endpoints</h2></div><span class="panel-kicker">ENDPOINTS</span></div><div class="throughput-number"><strong id="modelDistributionCount">0</strong><span>CONNECTED MODELS</span></div><div id="modelDistribution" class="distribution-bars"><span class="empty-chart">Connect a cloud endpoint to begin.</span></div><div class="chart-foot"><span>● ROUTER REGISTRY</span><span id="modelDistributionFoot">NO ENDPOINTS</span></div></article>
+              <article class="panel recall-panel"><div class="panel-heading"><div><span class="eyebrow">MEMORY / 03</span><h2>Recall archive</h2></div><span class="panel-kicker">PERSISTENT</span></div><div class="recall-content"><div class="recall-score"><strong id="recallCount">0</strong><small>SAVED SESSIONS</small></div><div class="recall-details"><div><small>PINNED REFERENCES</small><strong id="recallPinned">0</strong></div><div><small>MESSAGES STORED</small><strong id="recallMessages">0</strong></div><div><small>STORAGE ENGINE</small><strong id="recallStorage">—</strong></div></div></div></article>
+            </section>
+          </section>
+
+          <aside class="right-rail" aria-label="Agent and action panels">
+            <section class="panel agents-panel"><div class="panel-heading"><div><span class="eyebrow">ACTIVE / 01</span><h2>AI agents</h2></div><button class="text-action" data-go="models" type="button">MANAGE ↗</button></div><div id="agentList" class="agent-list"><div class="agent-empty">Configure a cloud model to populate this panel.</div></div></section>
+            <section class="panel suggestions-panel"><div class="panel-heading"><div><span class="eyebrow">WORKFLOW / 02</span><h2>Suggested actions</h2></div><span class="panel-kicker">FOR YOU</span></div><div class="suggestion-list"><button class="suggestion-item" data-go="models"><span class="suggestion-icon orange">◉</span><span><strong>Connect a model endpoint</strong><small>Bring a remote inference worker online.</small></span><b>↗</b></button><button class="suggestion-item" data-go="skills"><span class="suggestion-icon teal">⌘</span><span><strong>Create an expert skill</strong><small>Give your assistant reusable capabilities.</small></span><b>↗</b></button><button class="suggestion-item" data-go="plugins"><span class="suggestion-icon orange">⬡</span><span><strong>Review plugin drafts</strong><small>Inspect permissions before activation.</small></span><b>↗</b></button><button class="suggestion-item" data-go="tasks"><span class="suggestion-icon orange">▣</span><span><strong>Plan the next operation</strong><small>Add follow-ups to the execution board.</small></span><b>↗</b></button><button class="suggestion-item" id="suggestNewSession"><span class="suggestion-icon teal">＋</span><span><strong>Start a new session</strong><small>Open a clean conversation context.</small></span><b>↗</b></button></div></section>
+            <section class="panel references-panel"><div class="panel-heading"><div><span class="eyebrow">MEMORY / 03</span><h2>Semantic references</h2></div><button class="text-action" id="viewMemoryBtn" type="button">VIEW ALL ↗</button></div><div id="semanticRefs" class="reference-list"><div class="reference-empty">Pinned sessions will appear here.</div></div><div class="reference-footer"><span>PRIVATE WORKSPACE MEMORY</span><span id="referenceCount">0 ITEMS</span></div></section>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tasksView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">EXECUTION MANAGEMENT / WORK QUEUE</div><h1>Mission <span class="gold-accent">Control.</span></h1><p class="muted">A private execution board for operational follow-ups, engineering work and decisions.</p></div><div class="heading-actions"><button class="btn btn-secondary" id="refreshTasksBtn">↻ Refresh</button><button class="btn btn-primary" id="newTaskBtn">＋ New task</button></div></div>
+        <div class="task-overview" id="taskOverview"><div class="overview-cell"><span>OPEN TASKS</span><strong>0</strong><small>Work awaiting completion</small></div><div class="overview-cell"><span>CRITICAL / HIGH</span><strong>0</strong><small>Priority items</small></div><div class="overview-cell"><span>COMPLETED</span><strong>0</strong><small>Closed work items</small></div><div class="overview-cell"><span>OVERDUE</span><strong>0</strong><small>Due date has passed</small></div></div>
+        <div class="task-toolbar"><div class="memory-search"><span>⌕</span><input id="tasksSearch" placeholder="Search tasks and descriptions" autocomplete="off" /></div><select id="tasksPriority" class="select" aria-label="Filter tasks by priority"><option value="">All priorities</option><option value="critical">Critical</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select><span id="taskCount" class="mini-badge">0 TASKS</span></div>
+        <div id="taskBoard" class="task-board"><div class="empty-state">Loading work queue…</div></div>
+        <div class="integration-note task-note"><div class="notice-symbol">▣</div><div><strong>Tasks are private workspace records.</strong><p>Tasks are included in workspace exports and can be created from incident reviews, playbooks or manual planning. Model output never silently creates or executes tasks.</p></div></div>
+      </section>
+
+      <section id="skillsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">CAPABILITY ARCHITECTURE</div><h1>Skills <span class="gold-accent">Library.</span></h1><p class="muted">Reusable instruction systems that shape model behavior only when selected.</p></div><div class="heading-actions"><button class="btn btn-secondary" id="newSkillBtn">＋ Create manually</button><button class="btn btn-primary" id="aiSkillBtn">✳ Create with AI</button></div></div>
+        <div class="feature-strip"><div class="feature-glyph">⌘</div><div><strong>Design an expert operating profile.</strong><p>Skills are versionable instruction text, not executable scripts. Review before enabling.</p></div><div class="feature-meta"><span class="status-dot"></span> INSTRUCTION LAYER</div></div>
+        <div id="skillsGrid" class="entity-grid"></div>
+      </section>
+
+      <section id="pluginsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">EXTEND THE ENVIRONMENT</div><h1>Plugin <span class="gold-accent">Ecosystem.</span></h1><p class="muted">Composable tools and integrations with explicit permissions and review gates.</p></div><div class="heading-actions"><button class="btn btn-primary" id="aiPluginBtn">✳ Design plugin with AI</button></div></div>
+        <div class="feature-strip"><div class="feature-glyph">⬡</div><div><strong>Tools are controlled, inspectable and auditable.</strong><p>Built-ins run inside this backend. AI-generated plugins remain inactive drafts until a trusted handler is implemented.</p></div><div class="feature-meta"><span class="status-dot"></span> SAFE BY DEFAULT</div></div>
+        <div id="pluginsGrid" class="entity-grid"></div>
+      </section>
+
+      <section id="modelsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">REMOTE INFERENCE CONTROL</div><h1>Agent <span class="gold-accent">Registry.</span></h1><p class="muted">Register multiple remote Hugging Face Spaces and route each conversation to its selected model.</p></div><div class="heading-actions"><button class="btn btn-primary" id="addModelBtn">＋ Add model endpoint</button></div></div>
+        <div class="model-overview"><div class="overview-cell"><span>CONNECTED MODELS</span><strong id="connectedMetric">0</strong><small>Configured endpoints</small></div><div class="overview-cell"><span>INFERENCE PROVIDER</span><strong>Hugging Face</strong><small>Gradio Space API</small></div><div class="overview-cell"><span>COMPUTE LOCATION</span><strong>Remote GPU</strong><small>Not your laptop</small></div></div>
+        <div class="section-title-row"><div><h2>Connected endpoints</h2><p>One Space per model is the simplest reliable free setup.</p></div><span class="section-tag">MODEL ROUTER / 03</span></div>
+        <div id="modelsList" class="model-list"></div>
+        <div class="integration-note"><div class="notice-symbol">i</div><div><strong>Connect a model Space</strong><p>Deploy the supplied <code>deploy/hf-space</code> folder as a Gradio ZeroGPU Space, set <code>MODEL_ID</code> in Space Variables, then add its <code>username/space-name</code> repository ID. Keep Hugging Face tokens in backend secrets, never in the browser.</p><a href="https://huggingface.co/docs/hub/spaces-zerogpu" target="_blank" rel="noreferrer">Read ZeroGPU deployment documentation ↗</a></div></div>
+      </section>
+
+      <section id="promptsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">PROMPT SYSTEM / REUSABLE OPERATIONS</div><h1>Playbook <span class="gold-accent">Library.</span></h1><p class="muted">Reusable prompt workflows for research, incident response, engineering and workspace operations.</p></div><div class="heading-actions"><button class="btn btn-secondary" id="aiPromptBtn">✳ Draft with AI</button><button class="btn btn-primary" id="newPromptBtn">＋ New playbook</button></div></div>
+        <div class="playbook-toolbar"><div class="memory-search"><span>⌕</span><input id="promptsSearch" placeholder="Search playbooks" autocomplete="off" /></div><select id="promptsCategory" class="select" aria-label="Filter playbook category"><option value="">All categories</option><option value="operations">Operations</option><option value="engineering">Engineering</option><option value="research">Research</option><option value="writing">Writing</option><option value="general">General</option></select><span id="playbookCount" class="mini-badge">0 PLAYBOOKS</span></div>
+        <div id="promptsGrid" class="playbooks-grid"><div class="empty-state">Loading playbooks…</div></div>
+        <div class="integration-note playbook-note"><div class="notice-symbol">✳</div><div><strong>Playbooks are prompt templates, not executable tools.</strong><p>Choose Use to bring a template into the composer. Review and adapt the prompt before sending it to a cloud model.</p></div></div>
+      </section>
+
+      <section id="memoryView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">PERSISTENT CONTEXT / MEMORY LAYER</div><h1>Memory <span class="gold-accent">Archive.</span></h1><p class="muted">A private notebook for durable project context, decisions and saved sessions.</p></div><div class="heading-actions"><button class="btn btn-primary" id="newNoteBtn">＋ Create memory note</button></div></div>
+        <div class="memory-layout">
+          <section class="settings-card memory-notes-card"><div class="settings-card-head"><div><h2>Workspace notes</h2><p>Search, capture and curate persistent notes.</p></div><span class="settings-glyph">▤</span></div><div class="memory-search"><span>⌕</span><input id="notesSearch" placeholder="Search memory notes" autocomplete="off" /></div><div id="notesGrid" class="notes-grid"><div class="empty-state">Loading memory archive…</div></div></section>
+          <section class="settings-card memory-sessions-card"><div class="settings-card-head"><div><h2>Conversation references</h2><p>Reopen pinned sessions and previous work.</p></div><span class="settings-glyph">◈</span></div><div id="memorySessions" class="memory-session-list"></div></section>
+        </div>
+      </section>
+
+      <section id="reportsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">OBSERVABILITY / AUDIT & PERFORMANCE</div><h1>Reports <span class="gold-accent">Center.</span></h1><p class="muted">Inference performance, model reliability and security-relevant workspace events.</p></div><div class="heading-actions"><select id="analyticsWindow" class="select" aria-label="Analytics time window"><option value="24h">Last 24 hours</option><option value="7d" selected>Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All time</option></select><button class="btn btn-secondary" id="refreshReportsBtn">↻ Refresh data</button><button class="btn btn-primary" id="exportAuditBtn">Export audit</button></div></div>
+        <div class="report-metrics" id="reportMetrics"><div class="report-metric"><small>INFERENCE CALLS</small><strong>—</strong><span>Waiting for telemetry</span></div><div class="report-metric"><small>SUCCESS RATE</small><strong>—</strong><span>Waiting for telemetry</span></div><div class="report-metric"><small>AVERAGE LATENCY</small><strong>—</strong><span>Successful requests only</span></div><div class="report-metric"><small>MESSAGES STORED</small><strong>—</strong><span>Persistent archive</span></div></div>
+        <div class="reports-columns"><section class="settings-card"><div class="settings-card-head"><div><h2>Model performance</h2><p>Observed requests recorded by this backend.</p></div><span class="settings-glyph">◉</span></div><div id="modelPerformance" class="model-performance"></div></section><section class="settings-card"><div class="settings-card-head"><div><h2>Security & activity log</h2><p>Recent account, model, memory and configuration events.</p></div><span class="settings-glyph">⌁</span></div><div class="audit-toolbar"><div class="memory-search"><span>⌕</span><input id="auditSearch" placeholder="Filter security events" autocomplete="off" /></div><select id="auditOutcome" class="select" aria-label="Filter audit outcome"><option value="">All outcomes</option><option value="success">Success</option><option value="failed">Failed</option><option value="denied">Denied</option></select></div><div id="auditList" class="audit-list"></div></section></div>
+      </section>
+
+      <section id="securityView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">LUMA CASTLE / DEFENSE SYSTEMS</div><h1>Security <span class="gold-accent">Citadel.</span></h1><p class="muted">A private control room for bot resistance, sign-in abuse, session protection and security telemetry.</p></div><div class="heading-actions"><button class="btn btn-secondary" id="refreshSecurityBtn">↻ Refresh defense</button></div></div>
+        <div class="security-status-banner"><div class="security-shield">⛨</div><div><strong id="securityPostureTitle">Defense controls operational</strong><p id="securityPostureSubtitle">Shared rate limits, honeypot screening and session controls are active.</p></div><span class="mini-badge" id="securityPostureBadge">CHECKING</span></div>
+        <div class="security-metrics" id="securityMetrics"><div class="overview-cell"><span>SECURITY EVENTS / 24H</span><strong>—</strong><small>Loading security telemetry</small></div><div class="overview-cell"><span>FAILED SIGN-INS</span><strong>—</strong><small>Last 24 hours</small></div><div class="overview-cell"><span>BOT CHALLENGES</span><strong>—</strong><small>Rejected or expired checks</small></div><div class="overview-cell"><span>RATE LIMIT BLOCKS</span><strong>—</strong><small>Shared database windows</small></div></div>
+        <div class="security-grid">
+          <section class="settings-card"><div class="settings-card-head"><div><h2>Bot & abuse defense</h2><p>Defense layers applied to owner authentication and AI generation.</p></div><span class="settings-glyph">⛨</span></div><div id="securityControls" class="security-controls"></div><div class="security-action-note"><strong>Recommended edge protection</strong><p>Put the domain behind Cloudflare, enable its managed WAF and rate-limit rules for <code>/api/auth/*</code> and expensive <code>/api/chat</code> or generation routes. Keep this app's server-side limits enabled as a second layer.</p><a href="https://developers.cloudflare.com/turnstile/get-started/" target="_blank" rel="noreferrer">Cloudflare Turnstile setup ↗</a></div></section>
+          <section class="settings-card"><div class="settings-card-head"><div><h2>Session & data safeguards</h2><p>Controls that reduce account takeover and accidental exposure.</p></div><span class="settings-glyph">⌑</span></div><div class="security-checklist"><div><span class="status-dot"></span><span><strong>HttpOnly session cookie</strong><small>JavaScript cannot read the owner session token.</small></span></div><div><span class="status-dot"></span><span><strong>Session version revocation</strong><small>Password changes invalidate previously issued account sessions.</small></span></div><div><span class="status-dot"></span><span><strong>Origin and fetch-metadata checks</strong><small>Cross-origin write requests are rejected.</small></span></div><div><span class="status-dot"></span><span><strong>Redacted security telemetry</strong><small>Client addresses are hashed before security-event storage.</small></span></div><div><span class="status-dot"></span><span><strong>Database-backed abuse counters</strong><small>Rate-limit windows are shared across app workers and restarts.</small></span></div></div><button class="btn btn-secondary" id="securityOpenSettings">Open account & session settings ↗</button></section>
+        </div>
+        <section class="settings-card security-feed-card"><div class="settings-card-head security-feed-heading"><div><h2>Security event stream</h2><p>Recent failed sign-ins, challenges, password-change throttles and abuse blocks. No raw IP addresses are stored here.</p></div><div class="security-feed-toolbar"><select id="securityEventFilter" class="select" aria-label="Filter security events"><option value="">All security events</option><option value="auth.login_failed">Failed sign-ins</option><option value="bot.challenge_failed">Challenge failures</option><option value="bot.honeypot">Honeypot trips</option><option value="rate_limit.login">Login throttles</option><option value="rate_limit.model">Model throttles</option><option value="rate_limit.password_change">Password-change throttles</option></select><button class="btn btn-secondary" id="exportSecurityEventsBtn" type="button">Export JSON</button></div><span class="settings-glyph">⌁</span></div><div id="securityEventFeed" class="security-event-feed"><div class="empty-state">Loading security events…</div></div></section>
+        <div class="integration-note"><div class="notice-symbol">i</div><div><strong>Defense-in-depth, not a guarantee of immunity.</strong><p>Production deployments require server-verified Turnstile. The app also uses honeypot screening, persistent throttles and streaming request-size limits. Cloudflare WAF and host-level DDoS mitigation remain separate edge controls; application code alone cannot stop a volumetric attack.</p></div></div>
+      </section>
+
+      <section id="settingsView" class="view page-view">
+        <div class="page-heading"><div><div class="eyebrow">SYSTEM PREFERENCES & TELEMETRY</div><h1>Workspace <span class="gold-accent">Control.</span></h1><p class="muted">Generation defaults, data portability and deployment health.</p></div></div>
+        <div class="settings-layout">
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Generation defaults</h2><p>Default controls used for new conversations.</p></div><span class="settings-glyph">◈</span></div><label class="setting-row"><span><strong>Temperature</strong><small>Higher values make output more varied.</small></span><div class="range-wrap"><input type="range" id="temperatureRange" min="0" max="2" step="0.1" value="0.7"><output id="temperatureValue">0.7</output></div></label><label class="setting-row"><span><strong>Maximum output tokens</strong><small>Maximum response length per request.</small></span><select id="maxTokensSelect" class="select"><option value="256">256</option><option value="512" selected>512</option><option value="1024">1,024</option><option value="2048">2,048</option></select></label></div>
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Data & privacy</h2><p>Export conversations and workspace configuration.</p></div><span class="settings-glyph">◉</span></div><div class="setting-row"><span><strong>Export workspace</strong><small>Download chats, models, skills, plugins and notes as JSON.</small></span><button class="btn btn-secondary" id="settingsExportBtn">Export JSON</button></div><div class="setting-row"><span><strong>Conversation storage</strong><small id="storageDescription">Persistent PostgreSQL is recommended for cloud deployments.</small></span><span class="mini-badge" id="storageEngineBadge">DATABASE</span></div></div>
+          <div class="settings-card backup-card"><div class="settings-card-head"><div><h2>Backup & recovery</h2><p>Make a portable, integrity-checked backup and safely restore it later.</p></div><span class="settings-glyph">⇧</span></div><div class="setting-row"><span><strong>Create full workspace backup</strong><small>Includes conversations, messages, tasks, notes, models, skills, playbooks, plugin drafts, audit and inference history. Owner credentials and server secrets are excluded.</small></span><button class="btn btn-primary" id="createBackupBtn">Download backup</button></div><div class="form-field backup-file-field"><label for="restoreBackupFile">RESTORE FROM BACKUP FILE</label><input id="restoreBackupFile" class="input" type="file" accept=".json,application/json" /><small class="muted">Maximum file size: 25 MB. The checksum detects accidental file corruption but is not a digital signature.</small></div><div class="backup-restore-controls"><label class="form-field"><span>RESTORE MODE</span><select id="restoreBackupMode" class="select"><option value="merge">Merge · preserve existing records</option><option value="replace">Replace · restore this backup as the workspace</option></select></label><button class="btn btn-secondary" id="restoreBackupBtn">Validate & restore</button></div><p class="form-note backup-warning">Replace mode deletes current workspace content before restoring. Owner login and server environment secrets are never replaced. Export a backup before using replace mode.</p><div id="backupRestoreStatus" class="backup-status" aria-live="polite"></div></div>
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Deployment status</h2><p>Services required by this workspace.</p></div><span class="settings-glyph">⌬</span></div><div class="service-status"><span class="status-dot"></span><div><strong>LUMA backend</strong><small id="backendStatus">Checking API health…</small></div><span class="service-label">ACTIVE</span></div><div class="service-status"><span class="status-dot"></span><div><strong>Cloud model endpoints</strong><small id="providerStatus">Checking configured models…</small></div><span class="service-label" id="providerLabel">PENDING</span></div><div class="service-status"><span class="status-dot"></span><div><strong>Database engine</strong><small id="databaseStatus">Checking storage configuration…</small></div><span class="service-label" id="databaseLabel">UNKNOWN</span></div></div>
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Security & account</h2><p>Owner identity, session controls and legal acceptance.</p></div><span class="settings-glyph">⌑</span></div><div class="service-status"><span class="status-dot"></span><div><strong id="accountDisplayName">Workspace owner</strong><small id="accountEmail">Private owner account</small></div><span class="service-label">OWNER</span></div><div class="setting-row"><span><strong>Terms acceptance</strong><small id="termsAcceptedStatus">Account terms will appear here.</small></span><button class="btn btn-secondary" id="viewTermsBtn">View terms</button></div><div class="setting-row"><span><strong>Security activity</strong><small>Review sign-ins, model changes and workspace actions.</small></span><button class="btn btn-secondary" id="openAuditBtn">Open audit log</button></div></div>
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Runtime preferences</h2><p>Persistent server-side workspace defaults.</p></div><span class="settings-glyph">⌬</span></div><label class="setting-row"><span><strong>Automatic model failover</strong><small>Retry another enabled endpoint if the selected model fails.</small></span><input id="settingsFallback" type="checkbox" checked></label><label class="setting-row"><span><strong>Confirm destructive actions</strong><small>Keep a confirmation gate before deleting workspace data.</small></span><input id="settingsConfirmDelete" type="checkbox" checked></label><label class="setting-row"><span><strong>Show telemetry panels</strong><small>Display operational metrics and inference analytics.</small></span><input id="settingsTelemetry" type="checkbox" checked></label><label class="setting-row"><span><strong>Include memory notes in model context</strong><small>Append up to five recent workspace notes to model system context. Review sensitive notes before enabling.</small></span><input id="settingsMemoryContext" type="checkbox"></label><label class="setting-row"><span><strong>Reduce motion</strong><small>Respect reduced-motion preference in the animated globe.</small></span><input id="settingsReduceMotion" type="checkbox"></label><div class="setting-row"><span><strong>Save workspace preferences</strong><small>Persist these options to the backend database.</small></span><button class="btn btn-primary" id="saveWorkspaceSettings">Save preferences</button></div></div>
+          <div class="settings-card"><div class="settings-card-head"><div><h2>Change owner password</h2><p>Rotate the owner account credentials regularly.</p></div><span class="settings-glyph">⌑</span></div><div class="form-field"><label for="currentOwnerPassword">CURRENT PASSWORD</label><input id="currentOwnerPassword" type="password" class="input" autocomplete="current-password" /></div><div class="form-field"><label for="newOwnerPassword">NEW PASSWORD · 14+ CHARACTERS</label><input id="newOwnerPassword" type="password" class="input" autocomplete="new-password" minlength="14" /></div><div class="form-field"><label for="confirmOwnerPassword">CONFIRM NEW PASSWORD</label><input id="confirmOwnerPassword" type="password" class="input" autocomplete="new-password" minlength="14" /></div><div class="setting-row"><span><strong>Update credentials</strong><small>Existing signed-in session is renewed after a successful change.</small></span><button class="btn btn-primary" id="changeOwnerPassword">Change password</button></div></div>
+          <div class="settings-card danger-card"><div class="settings-card-head"><div><h2>Session</h2><p>Lock the workspace on this browser.</p></div><span class="settings-glyph">⌑</span></div><div class="setting-row"><span><strong>Sign out</strong><small>Ends this browser's authenticated session.</small></span><button class="btn btn-danger" id="logoutBtn">Lock workspace</button></div><div class="setting-row"><span><strong>Revoke all sessions</strong><small>Invalidate every signed-in browser for this owner account, then require a fresh sign-in.</small></span><button class="btn btn-danger" id="logoutAllBtn">Revoke sessions</button></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
