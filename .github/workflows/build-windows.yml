@@ -128,33 +128,8 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path Citadel-Engine-portable.zip) { Remove-Item Citadel-Engine-portable.zip -Force }
-          @'
-          import os, zipfile
-          from pathlib import Path
-          root = Path("dist/CitadelEngine").resolve()
-          out = Path("Citadel-Engine-portable.zip").resolve()
-          count = 0
-          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as zf:
-              for dirpath, dirnames, filenames in os.walk(root):
-                  for name in filenames:
-                      full = Path(dirpath) / name
-                      rel = full.relative_to(root).as_posix()
-                      zf.write(full, rel)
-                      count += 1
-          print(f"Wrote {count} files into {out}")
-          with zipfile.ZipFile(out, "r") as zf:
-              names = zf.namelist()
-              print("ZIP entries:", len(names))
-              top = sorted({n.split("/")[0] for n in names if n})
-              print("Top-level names:", ", ".join(top[:40]))
-              if "CitadelEngine.exe" not in names and not any(n.endswith("/CitadelEngine.exe") for n in names):
-                  raise SystemExit("FATAL: CitadelEngine.exe is NOT inside the zip")
-              print("OK: CitadelEngine.exe is present in the zip")
-          '@ | Set-Content -Path pack_zip.py -Encoding UTF8
-          python pack_zip.py
-          $item = Get-Item Citadel-Engine-portable.zip
-          echo "ZIP bytes: $($item.Length)"
-          if ($item.Length -lt 25000000) { throw "Portable ZIP is unexpectedly small ($($item.Length) bytes). Skills/Sculta/OpenSidian were not packed." }
+          python scripts/pack_portable_zip.py
+          if ($LASTEXITCODE -ne 0) { throw "pack_portable_zip.py failed" }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
