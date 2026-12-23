@@ -12,7 +12,14 @@
       "args": [
         "citadel_mcp_server.py"
       ],
-      "description": "Citadel Engine local tools"
+      "description": "Citadel Engine local tools (vault, Sculta, VoiceStudio bridge)"
+    },
+    "voicestudio": {
+      "url": "http://127.0.0.1:3900/mcp/",
+      "headers": {
+        "X-OmniVoice-Client-Id": "citadel-engine"
+      },
+      "description": "VoiceStudio local MCP — open VoiceStudio first (TTS, clone, transcribe, SFX via Citadel bridge)"
     },
     "figma": {
       "url": "https://mcp.figma.com/mcp",
@@ -22,6 +29,7 @@
   "product": "Citadel Engine",
   "version": "1.0.0",
   "studioMcpPort": 13469,
+  "voiceStudioPort": 3900,
   "providers": {
     "defaultArchitect": "claude",
     "defaultBuilder": "chatgpt"
