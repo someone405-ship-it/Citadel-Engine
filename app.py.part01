@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Citadel Engine desktop app - local HTTP + pywebview shell.
+Part 01 of 03 — reassemble in CI.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from typing import Any
+
+APP_VERSION = "1.0.0"
+APP_NAME = "Citadel Engine"
+HOST = "127.0.0.1"
+PORT = 8765
+
+# --- branding / paths ---
+def _root() -> Path:
+    if getattr(sys, "frozen", False):
+        return Path(sys._MEIPASS)  # type: ignore
+    return Path(__file__).resolve().parent
+
+def _ui_dir() -> Path:
+    return _root() / "app_ui"
+
+def _read_manifest_version() -> str:
+    try:
+        v = (_root() / "VERSION").read_text(encoding="utf-8").strip()
+        return v or APP_VERSION
+    except Exception:
+        return APP_VERSION
+
+# Placeholder for remaining handler logic — full source reassembled from parts in CI.
+print("Citadel Engine app.py part01 loaded")
