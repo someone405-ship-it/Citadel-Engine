@@ -1,0 +1,47 @@
+name: Build Windows Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if (Test-Path requirements-build.txt) { pip install -r requirements-build.txt }
+          if (Test-Path requirements-desktop.txt) { pip install -r requirements-desktop.txt }
+          pip install pyinstaller pillow pywebview
+      - name: PyInstaller
+        shell: pwsh
+        run: |
+          $addData = @()
+          if (Test-Path app_ui) { $addData += "--add-data"; $addData += "app_ui;app_ui" }
+          if (Test-Path skills) { $addData += "--add-data"; $addData += "skills;skills" }
+          if (Test-Path app_icon) { $addData += "--add-data"; $addData += "app_icon;app_icon" }
+          if (-not (Test-Path app.py)) { throw "app.py missing — push full Citadel Engine source first" }
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name CitadelEngine --hidden-import bridge --hidden-import direct_browser --hidden-import advanced_integrations --hidden-import studio_access --hidden-import zeroscript_kit --hidden-import citadel_workspace --hidden-import citadel_unified --hidden-import citadel_providers --hidden-import skills_manager --hidden-import engine_registry --hidden-import macos_extras @addData app.py
+      - name: Portable ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/CitadelEngine/*" -DestinationPath "Citadel-Engine-portable.zip" -Force
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Citadel Engine
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.0.9-{0}', github.run_number) }}
+          prerelease: false
+          files: Citadel-Engine-portable.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
