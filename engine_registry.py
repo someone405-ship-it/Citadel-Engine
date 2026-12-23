@@ -7,13 +7,15 @@ import subprocess
 import sys
 from pathlib import Path
 
+import citadel_paths
+
 ENGINE_SPECS = [
     # Primary integrated
     {"id": "roblox", "name": "Roblox Studio", "kind": "integrated",
      "description": "Primary target — deep MCP access: scripts, playtest, DataModel, screenshots, Luau eval, dual-agent Studio control.",
      "env": "LUMA_ROBLOX_STUDIO", "category": "game", "priority": 1},
     {"id": "sculta", "name": "Sculta", "kind": "integrated",
-     "description": "Native Sculta 3D / CAD workspace inside Castle.",
+     "description": "Native Sculta 3D / CAD workspace inside Citadel Engine.",
      "env": None, "category": "3d", "priority": 2},
     {"id": "opensidian", "name": "OpenSidian", "kind": "integrated",
      "description": "Shared Markdown vault, graph, tags, and agent handoffs.",
@@ -55,6 +57,19 @@ ENGINE_SPECS = [
      "description": "Local OpenAI-compatible endpoint at localhost:11434.",
      "env": "LUMA_OLLAMA_URL", "category": "ai", "priority": 2},
 ]
+
+
+def _sculta_binary() -> Path:
+    name = "sculta.exe" if os.name == "nt" else "sculta"
+    return Path(citadel_paths.data_dir("tools")) / "sculta" / name
+
+
+def _opensidian_installer() -> Path:
+    return (
+        Path(citadel_paths.data_dir("extras"))
+        / "opensidian"
+        / "OpenSidian-0.9.9-Windows-Setup-Unsigned.exe"
+    )
 
 
 def _candidate_paths(engine_id: str):
@@ -127,10 +142,19 @@ def discover_engines():
                 None,
             )
         if spec["id"] == "ollama":
-            # service probe is lightweight; mark available if env or default reachable later
             item["available"] = True
             item["executable"] = os.environ.get("LUMA_OLLAMA_URL", "http://localhost:11434/v1")
             item["capability"] = "Local AI endpoint"
+        elif spec["id"] == "sculta":
+            path = _sculta_binary()
+            item["available"] = path.is_file()
+            item["executable"] = str(path) if path.is_file() else None
+            item["capability"] = "Bundled Sculta binary" if path.is_file() else "Sculta binary missing from tools/sculta"
+        elif spec["id"] == "opensidian":
+            path = _opensidian_installer()
+            item["available"] = path.is_file()
+            item["executable"] = str(path) if path.is_file() else None
+            item["capability"] = "Bundled OpenSidian installer" if path.is_file() else "OpenSidian installer missing from extras/opensidian"
         else:
             item["available"] = bool(executable) if need_exe else True
             item["executable"] = executable
@@ -145,6 +169,18 @@ def launch_engine(engine_id: str, project_path: str | None = None):
         raise ValueError("Unknown engine.")
     if spec["kind"] == "service":
         return {"ok": True, "engine": engine_id, "url": os.environ.get("LUMA_OLLAMA_URL", "http://localhost:11434/v1")}
+    if engine_id == "sculta":
+        path = _sculta_binary()
+        if not path.is_file():
+            raise FileNotFoundError("Sculta binary was not found next to Citadel Engine (tools/sculta). Re-extract the full release ZIP.")
+        subprocess.Popen([str(path)], shell=False, close_fds=(os.name != "nt"), cwd=str(path.parent))
+        return {"ok": True, "engine": engine_id, "executable": str(path)}
+    if engine_id == "opensidian":
+        path = _opensidian_installer()
+        if not path.is_file():
+            raise FileNotFoundError("OpenSidian installer was not found (extras/opensidian). Re-extract the full release ZIP.")
+        subprocess.Popen([str(path)], shell=False, close_fds=(os.name != "nt"), cwd=str(path.parent))
+        return {"ok": True, "engine": engine_id, "executable": str(path)}
     if spec["kind"] != "external" and engine_id != "roblox":
         raise ValueError("This engine opens inside Citadel Engine and does not have an external launcher.")
     executable = next(

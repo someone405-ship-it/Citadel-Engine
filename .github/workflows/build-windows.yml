@@ -48,6 +48,7 @@ jobs:
           if (-not (Test-Path app_ui/app.js)) { throw "app_ui/app.js missing — full UI was not restored" }
           if (-not (Test-Path skills)) { throw "skills directory missing" }
           if (-not (Test-Path tools/sculta/sculta.exe)) { throw "Sculta binary missing" }
+          if (-not (Test-Path extras/opensidian/OpenSidian-0.9.9-Windows-Setup-Unsigned.exe)) { throw "OpenSidian installer missing" }
           $iconArg = @()
           if (Test-Path CitadelEngine.ico) { $iconArg = @("--icon", "CitadelEngine.ico") }
           python -m PyInstaller `
@@ -97,11 +98,31 @@ jobs:
           foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","requirements-desktop.txt","LICENSE")) {
             if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
           }
+          @"
+Citadel Engine — how to run
+===========================
+1. Extract this WHOLE folder (do not run from inside the ZIP).
+2. Install Edge WebView2 Runtime if needed:
+   https://developer.microsoft.com/microsoft-edge/webview2/
+3. Double-click CitadelEngine.exe
+4. If it fails, open logs\app_error.log next to the EXE.
+
+This package must include:
+  CitadelEngine.exe, _internal\, app_ui\, skills\,
+  tools\sculta\sculta.exe, extras\opensidian\OpenSidian-*.exe
+"@ | Set-Content -Path (Join-Path $root "START-HERE.txt") -Encoding UTF8
           $skillCount = (Get-ChildItem -Path "$root/skills" -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count
           if ($skillCount -lt 100) { throw "Skill library too small ($skillCount files)" }
           if (-not (Test-Path "$root/tools/sculta/sculta.exe")) { throw "Sculta was not copied next to the EXE" }
+          if (-not (Test-Path "$root/tools/sculta/sculta-mcp.exe")) { throw "Sculta MCP binary was not copied" }
           if (-not (Test-Path "$root/extras/opensidian/OpenSidian-0.9.9-Windows-Setup-Unsigned.exe")) { throw "OpenSidian installer was not copied" }
+          if (-not (Test-Path "$root/app_ui/index.html")) { throw "app_ui missing beside EXE" }
+          if (-not (Test-Path "$root/CitadelEngine.cmd")) { throw "CitadelEngine.cmd missing beside EXE" }
+          $uiBytes = (Get-Item "$root/app_ui/app.js").Length
+          if ($uiBytes -lt 100000) { throw "app_ui/app.js looks like a stub ($uiBytes bytes)" }
           echo "Skills beside EXE: $skillCount"
+          echo "app.js bytes: $uiBytes"
+          Get-ChildItem $root -Name | Sort-Object
 
       - name: Portable ZIP
         shell: pwsh
@@ -116,11 +137,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Citadel Engine
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.2.0-{0}', github.run_number) }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.2.1-{0}', github.run_number) }}
           body: |
-            Citadel Engine desktop build.
-            Extract the whole ZIP, then run CitadelEngine.exe.
-            Includes the skill library, Sculta, and OpenSidian.
+            Citadel Engine desktop build (full package).
+
+            **Run**
+            1. Download `Citadel-Engine-portable.zip` (~100 MB).
+            2. Extract the **entire** ZIP to a folder.
+            3. Install [Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if needed.
+            4. Run `CitadelEngine.exe` (or `CitadelEngine.cmd`).
+            5. On failure, open `logs\app_error.log` next to the EXE.
+
+            **Includes:** skill library, Sculta (`tools/sculta`), OpenSidian installer (`extras/opensidian`), full `app_ui`.
           prerelease: false
           make_latest: true
           files: |
@@ -133,7 +161,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ($env:GITHUB_REF_TYPE -eq "tag") { $keep = $env:GITHUB_REF_NAME } else { $keep = "v1.2.0-$env:GITHUB_RUN_NUMBER" }
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $keep = $env:GITHUB_REF_NAME } else { $keep = "v1.2.1-$env:GITHUB_RUN_NUMBER" }
           echo "Keeping $keep"
           $tags = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq ".[].tagName"
           foreach ($tag in $tags) {
