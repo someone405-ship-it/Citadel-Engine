@@ -134,10 +134,12 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Citadel Engine
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v1.2.0-{0}', github.run_number) }}
+          name: Citadel Engine v1.0.0
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           body: |
-            Citadel Engine desktop build (fixed packaging).
+            # Citadel Engine v1.0.0
+
+            Full desktop build with fixed packaging.
 
             **How to run**
             1. Download `Citadel-Engine-portable.zip`
@@ -159,7 +161,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ($env:GITHUB_REF_TYPE -eq "tag") { $keep = $env:GITHUB_REF_NAME } else { $keep = "v1.2.0-$env:GITHUB_RUN_NUMBER" }
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $keep = $env:GITHUB_REF_NAME } else { $keep = "v1.0.0" }
           echo "Keeping $keep"
           $tags = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq ".[].tagName"
           foreach ($tag in $tags) {
