@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "roblox": {"command": "python", "args": ["launch_studio_mcp.py"]},
+    "citadel": {"command": "python", "args": ["citadel_mcp_server.py"]}
+  },
+  "product": "Citadel Engine",
+  "version": "1.0.9",
+  "directBrowser": true,
+  "extensionRequired": false
+}
