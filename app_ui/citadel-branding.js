@@ -1,15 +1,15 @@
-// Citadel Engine branding + agent-mode bootstrap
+// Citadel Engine branding + agent-mode + Voice Studio bootstrap
 window.CITADEL_BRAND = { name: 'Citadel Engine', version: '1.0.0' };
 
-// Load dual/single agent bar (above chat). Safe if file is missing.
-(function loadAgentBar() {
-  if (document.getElementById('citadel-agent-mode-bar-script')) return;
+function _ceLoadScript(id, src) {
+  if (document.getElementById(id)) return;
   var s = document.createElement('script');
-  s.id = 'citadel-agent-mode-bar-script';
-  s.src = '/agent-mode-bar.js';
+  s.id = id;
+  s.src = src;
   s.async = true;
-  s.onerror = function () {
-    /* optional asset */
-  };
+  s.onerror = function () {};
   document.head.appendChild(s);
-})();
+}
+
+_ceLoadScript('citadel-agent-mode-bar-script', '/agent-mode-bar.js');
+_ceLoadScript('citadel-voicestudio-panel-script', '/voicestudio-panel.js');
