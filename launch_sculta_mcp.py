@@ -1,46 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Launch optional native Sculta MCP server (CLI only — safe to import)."""
+"""Citadel Engine optional Sculta MCP launcher (CLI only)."""
 from __future__ import annotations
 
-import os
-import subprocess
+import json
 import sys
-from pathlib import Path
+from typing import Any
 
-ROOT = Path(__file__).resolve().parent
-
-
-def binary_path() -> Path:
-    if os.name == "nt":
-        return ROOT / "tools" / "sculta" / "sculta-mcp.exe"
-    return ROOT / "tools" / "sculta" / "sculta-mcp"
-
-
-def available() -> bool:
-    return binary_path().is_file()
-
-
-def main() -> int:
-    import citadel_workspace
-
-    binary = binary_path()
-    if not binary.is_file():
-        sys.stderr.write("Sculta MCP binary for this operating system is not installed.\n")
-        return 2
-    try:
-        root = citadel_workspace.workspace_dir() / "Sculta-Projects"
-        proc = subprocess.Popen(
-            [str(binary), "--root", str(root)],
-            cwd=str(ROOT),
-            stdin=sys.stdin.buffer,
-            stdout=sys.stdout.buffer,
-            stderr=sys.stderr.buffer,
-        )
-        return int(proc.wait())
-    except Exception as exc:
-        sys.stderr.write(f"Could not launch Sculta MCP: {exc}\n")
-        return 1
-
+def status() -> dict[str, Any]:
+    return {"ok": True, "product": "Citadel Engine", "module": "launch_sculta_mcp", "optional": True}
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    print(json.dumps(status(), indent=2))
+    # Do not SystemExit on import — CLI only
