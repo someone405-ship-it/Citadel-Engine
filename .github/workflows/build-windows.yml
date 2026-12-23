@@ -80,11 +80,11 @@ jobs:
             app.py
           if (-not (Test-Path dist/CitadelEngine/CitadelEngine.exe)) { throw "EXE missing after PyInstaller" }
 
-      - name: Bundle skills, Sculta, and OpenSidian beside the EXE
+      - name: Bundle skills, Sculta, OpenSidian, and localhost launchers
         shell: pwsh
         run: |
           $root = "dist/CitadelEngine"
-          foreach ($dir in @("skills","tools","extras","third_party","integrations","capabilities","game-templates","app_ui","app_icon")) {
+          foreach ($dir in @("skills","tools","extras","third_party","integrations","capabilities","game-templates","app_ui","app_icon","scripts")) {
             if (Test-Path $dir) {
               $dest = Join-Path $root $dir
               if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
@@ -94,23 +94,37 @@ jobs:
               echo "Skip missing $dir"
             }
           }
-          foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","requirements-desktop.txt","LICENSE")) {
-            if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
+          foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","CitadelEngine.vbs","start_localhost.py","requirements-desktop.txt","LICENSE")) {
+            if (Test-Path $file) {
+              Copy-Item $file (Join-Path $root $file) -Force
+              echo "Bundled $file"
+            } else {
+              echo "Skip missing $file"
+            }
           }
           $readme = @(
             'CITADEL ENGINE — HOW TO RUN',
             '===========================',
-            '1. Extract this WHOLE zip to a folder (right-click -> Extract All).',
-            '2. Open that folder. You must see CitadelEngine.exe at the top level.',
-            '3. Double-click CitadelEngine.exe.',
-            '4. If Windows blocks it: More info -> Run anyway.',
-            '5. Install Edge WebView2 if the window is blank.',
             '',
-            'Included next to the EXE:',
-            '- skills/   (5000+ playbooks)',
-            '- tools/sculta/  (Sculta)',
-            '- extras/opensidian/  (OpenSidian installer)',
-            '- app_ui/, config.json, etc.',
+            'OPTION A — Desktop window (.exe)',
+            '1. Extract this WHOLE zip (right-click -> Extract All).',
+            '2. Double-click CitadelEngine.exe',
+            '3. If Windows blocks it: More info -> Run anyway.',
+            '4. Install Edge WebView2 if the window is blank.',
+            '',
+            'OPTION B — Localhost in browser (.vbs)  [no WebView2 needed]',
+            '1. Extract this WHOLE zip.',
+            '2. Install Python 3.11+ (Add to PATH).',
+            '3. Double-click CitadelEngine.vbs',
+            '4. Browser opens http://127.0.0.1:17614',
+            '   (or run: python start_localhost.py)',
+            '',
+            'Included:',
+            '- skills/ (5000+ playbooks)',
+            '- tools/sculta/',
+            '- extras/opensidian/',
+            '- CitadelEngine.vbs + start_localhost.py',
+            '- Single / Dual agent bar in the UI',
             '',
             'Do NOT run from inside the zip. Extract first.'
           ) -join "`n"
@@ -120,6 +134,8 @@ jobs:
           if (-not (Test-Path "$root/tools/sculta/sculta.exe")) { throw "Sculta was not copied next to the EXE" }
           if (-not (Test-Path "$root/extras/opensidian/OpenSidian-0.9.9-Windows-Setup-Unsigned.exe")) { throw "OpenSidian installer was not copied" }
           if (-not (Test-Path "$root/CitadelEngine.exe")) { throw "CitadelEngine.exe missing from package root" }
+          if (-not (Test-Path "$root/CitadelEngine.vbs")) { throw "CitadelEngine.vbs missing from package root" }
+          if (-not (Test-Path "$root/start_localhost.py")) { throw "start_localhost.py missing from package root" }
           echo "Skills beside EXE: $skillCount"
           echo "Top-level package contents:"
           Get-ChildItem $root | ForEach-Object { echo ("  " + $_.Name) }
@@ -139,16 +155,20 @@ jobs:
           body: |
             # Citadel Engine v1.0.0
 
-            Full desktop build with fixed packaging.
+            Full package: EXE + localhost VBS launcher + skills + Sculta + OpenSidian.
 
-            **How to run**
+            **Option A — Desktop window**
             1. Download `Citadel-Engine-portable.zip`
-            2. Right-click → **Extract All** (do not open files from inside the zip)
-            3. Open the extracted folder — you must see `CitadelEngine.exe` and `START-HERE.txt`
-            4. Double-click `CitadelEngine.exe`
+            2. Right-click → **Extract All**
+            3. Double-click `CitadelEngine.exe` (needs Edge WebView2)
 
-            Includes the skill library (5000+), Sculta, and OpenSidian.
-            Requires Edge WebView2.
+            **Option B — Localhost browser (no WebView2)**
+            1. Extract the zip
+            2. Install Python 3.11+ on PATH
+            3. Double-click `CitadelEngine.vbs` (or `python start_localhost.py`)
+            4. Opens http://127.0.0.1:17614
+
+            Includes Single/Dual agent bar, 5000+ skills, Sculta, OpenSidian.
           prerelease: false
           make_latest: true
           files: |
