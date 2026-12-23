@@ -7,6 +7,11 @@ import traceback
 import citadel_workspace as cw
 import citadel_unified as cu
 
+try:
+    import voice_studio_bridge as vs
+except Exception:
+    vs = None  # type: ignore
+
 TOOLS = [
  {"name":"citadel_get_workspace_state","description":"Read the shared Citadel Engine project, current task, two-agent status, activity and progress. Always read this before starting work.","inputSchema":{"type":"object","properties":{}}},
  {"name":"citadel_list_tasks","description":"List project tasks and their status, assignment, priorities and verification evidence.","inputSchema":{"type":"object","properties":{}}},
@@ -33,6 +38,10 @@ TOOLS = [
  {"name":"citadel_sculta_write_script","description":"Create or edit a Sculta project main.sculta file without running a build. Writes are size-limited, atomic and restricted to the approved Sculta workspace.","inputSchema":{"type":"object","properties":{"project":{"type":"string"},"script":{"type":"string"}},"required":["project","script"]}},
  {"name":"citadel_sculta_build","description":"Run Sculta strict evaluation/critique and generate model, preview and blueprint artifacts in the safe project workspace.","inputSchema":{"type":"object","properties":{"project":{"type":"string"},"script":{"type":"string"},"timeout":{"type":"integer","minimum":10,"maximum":240}},"required":["project","script"]}},
  {"name":"citadel_sculta_read_artifact","description":"Read a text Sculta artifact (SVG or Sculta script/log) from the safe project artifact directory.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}},
+ {"name":"voicestudio_status","description":"Check whether local VoiceStudio is running (API/MCP on port 3900) and where audio output is saved.","inputSchema":{"type":"object","properties":{}}},
+ {"name":"voicestudio_launch","description":"Launch the VoiceStudio desktop app if installed so TTS/SFX/MCP become available.","inputSchema":{"type":"object","properties":{}}},
+ {"name":"voicestudio_generate_speech","description":"Generate speech audio via VoiceStudio (must be running). Saves a file under the Citadel workspace VoiceStudio-Output folder and returns the path.","inputSchema":{"type":"object","properties":{"text":{"type":"string"},"voice":{"type":"string"},"format":{"type":"string","enum":["mp3","wav","opus"]},"filename":{"type":"string"}},"required":["text"]}},
+ {"name":"voicestudio_generate_sfx","description":"Generate a short game-style sound effect through VoiceStudio using a Foley-oriented prompt. Use for UI clicks, impacts, whooshes, etc. Returns workspace file path for Roblox SoundService or local preview.","inputSchema":{"type":"object","properties":{"description":{"type":"string","description":"What the SFX should sound like"},"intensity":{"type":"string","enum":["soft","medium","loud"]},"filename":{"type":"string"}},"required":["description"]}},
  {"name":"citadel_get_agent_context","description":"Get a compact, role-aware handoff packet for Architect or Builder: current task, acceptance criteria, project status, shared note index, available Sculta projects and integration capabilities. Call before making changes.","inputSchema":{"type":"object","properties":{"agent_id":{"type":"string","enum":["architect","builder"]}},"required":["agent_id"]}},
  {"name":"citadel_create_workspace_backup","description":"Create a timestamped backup of the shared task state and Markdown vault.","inputSchema":{"type":"object","properties":{}}}
 ]
@@ -73,6 +82,18 @@ def _call(name, a):
         if target.suffix.lower() not in {".svg", ".sculta", ".log"}: raise ValueError("Only text artifacts (.svg, .sculta, .log) can be returned as text.")
         if target.stat().st_size > 1_000_000: raise ValueError("Artifact is too large to return as text.")
         return {"path": str(target.name), "content": target.read_text(encoding="utf-8", errors="replace")}
+    if name == "voicestudio_status":
+        if vs is None: raise ValueError("voice_studio_bridge failed to import")
+        return vs.status()
+    if name == "voicestudio_launch":
+        if vs is None: raise ValueError("voice_studio_bridge failed to import")
+        return vs.launch_app()
+    if name == "voicestudio_generate_speech":
+        if vs is None: raise ValueError("voice_studio_bridge failed to import")
+        return vs.generate_speech(a.get("text", ""), voice=a.get("voice") or "alloy", format=a.get("format") or "mp3", filename=a.get("filename"))
+    if name == "voicestudio_generate_sfx":
+        if vs is None: raise ValueError("voice_studio_bridge failed to import")
+        return vs.generate_sfx(a.get("description", ""), intensity=a.get("intensity") or "medium", filename=a.get("filename"))
     if name == "citadel_get_agent_context":
         role = str(a.get("agent_id") or "").lower()
         if role not in {"architect", "builder"}: raise ValueError("Agent role must be architect or builder.")
@@ -80,12 +101,18 @@ def _call(name, a):
         current_id = state.get("current_task_id")
         task = next((item for item in state.get("tasks", []) if item.get("id") == current_id), None)
         vault = cw.vault_inventory(refresh=True)
+        voice = {}
+        try:
+            if vs is not None: voice = vs.status()
+        except Exception as exc:
+            voice = {"ok": False, "error": str(exc)}
         return {"agent_id": role, "project": state, "current_task": task,
                 "vault_index": vault, "sculta": cu.sculta_projects(),
-                "integrations": {"opensidian": cw.opensidian_status(), "sculta": cw.sculta_status()},
+                "integrations": {"opensidian": cw.opensidian_status(), "sculta": cw.sculta_status(), "voicestudio": voice},
                 "rules": ["Read the current task and relevant vault notes first.",
                           "Architect owns design, decomposition and review; Builder owns implementation and evidence.",
                           "Use Sculta write/read/build tools for editable geometry projects and OpenSidian tools for shared notes.",
+                          "Use voicestudio_generate_sfx / voicestudio_generate_speech when VoiceStudio is running for game audio.",
                           "Never mark a task done without concrete verification evidence."]}
     if name == "citadel_create_workspace_backup": return cw.create_backup()
     raise ValueError("Unknown Citadel MCP tool: " + str(name))
@@ -103,7 +130,7 @@ def main():
         method=msg.get("method"); rid=msg.get("id")
         if method == "notifications/initialized": continue
         if method == "initialize":
-            _send({"jsonrpc":"2.0","id":rid,"result":{"protocolVersion":msg.get("params",{}).get("protocolVersion","2024-11-05"),"capabilities":{"tools":{},"resources":{}},"serverInfo":{"name":"luma-infinite-castle","version":"5.0.0"}}})
+            _send({"jsonrpc":"2.0","id":rid,"result":{"protocolVersion":msg.get("params",{}).get("protocolVersion","2024-11-05"),"capabilities":{"tools":{},"resources":{}},"serverInfo":{"name":"citadel-engine","version":"1.0.0"}}})
         elif method == "ping":
             _send({"jsonrpc":"2.0","id":rid,"result":{}})
         elif method == "tools/list":
