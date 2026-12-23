@@ -1,33 +1,17 @@
 {
+  "version": "1.0.0",
+  "appName": "Citadel Engine",
+  "directBrowser": true,
   "mcpServers": {
-    "roblox": {
-      "command": "python",
-      "args": ["launch_studio_mcp.py"],
-      "description": "Roblox Studio MCP via StudioMCP.exe discovery"
-    },
-    "citadel": {
-      "command": "python",
-      "args": ["citadel_mcp_server.py"],
-      "description": "Citadel Engine local tools"
-    },
     "figma": {
-      "url": "https://mcp.figma.com/mcp",
-      "description": "Official Figma remote MCP (OAuth in Cursor/Claude Code)"
+      "enabled": true,
+      "description": "Figma MCP for design-to-Roblox UI"
+    },
+    "studio": {
+      "enabled": true,
+      "description": "Roblox Studio MCP bridge"
     }
   },
-  "product": "Citadel Engine",
-  "version": "1.0.0",
-  "studioMcpPort": 13469,
-  "providers": {
-    "defaultArchitect": "claude",
-    "defaultBuilder": "chatgpt"
-  },
-  "directBrowser": true,
-  "extensionRequired": false,
-  "figma": {
-    "enabled": true,
-    "preferredEndpoint": "https://mcp.figma.com/mcp",
-    "desktopEndpoint": "http://127.0.0.1:3845/mcp",
-    "skill": "figma-to-roblox-ui"
-  }
+  "providers": ["direct", "cdp", "studio_mcp", "figma"],
+  "theme": "citadel-hud-dark"
 }

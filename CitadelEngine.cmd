@@ -1,15 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Citadel Engine 1.0.0
-where py >nul 2>&1 && (
-  py -3 app.py %*
-  exit /b %ERRORLEVEL%
+if exist "CitadelEngine\CitadelEngine.exe" (
+  start "" "CitadelEngine\CitadelEngine.exe"
+) else if exist "dist\CitadelEngine\CitadelEngine.exe" (
+  start "" "dist\CitadelEngine\CitadelEngine.exe"
+) else (
+  echo Citadel Engine EXE not found. Build first or extract the portable ZIP.
+  pause
 )
-where python >nul 2>&1 && (
-  python app.py %*
-  exit /b %ERRORLEVEL%
-)
-echo Citadel Engine needs Python 3.11+ on PATH.
-pause
-exit /b 1
