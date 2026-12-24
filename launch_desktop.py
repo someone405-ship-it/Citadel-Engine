@@ -2,6 +2,7 @@
 """Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console).
 
 Delegates to app.main so the VBS launcher and CitadelEngine.cmd share one runtime path.
+Applies UI static-route patch and decodes cinematic intro before the server starts.
 """
 from __future__ import annotations
 
@@ -23,20 +24,31 @@ def main() -> int:
             sys.stderr = open(os.path.join(log_dir, "desktop_launch.log"), "a", encoding="utf-8", errors="replace")
         except Exception:
             sys.stderr = open(os.devnull, "w", encoding="utf-8", errors="replace")
+
     try:
         from ensure_media import ensure_cinematic_intro
-        ensure_cinematic_intro(Path(here))
+
+        path = ensure_cinematic_intro(Path(here))
+        if path:
+            sys.stderr.write(f"cinematic intro ready: {path}\n")
     except Exception as exc:
         try:
             sys.stderr.write(f"media ensure skipped: {exc}\n")
         except Exception:
             pass
+
     import app  # noqa: E402
+
     try:
         import patch_static_routes
+
         patch_static_routes.apply()
-    except Exception:
-        pass
+    except Exception as exc:
+        try:
+            sys.stderr.write(f"static patch skipped: {exc}\n")
+        except Exception:
+            pass
+
     app.main()
     return 0
 
