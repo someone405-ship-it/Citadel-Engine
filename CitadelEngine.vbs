@@ -1,5 +1,6 @@
 ' Citadel Engine.vbs — open the desktop app with no console window.
-' Own window (Edge/Chrome app mode), app icon, no Firefox tab.
+' Same launch contract as ZeroScript.vbs: pythonw, window style 0 (no console).
+' Opens Edge/Chrome --app only (own window + favicon). Never the default browser, so Firefox does not appear.
 Option Explicit
 
 Dim fso, sh, appDir, appPy, pyw, envLocal, envProg, envProg86
