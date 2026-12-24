@@ -1,21 +1,15 @@
-/* Primary stylesheet — maps legacy /styles.css to the real base theme */
+/* Real theme lives in base.styles.css. This file is what /styles.css serves. */
 @import url("/base.styles.css");
 @import url("/nexus-design-system.css");
 @import url("/citadel-engine-theme.css");
 @import url("/connection-theme.css");
 
-/* Keep splash from locking the UI forever if JS boot stalls */
-html:not([data-booting="1"]) .zs-splash {
+/* Boot splash must not cover the workspace. */
+.zs-splash {
   display: none !important;
   pointer-events: none !important;
 }
 html[data-booting="1"] .app-shell {
-  visibility: visible;
-}
-/* Safety: after CSS loads, allow interaction even if splash JS is slow */
-.zs-splash {
-  z-index: 9999;
-}
-.app-shell {
-  min-height: 100vh;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
