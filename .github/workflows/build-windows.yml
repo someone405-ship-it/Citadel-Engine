@@ -35,22 +35,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Decode cinematic intro if parts present
+        shell: pwsh
+        run: |
+          if (Test-Path "ensure_media.py") {
+            python ensure_media.py
+            if (Test-Path "app_ui/media/citadel-cinematic-intro.mp4") {
+              echo "Cinematic intro ready"
+            } else {
+              echo "No cinematic intro decoded (optional)"
+            }
+          }
+
       - name: Verify VBS-first sources
         shell: pwsh
         run: |
           $must = @(
             "CitadelEngine.vbs",
-            "start_localhost.py",
+            "launch_desktop.py",
             "app.py",
             "bridge.py",
-            "windows_install.py",
             "app_ui/index.html",
             "app_ui/app.js",
-            "app_ui/install-panel.js",
-            "skills",
-            "tools/sculta/sculta.exe",
-            "scripts/Install-CitadelEngine.ps1",
-            "scripts/Uninstall-CitadelEngine.ps1"
+            "app_ui/crt-startup.js",
+            "app_ui/crt-startup.css",
+            "ui_static.py",
+            "patch_static_routes.py"
           )
           foreach ($p in $must) {
             if (-not (Test-Path $p)) { throw "Missing required source: $p" }
@@ -68,14 +78,13 @@ jobs:
             echo "Built CitadelEngine.ico"
           }
 
-      - name: Assemble portable package (VBS primary, no EXE)
+      - name: Assemble portable package (VBS primary)
         shell: pwsh
         run: |
           $root = "dist/CitadelEngine"
           if (Test-Path $root) { Remove-Item $root -Recurse -Force }
           New-Item -ItemType Directory -Path $root -Force | Out-Null
 
-          # Copy full app tree (source portable — launched by CitadelEngine.vbs)
           foreach ($dir in @("app_ui","skills","tools","extras","third_party","integrations","capabilities","game-templates","app_icon","scripts")) {
             if (Test-Path $dir) {
               Copy-Item $dir (Join-Path $root $dir) -Recurse -Force
@@ -90,26 +99,12 @@ jobs:
             }
           }
 
-          # Ensure primary launcher is present and named clearly
           if (-not (Test-Path "$root/CitadelEngine.vbs")) { throw "CitadelEngine.vbs missing from package" }
-          if (-not (Test-Path "$root/start_localhost.py")) { throw "start_localhost.py missing" }
+          if (-not (Test-Path "$root/launch_desktop.py")) { throw "launch_desktop.py missing" }
           if (-not (Test-Path "$root/app.py")) { throw "app.py missing" }
+          if (-not (Test-Path "$root/app_ui/crt-startup.js")) { throw "crt-startup.js missing" }
 
-          # Remove any EXE if somehow present — this release is VBS-first
           Get-ChildItem $root -Filter "CitadelEngine.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
-
-          $must = @(
-            "$root/CitadelEngine.vbs",
-            "$root/start_localhost.py",
-            "$root/app.py",
-            "$root/windows_install.py",
-            "$root/app_ui/install-panel.js",
-            "$root/scripts/Install-CitadelEngine.ps1",
-            "$root/scripts/Uninstall-CitadelEngine.ps1"
-          )
-          foreach ($p in $must) {
-            if (-not (Test-Path $p)) { throw "Missing required package file: $p" }
-          }
 
           $readme = @(
             'CITADEL ENGINE — HOW TO RUN',
@@ -119,12 +114,11 @@ jobs:
             '1. Extract this WHOLE zip (Extract All). Do not run from inside the zip.',
             '2. Install Python 3.11+ and check "Add python.exe to PATH".',
             '3. Double-click CitadelEngine.vbs',
-            '4. Browser opens http://127.0.0.1:17614',
+            '4. Cinematic intro plays (if media present), then main UI opens.',
             '5. In the app: Install → Start Menu + Windows Apps list (with icon).',
-            '   Uninstall removes those entries.',
             '',
-            'Optional: scripts\Install-CitadelEngine.ps1 / Uninstall-CitadelEngine.ps1',
-            'Includes skills, Sculta, OpenSidian, Feature Tree.'
+            'Optional: place app_ui/media/citadel-cinematic-intro.mp4 for custom intro.',
+            'Skip intro: Esc / click, or localStorage citadel.skipStartup=1'
           ) -join "`n"
           Set-Content -Path (Join-Path $root "START-HERE.txt") -Value $readme -Encoding UTF8
           echo "Package root contents:"
@@ -134,29 +128,31 @@ jobs:
         shell: pwsh
         run: |
           if (Test-Path Citadel-Engine-portable.zip) { Remove-Item Citadel-Engine-portable.zip -Force }
-          python scripts/pack_portable_zip.py
-          if ($LASTEXITCODE -ne 0) { throw "pack failed" }
+          if (Test-Path scripts/pack_portable_zip.py) {
+            python scripts/pack_portable_zip.py
+            if ($LASTEXITCODE -ne 0) { throw "pack failed" }
+          } else {
+            Compress-Archive -Path dist/CitadelEngine/* -DestinationPath Citadel-Engine-portable.zip -Force
+          }
 
-      - name: Publish GitHub Release v1.0.0
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Citadel Engine v1.0.0
-          tag_name: v1.0.0
+          name: Citadel Engine
+          tag_name: v1.2.1
           body: |
-            # Citadel Engine v1.0.0
+            # Citadel Engine
 
-            **Primary launcher: `CitadelEngine.vbs`** (not .exe)
+            **Primary launcher: `CitadelEngine.vbs`**
 
             ## Setup
             1. Download `Citadel-Engine-portable.zip`
             2. Right-click → **Extract All**
             3. Install **Python 3.11+** (Add to PATH)
             4. Double-click **`CitadelEngine.vbs`**
-            5. Browser opens the app → click **Install** for Start Menu / Apps list
+            5. Cinematic intro → main UI
 
-            Uninstall: in-app button or `scripts/Uninstall-CitadelEngine.ps1`
-
-            Includes skills, Sculta, OpenSidian, Feature Tree, dual/single agent bar.
+            Skip intro: click or Esc.
           prerelease: false
           make_latest: true
           files: |
