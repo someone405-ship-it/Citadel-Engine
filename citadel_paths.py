@@ -46,3 +46,23 @@ def data_file(name: str) -> str:
         if os.path.isfile(candidate):
             return candidate
     return os.path.join(install_root(), name)
+
+
+# When app imports citadel_paths early, ensure UI static routes + CRT inject are active.
+def _deferred_ui_patch() -> None:
+    try:
+        import patch_static_routes
+
+        patch_static_routes.apply()
+    except Exception:
+        pass
+
+
+# Apply after app module finishes defining its handler (import-time may be too early).
+# launch_desktop also calls apply(); this is a second safety net via atexit/import hook.
+try:
+    import atexit
+
+    atexit.register(_deferred_ui_patch)
+except Exception:
+    pass
