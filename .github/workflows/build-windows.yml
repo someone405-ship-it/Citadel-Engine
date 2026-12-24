@@ -35,92 +35,74 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
+      - name: Verify VBS-first sources
+        shell: pwsh
         run: |
-          python -m pip install --upgrade pip
-          if (Test-Path requirements-build.txt) { pip install -r requirements-build.txt }
-          if (Test-Path requirements-desktop.txt) { pip install -r requirements-desktop.txt }
-          pip install pyinstaller pillow pywebview websockets
+          $must = @(
+            "CitadelEngine.vbs",
+            "start_localhost.py",
+            "app.py",
+            "bridge.py",
+            "windows_install.py",
+            "app_ui/index.html",
+            "app_ui/app.js",
+            "app_ui/install-panel.js",
+            "skills",
+            "tools/sculta/sculta.exe",
+            "scripts/Install-CitadelEngine.ps1",
+            "scripts/Uninstall-CitadelEngine.ps1"
+          )
+          foreach ($p in $must) {
+            if (-not (Test-Path $p)) { throw "Missing required source: $p" }
+          }
+          echo "VBS-first sources OK"
 
-      - name: Build icon
+      - name: Build icon (optional)
         shell: pwsh
         run: |
           $png = "app_icon/citadel-engine-256.png"
           if (-not (Test-Path $png)) { $png = "app_icon/citadel-engine-1024.png" }
           if ($png -and (Test-Path $png)) {
+            pip install pillow -q
             python -c "from PIL import Image; img=Image.open(r'$png'); img.save('CitadelEngine.ico', sizes=[(16,16),(32,32),(48,48),(256,256)])"
             echo "Built CitadelEngine.ico"
-          } else {
-            echo "No PNG icon"
           }
 
-      - name: PyInstaller onedir
-        shell: pwsh
-        run: |
-          if (-not (Test-Path app.py)) { throw "app.py missing" }
-          if (-not (Test-Path app_ui/index.html)) { throw "app_ui/index.html missing" }
-          if (-not (Test-Path app_ui/app.js)) { throw "app_ui/app.js missing" }
-          if (-not (Test-Path skills)) { throw "skills directory missing" }
-          if (-not (Test-Path tools/sculta/sculta.exe)) { throw "Sculta binary missing" }
-          if (-not (Test-Path windows_install.py)) { throw "windows_install.py missing" }
-          if (-not (Test-Path app_ui/install-panel.js)) { throw "install-panel.js missing" }
-          if (-not (Test-Path scripts/Install-CitadelEngine.ps1)) { throw "Install-CitadelEngine.ps1 missing" }
-          if (-not (Test-Path scripts/Uninstall-CitadelEngine.ps1)) { throw "Uninstall-CitadelEngine.ps1 missing" }
-          $iconArg = @()
-          if (Test-Path CitadelEngine.ico) { $iconArg = @("--icon", "CitadelEngine.ico") }
-          python -m PyInstaller `
-            --noconfirm --clean --onedir --windowed `
-            --name CitadelEngine `
-            @iconArg `
-            --collect-all webview `
-            --collect-all websockets `
-            --hidden-import citadel_paths `
-            --hidden-import bridge `
-            --hidden-import engine_registry `
-            --hidden-import studio_access `
-            --hidden-import direct_browser `
-            --hidden-import citadel_kit `
-            --hidden-import citadel_kit_patch `
-            --hidden-import toolkit_extra `
-            --hidden-import feature_tree `
-            --hidden-import windows_install `
-            --hidden-import citadel_workspace `
-            --hidden-import citadel_unified `
-            --hidden-import citadel_providers `
-            --hidden-import citadel_mcp_server `
-            --hidden-import skills_manager `
-            --hidden-import skill_bundle_importer `
-            --hidden-import skill_quality `
-            --hidden-import launch_studio_mcp `
-            --hidden-import launch_sculta_mcp `
-            --hidden-import macos_extras `
-            --hidden-import figma_bridge `
-            --hidden-import advanced_integrations `
-            --add-data "app_ui;app_ui" `
-            --add-data "config.json;." `
-            app.py
-          if (-not (Test-Path dist/CitadelEngine/CitadelEngine.exe)) { throw "EXE missing after PyInstaller" }
-
-      - name: Bundle skills, tools, install scripts
+      - name: Assemble portable package (VBS primary, no EXE)
         shell: pwsh
         run: |
           $root = "dist/CitadelEngine"
-          foreach ($dir in @("skills","tools","extras","third_party","integrations","capabilities","game-templates","app_ui","app_icon","scripts")) {
+          if (Test-Path $root) { Remove-Item $root -Recurse -Force }
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+
+          # Copy full app tree (source portable — launched by CitadelEngine.vbs)
+          foreach ($dir in @("app_ui","skills","tools","extras","third_party","integrations","capabilities","game-templates","app_icon","scripts")) {
             if (Test-Path $dir) {
-              $dest = Join-Path $root $dir
-              if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
-              Copy-Item $dir $dest -Recurse -Force
+              Copy-Item $dir (Join-Path $root $dir) -Recurse -Force
               echo "Bundled $dir"
             }
           }
-          foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","CitadelEngine.vbs","start_localhost.py","windows_install.py","feature_tree.py","citadel_kit_patch.py","toolkit_extra.py","requirements-desktop.txt","LICENSE","CitadelEngine.ico")) {
-            if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
+
+          Get-ChildItem -File -Path . | ForEach-Object {
+            $n = $_.Name
+            if ($n -match '\.(py|json|vbs|cmd|md|txt|ico)$' -or $n -in @('VERSION','LICENSE','README.md')) {
+              Copy-Item $_.FullName (Join-Path $root $n) -Force
+            }
           }
+
+          # Ensure primary launcher is present and named clearly
+          if (-not (Test-Path "$root/CitadelEngine.vbs")) { throw "CitadelEngine.vbs missing from package" }
+          if (-not (Test-Path "$root/start_localhost.py")) { throw "start_localhost.py missing" }
+          if (-not (Test-Path "$root/app.py")) { throw "app.py missing" }
+
+          # Remove any EXE if somehow present — this release is VBS-first
+          Get-ChildItem $root -Filter "CitadelEngine.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
+
           $must = @(
-            "$root/CitadelEngine.exe",
-            "$root/windows_install.py",
-            "$root/start_localhost.py",
             "$root/CitadelEngine.vbs",
+            "$root/start_localhost.py",
+            "$root/app.py",
+            "$root/windows_install.py",
             "$root/app_ui/install-panel.js",
             "$root/scripts/Install-CitadelEngine.ps1",
             "$root/scripts/Uninstall-CitadelEngine.ps1"
@@ -128,16 +110,25 @@ jobs:
           foreach ($p in $must) {
             if (-not (Test-Path $p)) { throw "Missing required package file: $p" }
           }
+
           $readme = @(
             'CITADEL ENGINE — HOW TO RUN',
+            '',
+            'PRIMARY LAUNCHER: CitadelEngine.vbs  (double-click this)',
+            '',
             '1. Extract this WHOLE zip (Extract All). Do not run from inside the zip.',
-            '2. Double-click CitadelEngine.exe  OR  CitadelEngine.vbs (browser mode).',
-            '3. In the app: click Install → adds Start Menu + Windows Apps list (with icon).',
-            '4. Uninstall removes Start Menu entry and Apps listing.',
-            'Or run: scripts\\Install-CitadelEngine.ps1 / Uninstall-CitadelEngine.ps1',
+            '2. Install Python 3.11+ and check "Add python.exe to PATH".',
+            '3. Double-click CitadelEngine.vbs',
+            '4. Browser opens http://127.0.0.1:17614',
+            '5. In the app: Install → Start Menu + Windows Apps list (with icon).',
+            '   Uninstall removes those entries.',
+            '',
+            'Optional: scripts\Install-CitadelEngine.ps1 / Uninstall-CitadelEngine.ps1',
             'Includes skills, Sculta, OpenSidian, Feature Tree.'
           ) -join "`n"
           Set-Content -Path (Join-Path $root "START-HERE.txt") -Value $readme -Encoding UTF8
+          echo "Package root contents:"
+          Get-ChildItem $root | ForEach-Object { echo ("  " + $_.Name) }
 
       - name: Portable ZIP
         shell: pwsh
@@ -154,16 +145,16 @@ jobs:
           body: |
             # Citadel Engine v1.0.0
 
-            Fresh build — previous releases were deleted.
+            **Primary launcher: `CitadelEngine.vbs`** (not .exe)
 
             ## Setup
             1. Download `Citadel-Engine-portable.zip`
             2. Right-click → **Extract All**
-            3. Run `CitadelEngine.exe` (or `CitadelEngine.vbs` for browser mode)
-            4. Click **Install** in the app → Start Menu + Windows Apps list with icon
-            5. **Uninstall** removes those entries
+            3. Install **Python 3.11+** (Add to PATH)
+            4. Double-click **`CitadelEngine.vbs`**
+            5. Browser opens the app → click **Install** for Start Menu / Apps list
 
-            Also: `scripts/Install-CitadelEngine.ps1` and `scripts/Uninstall-CitadelEngine.ps1`
+            Uninstall: in-app button or `scripts/Uninstall-CitadelEngine.ps1`
 
             Includes skills, Sculta, OpenSidian, Feature Tree, dual/single agent bar.
           prerelease: false

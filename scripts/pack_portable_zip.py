@@ -1,4 +1,4 @@
-"""Pack dist/CitadelEngine into a standard ZIP and verify required files."""
+"""Pack dist/CitadelEngine into a standard ZIP and verify VBS-first package."""
 from __future__ import annotations
 
 import os
@@ -8,13 +8,17 @@ from pathlib import Path
 
 
 REQUIRED = [
-    "CitadelEngine.exe",
-    "windows_install.py",
-    "start_localhost.py",
     "CitadelEngine.vbs",
+    "start_localhost.py",
+    "app.py",
+    "bridge.py",
+    "windows_install.py",
     "app_ui/install-panel.js",
+    "app_ui/index.html",
+    "app_ui/app.js",
     "scripts/Install-CitadelEngine.ps1",
     "scripts/Uninstall-CitadelEngine.ps1",
+    "START-HERE.txt",
 ]
 
 
@@ -55,11 +59,15 @@ def main() -> int:
             if req not in names and not any(n.endswith("/" + req) for n in names):
                 print(f"FATAL: {req} is NOT inside the zip", file=sys.stderr)
                 return 3
-        print("OK: install/uninstall + EXE present in the zip")
+        if "CitadelEngine.vbs" not in names:
+            print("FATAL: primary launcher CitadelEngine.vbs missing", file=sys.stderr)
+            return 3
+        print("OK: CitadelEngine.vbs is the primary launcher; package verified")
 
     size = out.stat().st_size
     print(f"ZIP bytes: {size}")
-    if size < 25_000_000:
+    # Source portable package is large because of skills + Sculta + OpenSidian
+    if size < 20_000_000:
         print(f"FATAL: zip too small ({size} bytes)", file=sys.stderr)
         return 4
     return 0

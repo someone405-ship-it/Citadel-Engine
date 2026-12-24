@@ -18,13 +18,13 @@ def _root() -> Path:
     return Path(citadel_paths.install_root())
 
 
-def _exe() -> Path:
+def _launcher() -> Path:
+    """Prefer CitadelEngine.vbs (primary), then .cmd / .exe / start_localhost.py."""
     root = _root()
-    for name in ("CitadelEngine.exe", "CitadelEngine.cmd"):
+    for name in ("CitadelEngine.vbs", "CitadelEngine.cmd", "CitadelEngine.exe"):
         p = root / name
         if p.is_file():
             return p
-    # Source / localhost fallback
     py = root / "start_localhost.py"
     if py.is_file():
         return py
@@ -40,7 +40,7 @@ def _icon() -> Path:
     ):
         if cand.is_file():
             return cand
-    return _exe()
+    return _launcher()
 
 
 def status() -> dict[str, Any]:
@@ -57,7 +57,7 @@ def status() -> dict[str, Any]:
                 "installed": True,
                 "supported": True,
                 "name": APP_NAME,
-                "exe": str(_exe()),
+                "launcher": str(_launcher()),
             }
     except OSError:
         return {
@@ -66,32 +66,32 @@ def status() -> dict[str, Any]:
             "installed": False,
             "supported": True,
             "name": APP_NAME,
-            "exe": str(_exe()),
+            "launcher": str(_launcher()),
         }
 
 
 def install() -> dict[str, Any]:
     if sys.platform != "win32":
         return {"ok": False, "error": "Windows only"}
-    exe = _exe()
-    if not exe.is_file():
-        return {"ok": False, "error": f"App not found at {exe}"}
+    launcher = _launcher()
+    if not launcher.is_file():
+        return {"ok": False, "error": f"Launcher not found at {launcher}"}
     icon = _icon()
     root = _root()
 
-    # Start Menu shortcut via PowerShell
     programs = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs"
     programs.mkdir(parents=True, exist_ok=True)
     lnk = programs / f"{APP_NAME}.lnk"
-    target = str(exe)
     workdir = str(root)
     icon_loc = str(icon)
-    if exe.suffix.lower() == ".py":
-        # pythonw or python for source runs
-        py = sys.executable
-        target = py
-        args = f'"{exe}"'
+
+    # VBS / CMD: shortcut target is the script itself (wscript/cmd handles it)
+    # .py: target python + args
+    if launcher.suffix.lower() == ".py":
+        target = sys.executable
+        args = f'"{launcher}"'
     else:
+        target = str(launcher)
         args = ""
 
     ps = f'''
@@ -119,7 +119,6 @@ $Shortcut.Description = "{APP_NAME}"
     except Exception as exc:
         return {"ok": False, "error": f"Shortcut failed: {exc}"}
 
-    # Apps & Features (per-user uninstall registry)
     try:
         import winreg
 
@@ -130,7 +129,6 @@ $Shortcut.Description = "{APP_NAME}"
             winreg.SetValueEx(key, "DisplayIcon", 0, winreg.REG_SZ, icon_loc)
             winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, workdir)
             winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "1.0.0")
-            # Uninstall runs our Python uninstall helper or a small cmd
             uninst = root / "Uninstall-CitadelEngine.cmd"
             uninst.write_text(
                 "@echo off\r\n"
@@ -149,7 +147,7 @@ $Shortcut.Description = "{APP_NAME}"
         "ok": True,
         "installed": True,
         "shortcut": str(lnk),
-        "exe": str(exe),
+        "launcher": str(launcher),
         "icon": icon_loc,
         "message": f"{APP_NAME} is in Start Menu and Apps & Features (this user).",
     }
