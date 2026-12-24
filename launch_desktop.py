@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 
 def main() -> int:
@@ -23,6 +24,14 @@ def main() -> int:
             sys.stderr = open(os.path.join(log_dir, "desktop_launch.log"), "a", encoding="utf-8", errors="replace")
         except Exception:
             sys.stderr = open(os.devnull, "w", encoding="utf-8", errors="replace")
+    try:
+        from ensure_media import ensure_cinematic_intro
+        ensure_cinematic_intro(Path(here))
+    except Exception as exc:
+        try:
+            sys.stderr.write(f"media ensure skipped: {exc}\n")
+        except Exception:
+            pass
     import app  # noqa: E402
 
     app.main()

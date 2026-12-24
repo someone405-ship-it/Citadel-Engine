@@ -1,215 +1,71 @@
-/* Citadel Engine — original CRT / TV power-on startup (not a video embed).
-   Sequence: black → phosphor line → vertical expand → stabilize → logo → app. */
-
-:root {
-  --crt-black: #000000;
-  --crt-phosphor: #c8e0ff;
-  --crt-glow: rgba(180, 210, 255, 0.65);
-  --crt-scan: rgba(255, 255, 255, 0.04);
-}
-
+/* Citadel Engine — cinematic video startup overlay */
 .crt-startup {
   position: fixed;
   inset: 0;
-  z-index: 200000;
+  z-index: 300000;
   margin: 0;
   width: 100vw;
   height: 100vh;
-  background: var(--crt-black);
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.crt-startup[data-phase="done"],
+.crt-startup.crt-exit {
   pointer-events: none;
 }
 
-.crt-startup[data-phase="done"] {
-  display: none;
+.crt-startup.crt-exit {
+  animation: crt-fade-out 0.4s ease-in forwards;
 }
 
-.crt-screen {
-  position: relative;
-  width: 0;
-  height: 2px;
-  max-width: min(920px, 92vw);
-  max-height: min(620px, 78vh);
-  background: radial-gradient(ellipse at center, #0b1220 0%, #05070d 55%, #000 100%);
-  box-shadow:
-    0 0 0 1px rgba(200, 224, 255, 0.12),
-    0 0 40px rgba(140, 180, 255, 0.15),
-    inset 0 0 80px rgba(0, 0, 0, 0.85);
-  overflow: hidden;
-  transform-origin: center center;
-}
-
-.crt-startup[data-phase="line"] .crt-screen {
-  width: min(420px, 70vw);
-  height: 2px;
-  animation: crt-line-in 0.35s ease-out both;
-}
-
-.crt-startup[data-phase="expand"] .crt-screen {
-  width: min(920px, 92vw);
-  height: min(620px, 78vh);
-  animation: crt-expand 0.55s cubic-bezier(0.2, 0.85, 0.25, 1) both;
-}
-
-.crt-startup[data-phase="stabilize"] .crt-screen,
-.crt-startup[data-phase="reveal"] .crt-screen,
-.crt-startup[data-phase="exit"] .crt-screen {
-  width: min(920px, 92vw);
-  height: min(620px, 78vh);
-}
-
-@keyframes crt-line-in {
-  from { width: 0; opacity: 0.2; box-shadow: 0 0 8px var(--crt-glow); }
-  to { width: min(420px, 70vw); opacity: 1; box-shadow: 0 0 28px var(--crt-glow); }
-}
-
-@keyframes crt-expand {
-  from { height: 2px; filter: brightness(1.4); }
-  40% { filter: brightness(1.15); }
-  to { height: min(620px, 78vh); filter: brightness(1); }
-}
-
-.crt-scanlines {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 2px,
-    var(--crt-scan) 2px,
-    var(--crt-scan) 3px
-  );
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-.crt-startup[data-phase="stabilize"] .crt-scanlines,
-.crt-startup[data-phase="reveal"] .crt-scanlines {
-  opacity: 0.55;
-  animation: crt-scan-drift 2.8s linear infinite;
-}
-
-@keyframes crt-scan-drift {
-  from { transform: translateY(0); }
-  to { transform: translateY(3px); }
-}
-
-.crt-bloom {
-  position: absolute;
-  inset: -20%;
-  background: radial-gradient(circle at 50% 50%, rgba(180, 210, 255, 0.22), transparent 55%);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.crt-startup[data-phase="expand"] .crt-bloom,
-.crt-startup[data-phase="stabilize"] .crt-bloom {
-  opacity: 1;
-  animation: crt-bloom-pulse 0.8s ease-out both;
-}
-
-@keyframes crt-bloom-pulse {
-  from { opacity: 0.9; transform: scale(0.92); }
-  to { opacity: 0.35; transform: scale(1); }
-}
-
-.crt-flicker {
-  position: absolute;
-  inset: 0;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: soft-light;
-}
-
-.crt-startup[data-phase="stabilize"] .crt-flicker {
-  animation: crt-flicker 0.45s ease-out both;
-}
-
-@keyframes crt-flicker {
-  0% { opacity: 0; }
-  15% { opacity: 0.12; }
-  30% { opacity: 0.03; }
-  55% { opacity: 0.08; }
-  100% { opacity: 0; }
-}
-
-.crt-identity {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  opacity: 0;
-  transform: scale(0.94);
-}
-
-.crt-startup[data-phase="reveal"] .crt-identity,
-.crt-startup[data-phase="exit"] .crt-identity {
-  opacity: 1;
-  transform: scale(1);
-  animation: crt-identity-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes crt-identity-in {
-  from { opacity: 0; transform: scale(0.9) translateY(8px); filter: brightness(0.6); }
-  to { opacity: 1; transform: scale(1) translateY(0); filter: brightness(1.2); }
-}
-
-.crt-logo {
-  width: 96px;
-  height: 96px;
-  object-fit: contain;
-  filter: brightness(1.55) contrast(1.1) drop-shadow(0 0 18px rgba(200, 224, 255, 0.75));
-}
-
-.crt-wordmark {
-  margin: 0;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: #e8eefc;
-  text-shadow: 0 0 16px rgba(180, 210, 255, 0.55);
-}
-
-.crt-sub {
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: rgba(200, 210, 230, 0.55);
-}
-
-.crt-startup[data-phase="exit"] {
-  animation: crt-exit 0.4s ease-in forwards;
-}
-
-@keyframes crt-exit {
+@keyframes crt-fade-out {
   to { opacity: 0; }
 }
 
+.crt-video-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.crt-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.crt-skip-hint {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(220, 230, 245, 0.45);
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-crt-booting="1"] .zs-splash {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+.zs-splash.is-hidden,
+.zs-splash.zs-splash-done,
+.zs-splash.is-done {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .crt-startup,
-  .crt-screen,
-  .crt-scanlines,
-  .crt-bloom,
-  .crt-flicker,
-  .crt-identity {
-    animation: none !important;
-  }
-  .crt-startup[data-phase="line"] .crt-screen,
-  .crt-startup[data-phase="expand"] .crt-screen,
-  .crt-startup[data-phase="stabilize"] .crt-screen,
-  .crt-startup[data-phase="reveal"] .crt-screen {
-    width: min(920px, 92vw);
-    height: min(620px, 78vh);
-  }
-  .crt-identity { opacity: 1; transform: none; }
+  .crt-startup { display: none !important; }
 }

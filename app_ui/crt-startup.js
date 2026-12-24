@@ -1,16 +1,11 @@
-/* Citadel Engine — original CRT power-on controller.
-   Does not embed or stream any third-party video. */
+/* Citadel Engine — cinematic video startup (user-supplied intro).
+   Plays /media/citadel-cinematic-intro.mp4, then reveals the main UI. */
 (function () {
   'use strict';
 
   var ROOT_ID = 'crt-startup';
-  var PHASES = [
-    { name: 'line', ms: 380 },
-    { name: 'expand', ms: 560 },
-    { name: 'stabilize', ms: 520 },
-    { name: 'reveal', ms: 900 },
-    { name: 'exit', ms: 420 }
-  ];
+  var VIDEO_SRC = '/media/citadel-cinematic-intro.mp4';
+  var finished = false;
 
   function prefersReducedMotion() {
     try {
@@ -18,6 +13,37 @@
     } catch (e) {
       return false;
     }
+  }
+
+  function hideLegacySplash() {
+    var splash = document.getElementById('zs-splash');
+    if (splash) {
+      splash.classList.add('is-hidden', 'zs-splash-done', 'is-done');
+      splash.style.display = 'none';
+      splash.setAttribute('hidden', '');
+    }
+    try {
+      document.documentElement.removeAttribute('data-booting');
+      document.documentElement.setAttribute('data-booting', '0');
+    } catch (e) {}
+  }
+
+  function finish(root) {
+    if (finished) return;
+    finished = true;
+    if (root) {
+      root.setAttribute('data-phase', 'done');
+      root.classList.add('crt-exit');
+      window.setTimeout(function () {
+        try { root.remove(); } catch (e) {}
+      }, 420);
+    }
+    hideLegacySplash();
+    try {
+      document.documentElement.removeAttribute('data-crt-booting');
+      document.body.classList.add('crt-ready');
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('citadel:crt-startup-complete'));
   }
 
   function ensureNode() {
@@ -30,46 +56,44 @@
     root.setAttribute('aria-live', 'polite');
     root.setAttribute('aria-label', 'Citadel Engine starting');
     root.innerHTML =
-      '<div class="crt-screen">' +
-      '  <div class="crt-bloom" aria-hidden="true"></div>' +
-      '  <div class="crt-scanlines" aria-hidden="true"></div>' +
-      '  <div class="crt-flicker" aria-hidden="true"></div>' +
-      '  <div class="crt-identity">' +
-      '    <img class="crt-logo" src="/citadel-engine-icon.png" alt="" width="96" height="96" />' +
-      '    <p class="crt-wordmark">Citadel Engine</p>' +
-      '    <p class="crt-sub">SYSTEM ONLINE</p>' +
-      '  </div>' +
+      '<div class="crt-video-wrap">' +
+      '  <video id="crt-video" class="crt-video" playsinline preload="auto" ' +
+      '    muted autoplay></video>' +
+      '  <div class="crt-skip-hint">Click or press Esc to skip</div>' +
       '</div>';
     document.body.appendChild(root);
     return root;
   }
 
-  function finish(root) {
-    root.setAttribute('data-phase', 'done');
-    root.remove();
-    try {
-      document.documentElement.removeAttribute('data-crt-booting');
-    } catch (e) {}
-    window.dispatchEvent(new CustomEvent('citadel:crt-startup-complete'));
-  }
-
-  function runSequence(root) {
-    if (prefersReducedMotion()) {
-      root.setAttribute('data-phase', 'reveal');
-      window.setTimeout(function () { finish(root); }, 350);
+  function wireVideo(root) {
+    var video = root.querySelector('#crt-video');
+    if (!video) {
+      finish(root);
       return;
     }
-    var i = 0;
-    function next() {
-      if (i >= PHASES.length) {
-        finish(root);
-        return;
-      }
-      var phase = PHASES[i++];
-      root.setAttribute('data-phase', phase.name);
-      window.setTimeout(next, phase.ms);
+    video.src = VIDEO_SRC;
+    video.muted = false;
+    try { video.volume = 0.85; } catch (e) {}
+
+    var safety = window.setTimeout(function () { finish(root); }, 20000);
+
+    function done() {
+      window.clearTimeout(safety);
+      finish(root);
     }
-    next();
+
+    video.addEventListener('ended', done);
+    video.addEventListener('error', function () {
+      window.setTimeout(done, 600);
+    });
+
+    var playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () {
+        video.muted = true;
+        video.play().catch(function () { done(); });
+      });
+    }
   }
 
   function skipIfRequested() {
@@ -80,13 +104,31 @@
   }
 
   function boot() {
-    if (skipIfRequested()) {
-      window.dispatchEvent(new CustomEvent('citadel:crt-startup-complete'));
+    hideLegacySplash();
+    if (skipIfRequested() || prefersReducedMotion()) {
+      finish(null);
       return;
     }
     document.documentElement.setAttribute('data-crt-booting', '1');
     var root = ensureNode();
-    runSequence(root);
+    root.setAttribute('data-phase', 'play');
+    wireVideo(root);
+
+    function onSkip() {
+      var v = document.getElementById('crt-video');
+      if (v) {
+        try { v.pause(); } catch (e) {}
+      }
+      finish(root);
+    }
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') {
+        if (!finished) onSkip();
+      }
+    });
+    root.addEventListener('click', function () {
+      if (!finished) onSkip();
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -94,15 +136,4 @@
   } else {
     boot();
   }
-
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') {
-      var root = document.getElementById(ROOT_ID);
-      if (root && root.getAttribute('data-phase') !== 'done') finish(root);
-    }
-  });
-  document.addEventListener('click', function () {
-    var root = document.getElementById(ROOT_ID);
-    if (root && root.getAttribute('data-phase') !== 'done') finish(root);
-  }, { once: true });
 })();
