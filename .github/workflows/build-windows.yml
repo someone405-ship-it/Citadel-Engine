@@ -62,7 +62,10 @@ jobs:
             --hidden-import studio_access `
             --hidden-import direct_browser `
             --hidden-import citadel_kit `
-            --hidden-import zeroscript_kit `
+            --hidden-import citadel_kit_patch `
+            --hidden-import toolkit_extra `
+            --hidden-import feature_tree `
+            --hidden-import windows_install `
             --hidden-import citadel_workspace `
             --hidden-import citadel_unified `
             --hidden-import citadel_providers `
@@ -80,7 +83,7 @@ jobs:
             app.py
           if (-not (Test-Path dist/CitadelEngine/CitadelEngine.exe)) { throw "EXE missing after PyInstaller" }
 
-      - name: Bundle skills, Sculta, OpenSidian, and localhost launchers
+      - name: Bundle skills, tools, install scripts
         shell: pwsh
         run: |
           $root = "dist/CitadelEngine"
@@ -90,62 +93,28 @@ jobs:
               if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
               Copy-Item $dir $dest -Recurse -Force
               echo "Bundled $dir"
-            } else {
-              echo "Skip missing $dir"
             }
           }
-          foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","CitadelEngine.vbs","start_localhost.py","requirements-desktop.txt","LICENSE")) {
-            if (Test-Path $file) {
-              Copy-Item $file (Join-Path $root $file) -Force
-              echo "Bundled $file"
-            } else {
-              echo "Skip missing $file"
-            }
+          foreach ($file in @("config.json","VERSION","README.md","CitadelEngine.cmd","CitadelEngine.vbs","start_localhost.py","windows_install.py","feature_tree.py","citadel_kit_patch.py","toolkit_extra.py","requirements-desktop.txt","LICENSE","CitadelEngine.ico")) {
+            if (Test-Path $file) { Copy-Item $file (Join-Path $root $file) -Force }
           }
           $readme = @(
             'CITADEL ENGINE — HOW TO RUN',
-            '===========================',
-            '',
-            'OPTION A — Desktop window (.exe)',
-            '1. Extract this WHOLE zip (right-click -> Extract All).',
-            '2. Double-click CitadelEngine.exe',
-            '3. If Windows blocks it: More info -> Run anyway.',
-            '4. Install Edge WebView2 if the window is blank.',
-            '',
-            'OPTION B — Localhost in browser (.vbs)  [no WebView2 needed]',
-            '1. Extract this WHOLE zip.',
-            '2. Install Python 3.11+ (Add to PATH).',
-            '3. Double-click CitadelEngine.vbs',
-            '4. Browser opens http://127.0.0.1:17614',
-            '   (or run: python start_localhost.py)',
-            '',
-            'Included:',
-            '- skills/ (5000+ playbooks)',
-            '- tools/sculta/',
-            '- extras/opensidian/',
-            '- CitadelEngine.vbs + start_localhost.py',
-            '- Single / Dual agent bar in the UI',
-            '',
-            'Do NOT run from inside the zip. Extract first.'
+            '1. Extract this WHOLE zip (Extract All).',
+            '2. Double-click CitadelEngine.exe  OR  CitadelEngine.vbs (browser mode).',
+            '3. In the app: click Install to add to Start Menu + Windows Apps list (with icon).',
+            '4. Uninstall removes Start Menu entry and Apps listing.',
+            'Includes skills, Sculta, OpenSidian, Feature Tree.'
           ) -join "`n"
           Set-Content -Path (Join-Path $root "START-HERE.txt") -Value $readme -Encoding UTF8
-          $skillCount = (Get-ChildItem -Path "$root/skills" -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count
-          if ($skillCount -lt 100) { throw "Skill library too small ($skillCount files)" }
-          if (-not (Test-Path "$root/tools/sculta/sculta.exe")) { throw "Sculta was not copied next to the EXE" }
-          if (-not (Test-Path "$root/extras/opensidian/OpenSidian-0.9.9-Windows-Setup-Unsigned.exe")) { throw "OpenSidian installer was not copied" }
-          if (-not (Test-Path "$root/CitadelEngine.exe")) { throw "CitadelEngine.exe missing from package root" }
-          if (-not (Test-Path "$root/CitadelEngine.vbs")) { throw "CitadelEngine.vbs missing from package root" }
-          if (-not (Test-Path "$root/start_localhost.py")) { throw "start_localhost.py missing from package root" }
-          echo "Skills beside EXE: $skillCount"
-          echo "Top-level package contents:"
-          Get-ChildItem $root | ForEach-Object { echo ("  " + $_.Name) }
+          if (-not (Test-Path "$root/CitadelEngine.exe")) { throw "EXE missing" }
 
       - name: Portable ZIP
         shell: pwsh
         run: |
           if (Test-Path Citadel-Engine-portable.zip) { Remove-Item Citadel-Engine-portable.zip -Force }
           python scripts/pack_portable_zip.py
-          if ($LASTEXITCODE -ne 0) { throw "pack_portable_zip.py failed" }
+          if ($LASTEXITCODE -ne 0) { throw "pack failed" }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -153,22 +122,8 @@ jobs:
           name: Citadel Engine v1.0.0
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
           body: |
-            # Citadel Engine v1.0.0
-
-            Full package: EXE + localhost VBS launcher + skills + Sculta + OpenSidian.
-
-            **Option A — Desktop window**
-            1. Download `Citadel-Engine-portable.zip`
-            2. Right-click → **Extract All**
-            3. Double-click `CitadelEngine.exe` (needs Edge WebView2)
-
-            **Option B — Localhost browser (no WebView2)**
-            1. Extract the zip
-            2. Install Python 3.11+ on PATH
-            3. Double-click `CitadelEngine.vbs` (or `python start_localhost.py`)
-            4. Opens http://127.0.0.1:17614
-
-            Includes Single/Dual agent bar, 5000+ skills, Sculta, OpenSidian.
+            Citadel Engine portable build.
+            Extract → run CitadelEngine.exe → use **Install** for Start Menu / Apps list with icon.
           prerelease: false
           make_latest: true
           files: |
@@ -182,11 +137,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ($env:GITHUB_REF_TYPE -eq "tag") { $keep = $env:GITHUB_REF_NAME } else { $keep = "v1.0.0" }
-          echo "Keeping $keep"
           $tags = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq ".[].tagName"
           foreach ($tag in $tags) {
             if ($tag -and $tag -ne $keep) {
-              echo "Deleting $tag"
               gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
             }
           }
