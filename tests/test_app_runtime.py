@@ -26,11 +26,7 @@ import citadel_runtime  # noqa: E402
 
 @pytest.fixture(scope="module")
 def app():
-    """Import app and install the runtime hardening, as the launcher does.
-
-    citadel_runtime owns the streaming/media/liveness behaviour, so tests must
-    install it exactly like launch_desktop.py does.
-    """
+    """Import app and install the runtime hardening, as the launcher does."""
     import app as module
     citadel_runtime.install(module)
     return module
@@ -167,6 +163,17 @@ class TestUiAssets:
         status, _, payload = _get(f"{server}/runtime.js")
         assert status == 200
         assert b"api/ui/heartbeat" in payload
+
+    def test_index_loads_runtime_module_and_help_dialog(self, server):
+        """The page must actually load runtime.js, or the heartbeat never runs."""
+        status, _, payload = _get(f"{server}/")
+        assert status == 200
+        body = payload.decode("utf-8", "replace")
+        assert '<script src="/runtime.js"></script>' in body
+        assert 'id="citadel-help-video"' in body
+        # Injected before the closing tag so the DOM already exists.
+        assert body.rfind("/runtime.js") < body.rfind("</body>")
+        assert "</html>" in body
 
     def test_unknown_route_is_json_404(self, server):
         status, _, payload = _get(f"{server}/api/definitely-not-a-route")
