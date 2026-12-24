@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Apply toolkit_extra into citadel_kit at import time (safe no-op if missing)."""
+"""Apply toolkit_extra into citadel_kit at import time."""
 from __future__ import annotations
+
 
 def apply() -> None:
     try:
@@ -15,3 +16,9 @@ def apply() -> None:
         kit._MODULES.setdefault(mid, mod)
     for genre, rules in (getattr(extra, "EXTRA_GENRES", {}) or {}).items():
         kit._GENRE_RULES.setdefault(genre, list(rules))
+
+
+try:
+    apply()
+except Exception:
+    pass
