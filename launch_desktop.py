@@ -14,7 +14,6 @@ def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
     if here not in sys.path:
         sys.path.insert(0, here)
-    # Safe streams when started under pythonw.exe
     if sys.stdout is None:
         sys.stdout = open(os.devnull, "w", encoding="utf-8", errors="replace")
     if sys.stderr is None:
@@ -33,7 +32,11 @@ def main() -> int:
         except Exception:
             pass
     import app  # noqa: E402
-
+    try:
+        import patch_static_routes
+        patch_static_routes.apply()
+    except Exception:
+        pass
     app.main()
     return 0
 
