@@ -1,0 +1,4 @@
+/* Compatibility shim for missing dashboard.css */
+.dashboard-grid { display: grid; gap: 12px; }
+.view-panel { display: none; }
+.view-panel.active, .view-panel[data-active="1"] { display: block; }
