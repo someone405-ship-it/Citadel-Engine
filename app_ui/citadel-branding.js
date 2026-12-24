@@ -1,4 +1,4 @@
-// Citadel Engine branding + agent-mode + feature tree bootstrap
+// Citadel Engine branding bootstrap
 window.CITADEL_BRAND = { name: 'Citadel Engine', version: '1.0.0' };
 
 function _ceLoadScript(id, src) {
@@ -13,3 +13,4 @@ function _ceLoadScript(id, src) {
 
 _ceLoadScript('citadel-agent-mode-bar-script', '/agent-mode-bar.js');
 _ceLoadScript('citadel-feature-tree-script', '/feature-tree.js');
+_ceLoadScript('citadel-install-panel-script', '/install-panel.js');
