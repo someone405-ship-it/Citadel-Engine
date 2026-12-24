@@ -16,6 +16,7 @@ INJECT_SNIPPET = (
     b'<script src="/citadel-branding.js" defer></script>\n'
     b'<script src="/agent-mode-bar.js" defer></script>\n'
     b'<script src="/feature-tree.js" defer></script>\n'
+    b'<script src="/install-panel.js" defer></script>\n'
 )
 
 
@@ -58,6 +59,10 @@ def _patch_localhost_api(citadel_app) -> None:
         import feature_tree as ft
     except Exception:
         ft = None  # type: ignore
+    try:
+        import windows_install as wi
+    except Exception:
+        wi = None  # type: ignore
 
     orig_get = getattr(handler_cls, "do_GET", None)
     orig_post = getattr(handler_cls, "do_POST", None)
@@ -66,6 +71,8 @@ def _patch_localhost_api(citadel_app) -> None:
         path = urlparse(getattr(self, "path", "") or "").path
         if path == "/api/feature-tree" and ft is not None:
             return _json_response(self, ft.get_tree())
+        if path == "/api/windows-install/status" and wi is not None:
+            return _json_response(self, wi.status())
         if path in ("/", "/index.html", "/app", "/ui") and orig_get:
             buf: list[bytes] = []
             real_wfile = self.wfile
@@ -83,7 +90,7 @@ def _patch_localhost_api(citadel_app) -> None:
             finally:
                 self.wfile = real_wfile  # type: ignore[assignment]
             body = b"".join(buf)
-            if b"</body>" in body and b"feature-tree.js" not in body:
+            if b"</body>" in body and b"install-panel.js" not in body:
                 body = body.replace(b"</body>", INJECT_SNIPPET + b"</body>", 1)
             try:
                 real_wfile.write(body)
@@ -108,6 +115,16 @@ def _patch_localhost_api(citadel_app) -> None:
             except Exception as exc:
                 return _json_response(self, {"ok": False, "error": str(exc)}, 500)
             return _json_response(self, {"ok": False, "error": "Unknown feature-tree route"}, 404)
+        if path.startswith("/api/windows-install") and wi is not None:
+            _read_json_body(self)
+            try:
+                if path == "/api/windows-install/install":
+                    return _json_response(self, wi.install())
+                if path == "/api/windows-install/uninstall":
+                    return _json_response(self, wi.uninstall())
+            except Exception as exc:
+                return _json_response(self, {"ok": False, "error": str(exc)}, 500)
+            return _json_response(self, {"ok": False, "error": "Unknown install route"}, 404)
         if orig_post:
             return orig_post(self)
         self.send_error(404)
@@ -126,7 +143,8 @@ def main() -> int:
         sys.argv.append("--no-window")
     os.environ.setdefault("CITADEL_UI_MODE", "browser")
 
-    port = int(os.environ.get("ZS_APP_PORT") or os.environ.get("CITADEL_APP_PORT") or "17614")
+    # Prefer CITADEL_APP_PORT only (no legacy ZS_* env names)
+    port = int(os.environ.get("CITADEL_APP_PORT") or "17614")
     url = f"http://127.0.0.1:{port}"
 
     import app as citadel_app  # noqa: WPS433
