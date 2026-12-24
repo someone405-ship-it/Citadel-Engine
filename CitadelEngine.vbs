@@ -1,6 +1,5 @@
 ' Citadel Engine.vbs — open the desktop app with no console window.
 ' Same launch contract as ZeroScript.vbs: pythonw, window style 0 (no console).
-' Opens Edge/Chrome --app only (own window + favicon). Never the default browser, so Firefox does not appear.
 Option Explicit
 
 Dim fso, sh, appDir, appPy, pyw, envLocal, envProg, envProg86
@@ -43,6 +42,12 @@ Function CanRun(cmd)
   On Error GoTo 0
 End Function
 
+Function LaunchPyw(pywPath)
+  sh.CurrentDirectory = appDir
+  sh.Run """" & pywPath & """ """ & appPy & """", 0, False
+  LaunchPyw = True
+End Function
+
 pyw = ""
 envLocal = sh.ExpandEnvironmentStrings("%LOCALAPPDATA%") & "\Programs\Python"
 envProg = sh.ExpandEnvironmentStrings("%ProgramFiles%")
@@ -52,29 +57,36 @@ pyw = FindPythonWInRoot(envLocal)
 If pyw = "" Then pyw = FindPythonWInRoot(envProg)
 If pyw = "" Then pyw = FindPythonWInRoot(envProg86)
 
+' Prefer a real pythonw path. websockets is ideal but not required to attempt launch.
 If pyw <> "" Then
   Dim pyExe
   pyExe = fso.BuildPath(fso.GetParentFolderName(pyw), "python.exe")
   If fso.FileExists(pyExe) Then
-    If CanRun("""" & pyExe & """ -c ""import websockets""") Then
-      sh.CurrentDirectory = appDir
-      sh.Run """" & pyw & """ """ & appPy & """", 0, False
+    If CanRun("""" & pyExe & """ -c ""import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)""") Then
+      LaunchPyw pyw
       WScript.Quit 0
     End If
   End If
 End If
 
-If CanRun("py -3 -c ""import websockets""") Then
+If CanRun("py -3 -c ""import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)""") Then
   sh.CurrentDirectory = appDir
   sh.Run "pyw -3 """ & appPy & """", 0, False
   WScript.Quit 0
 End If
 
-If CanRun("python -c ""import websockets""") Then
+If CanRun("python -c ""import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)""") Then
   sh.CurrentDirectory = appDir
   sh.Run "pythonw """ & appPy & """", 0, False
   WScript.Quit 0
 End If
 
-sh.CurrentDirectory = appDir
-sh.Run """" & fso.BuildPath(appDir, "start_app.bat") & """", 1, False
+' Visible fallback installs deps and launches launch_desktop.py
+If fso.FileExists(fso.BuildPath(appDir, "start_app.bat")) Then
+  sh.CurrentDirectory = appDir
+  sh.Run """" & fso.BuildPath(appDir, "start_app.bat") & """", 1, False
+  WScript.Quit 0
+End If
+
+MsgBox "Python 3.9+ was not found. Install from python.org and tick Add to PATH, then run CitadelEngine.vbs again.", vbCritical, "Citadel Engine"
+WScript.Quit 1

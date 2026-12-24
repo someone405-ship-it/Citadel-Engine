@@ -19,12 +19,15 @@
     var splash = document.getElementById('zs-splash');
     if (splash) {
       splash.classList.add('is-hidden', 'zs-splash-done', 'is-done');
-      splash.style.display = 'none';
-      splash.setAttribute('hidden', '');
+      try {
+        splash.style.display = 'none';
+        splash.style.pointerEvents = 'none';
+        splash.setAttribute('hidden', '');
+      } catch (e) {}
     }
     try {
-      document.documentElement.removeAttribute('data-booting');
       document.documentElement.setAttribute('data-booting', '0');
+      document.documentElement.removeAttribute('data-booting');
     } catch (e) {}
   }
 
@@ -32,18 +35,24 @@
     if (finished) return;
     finished = true;
     if (root) {
-      root.setAttribute('data-phase', 'done');
-      root.classList.add('crt-exit');
-      window.setTimeout(function () {
-        try { root.remove(); } catch (e) {}
-      }, 420);
+      try {
+        root.setAttribute('data-phase', 'done');
+        root.classList.add('crt-exit');
+        window.setTimeout(function () {
+          try { root.remove(); } catch (e) {}
+        }, 420);
+      } catch (e) {
+        try { root.remove(); } catch (e2) {}
+      }
     }
     hideLegacySplash();
     try {
       document.documentElement.removeAttribute('data-crt-booting');
       document.body.classList.add('crt-ready');
     } catch (e) {}
-    window.dispatchEvent(new CustomEvent('citadel:crt-startup-complete'));
+    try {
+      window.dispatchEvent(new CustomEvent('citadel:crt-startup-complete'));
+    } catch (e) {}
   }
 
   function ensureNode() {
@@ -57,8 +66,7 @@
     root.setAttribute('aria-label', 'Citadel Engine starting');
     root.innerHTML =
       '<div class="crt-video-wrap">' +
-      '  <video id="crt-video" class="crt-video" playsinline preload="auto" ' +
-      '    muted autoplay></video>' +
+      '  <video id="crt-video" class="crt-video" playsinline preload="auto" muted></video>' +
       '  <div class="crt-skip-hint">Click or press Esc to skip</div>' +
       '</div>';
     document.body.appendChild(root);
@@ -72,10 +80,9 @@
       return;
     }
     video.src = VIDEO_SRC;
-    video.muted = false;
-    try { video.volume = 0.85; } catch (e) {}
+    video.muted = true; // autoplay policies: start muted, unmute if allowed
 
-    var safety = window.setTimeout(function () { finish(root); }, 20000);
+    var safety = window.setTimeout(function () { finish(root); }, 12000);
 
     function done() {
       window.clearTimeout(safety);
@@ -84,12 +91,19 @@
 
     video.addEventListener('ended', done);
     video.addEventListener('error', function () {
-      window.setTimeout(done, 600);
+      // Missing file or bad codec — open UI quickly instead of hanging on black
+      window.setTimeout(done, 250);
     });
 
     var playPromise = video.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(function () {
+      playPromise.then(function () {
+        try {
+          video.muted = false;
+          video.volume = 0.85;
+        } catch (e) {}
+      }).catch(function () {
+        // still try muted
         video.muted = true;
         video.play().catch(function () { done(); });
       });
