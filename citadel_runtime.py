@@ -18,10 +18,11 @@ What this fixes
    already-running browser process and exit immediately, so the launcher cannot
    tell "window still open" from "browser process gone". The UI now pings
    ``/api/ui/heartbeat`` and the launcher reads it.
+4. Runtime wiring. ``index.html`` is not rewritten here; the runtime script and
+   the help-video dialog are injected when the page is served.
 """
 from __future__ import annotations
 
-import json
 import mimetypes
 import os
 import threading
@@ -33,6 +34,15 @@ MEDIA_EXTENSIONS = (".mp4", ".webm", ".ogv", ".mov", ".m4v")
 STREAM_THRESHOLD = 512 * 1024
 CHUNK_SIZE = 64 * 1024
 HEARTBEAT_TIMEOUT = 15.0
+
+RUNTIME_SNIPPET = (
+    '<dialog id="citadel-help-video" aria-label="Citadel Engine help video">'
+    '<div class="chv-body"><video controls preload="metadata" playsinline></video>'
+    '<p id="citadel-help-video-error" role="alert" style="display:none"></p></div>'
+    '<menu class="chv-menu"><button type="button" id="btn-close-help-video">Close</button></menu>'
+    "</dialog>"
+    '<script src="/runtime.js"></script>'
+)
 
 _last_seen = 0.0
 _seen_lock = threading.Lock()
@@ -96,6 +106,17 @@ def parse_range_header(raw, size):
         return None
 
 
+def _inject_runtime(body: bytes) -> bytes:
+    """Insert the runtime snippet before ``</body>`` so the DOM already exists."""
+    if b"/runtime.js" in body:
+        return body
+    snippet = RUNTIME_SNIPPET.encode("utf-8")
+    index = body.lower().rfind(b"</body>")
+    if index == -1:
+        return body + snippet
+    return body[:index] + snippet + body[index:]
+
+
 def install(app) -> None:
     """Patch the already-imported ``app`` module in place. Idempotent."""
     handler = app.AppHandler
@@ -134,6 +155,19 @@ def install(app) -> None:
 
     handler._resolve_asset_path = _resolve_asset_path
 
+    def _send_static(self, path, body):
+        self.send_response(200)
+        self.send_header("Content-Type", _content_type_for(path))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            self.close_connection = True
+
     def _serve_file(self, path, head_only=False):
         if not os.path.isfile(path):
             self._send_json(404, {"ok": False, "error": "not found"})
@@ -143,6 +177,21 @@ def install(app) -> None:
         except OSError:
             self._send_json(404, {"ok": False, "error": "not found"})
             return
+
+        # HTML is the app shell: small, never cached, and needs the runtime
+        # snippet injected so the heartbeat and help video actually load.
+        if path.endswith(".html"):
+            with open(path, "rb") as handle:
+                body = _inject_runtime(handle.read())
+            if head_only:
+                self.send_response(200)
+                self.send_header("Content-Type", _content_type_for(path))
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
+            return _send_static(self, path, body)
+
         ctype = _content_type_for(path)
         start, end = 0, max(size - 1, 0)
         is_range = False
