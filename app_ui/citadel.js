@@ -25,6 +25,7 @@
   load('ce-crt-startup', '/crt-startup.js', false);
   load('ce-sculta-studio', '/sculta-studio.js', true);
   load('ce-opensidian', '/opensidian-graph.js', true);
+  load('ce-owner-bubble', '/owner-bubble.js', true);
 
   // Secondary panels
   load('ce-branding', '/citadel-branding.js', true);
