@@ -45,6 +45,7 @@ python app.py --no-window      # headless (service only)
 python app.py --window=browser # force the browser window
 python app.py --window=qt      # force the embedded Chromium window
 python selftest_ui.py          # offline integrity checks (no server needed)
+python scripts/audit_routes.py # live route check against a running engine
 ```
 
 ## License

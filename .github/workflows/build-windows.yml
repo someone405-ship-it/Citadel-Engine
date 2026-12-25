@@ -162,6 +162,9 @@ jobs:
 
           Get-ChildItem -File -Path . | ForEach-Object {
             $n = $_.Name
+            # app_settings.json is runtime state of the machine that built the
+            # release - it must never be baked into the ZIP.
+            if ($n -eq 'app_settings.json') { return }
             if ($n -match '\.(py|json|vbs|cmd|md|txt|ico|bat)$' -or $n -in @('VERSION','LICENSE','README.md')) {
               Copy-Item $_.FullName (Join-Path $root $n) -Force
             }
