@@ -1,5 +1,31 @@
 (() => {
   'use strict';
+
+  // Ensure cinematic + studio overlays are available in the VBS shell
+  (function loadCitadelStudios() {
+    function addCss(href) {
+      if (document.querySelector('link[href="' + href + '"]')) return;
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href;
+      document.head.appendChild(l);
+    }
+    function loadChain(list, i) {
+      if (i >= list.length) return;
+      var src = list[i];
+      if (document.querySelector('script[src="' + src + '"]')) return loadChain(list, i + 1);
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { loadChain(list, i + 1); };
+      s.onerror = function () { loadChain(list, i + 1); };
+      document.body.appendChild(s);
+    }
+    addCss('/crt-startup.css');
+    addCss('/sculta-studio.css');
+    addCss('/opensidian-graph.css');
+    loadChain(['/crt-startup.js', '/sculta-studio.js', '/opensidian-graph.js'], 0);
+  })();
+
   const grid = document.getElementById('engine-grid');
   if (!grid) return;
   const search = document.getElementById('engines-search');
@@ -47,8 +73,12 @@
     if (!engine) return;
     if (engine.kind === 'integrated') {
       if (openIntegrated(id)) return;
-      const nav = document.querySelector(`[data-view="${id === 'opensidian' ? 'obsidian' : id === 'sculta' ? 'sculta' : 'home'}"]`);
-      if (nav) nav.click();
+      // retry after short delay if scripts still loading
+      setTimeout(function () {
+        if (openIntegrated(id)) return;
+        const nav = document.querySelector(`[data-view="${id === 'opensidian' ? 'obsidian' : id === 'sculta' ? 'sculta' : 'home'}"]`);
+        if (nav) nav.click();
+      }, 400);
       return;
     }
     if (!engine.available) {
