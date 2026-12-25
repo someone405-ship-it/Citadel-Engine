@@ -25,22 +25,21 @@ jobs:
           echo "version=$v" >> $env:GITHUB_OUTPUT
           echo "Building Citadel Engine $v"
 
-      - name: Delete prior releases with same tag (keep history clean)
+      - name: Delete prior release with same tag
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          $tag = "v$($env:VERSION)"
+          $tag = "v$env:VERSION"
           if (-not $tag -or $tag -eq "v") { $tag = "v1.2.2" }
-          $exists = gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
           if ($LASTEXITCODE -eq 0) {
             echo "Deleting existing release $tag"
             gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
           } else {
             echo "No existing $tag release"
           }
-        env:
-          VERSION: ${{ steps.ver.outputs.version }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
