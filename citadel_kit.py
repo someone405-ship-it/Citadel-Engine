@@ -475,3 +475,13 @@ def toolkit_data() -> dict[str, Any]:
         "memoryCount": len(memory_list()),
         "demoLuau": DEMO_BUGGY_LUAU,
     }
+
+
+# The extra gates, Luau modules and genre rules live in `toolkit_extra` so the
+# core kit stays readable. `citadel_kit_patch` merges them in - it has to run
+# here, after every definition above, otherwise the extra content never
+# reaches the toolkit.
+try:  # pragma: no cover - the patch is optional
+    import citadel_kit_patch  # noqa: F401
+except Exception:  # pragma: no cover
+    pass

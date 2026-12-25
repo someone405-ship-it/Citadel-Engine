@@ -948,6 +948,32 @@ class AppHandler(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self._send_bytes(code, body, "application/json; charset=utf-8")
 
+    def handle_one_request(self):
+        """Never let a broken endpoint kill the connection silently.
+
+        Without this guard an exception inside a request handler propagates
+        into ``socketserver``, which prints a traceback and drops the
+        connection - the browser only sees "Failed to fetch" and nobody
+        learns which endpoint was broken. Here the failure is reported as a
+        JSON error and written to the error log.
+        """
+        try:
+            super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except Exception as exc:
+            try:
+                self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+            except Exception:
+                self.close_connection = True
+            try:
+                log_dir = os.path.join(HERE, "logs")
+                os.makedirs(log_dir, exist_ok=True)
+                with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as handle:
+                    handle.write(f"\n[http] {self.command} {self.path} failed: {exc!r}\n")
+            except Exception:
+                pass
+
     def _read_json(self):
         try:
             length = int(self.headers.get("Content-Length") or "0")
@@ -1276,7 +1302,7 @@ class AppHandler(BaseHTTPRequestHandler):
         # Any other file that lives in app_ui is served as a static asset.
         # Doing this here (instead of only in a runtime patch) means the UI
         # never shows a 404 for a stylesheet or module script.
-        if _serve_ui_static(self, path):
+        if _serve_ui_static(self, path, UI_DIR):
             return
 
         return self._send_json(404, {"ok": False, "error": f"unknown route: {path}"})
@@ -2039,7 +2065,13 @@ class AppHandler(BaseHTTPRequestHandler):
 
 
 class _SingleHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address = False
+    # SO_REUSEADDR lets the engine bind its port again right after a restart,
+    # even while the previous connection is still in TIME_WAIT. Without it the
+    # app silently drifted to a fallback port (17620, 17621, ...) on every
+    # restart, which broke the launcher's "open the existing window" check.
+    # Two live instances still cannot share the port - that needs
+    # SO_REUSEPORT, which is not enabled here.
+    allow_reuse_address = True
 
 
 def create_http_server(host="127.0.0.1", port=17614):
