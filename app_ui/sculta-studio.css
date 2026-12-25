@@ -1,0 +1,204 @@
+/* Citadel Engine — Sculta Live 3D Studio (black / gray HUD) */
+.sculta-studio-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120000;
+  background: rgba(4, 6, 10, 0.92);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.sculta-studio-overlay[hidden] { display: none !important; }
+
+.sculta-studio-shell {
+  width: min(1280px, 100%);
+  height: min(820px, 100%);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: linear-gradient(160deg, #0b0e12 0%, #12161c 55%, #0a0c10 100%);
+  border: 1px solid rgba(180, 190, 210, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+}
+
+.sculta-studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(160, 170, 190, 0.12);
+  background: rgba(8, 10, 14, 0.85);
+}
+.sculta-studio-top h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8ecf4;
+  font-weight: 600;
+}
+.sculta-studio-top .sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgba(180, 190, 210, 0.55);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sculta-studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.sculta-chip {
+  border: 1px solid rgba(160, 175, 200, 0.22);
+  background: rgba(20, 24, 32, 0.9);
+  color: #c8d0dc;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sculta-chip.is-on {
+  border-color: rgba(200, 210, 230, 0.45);
+  color: #f2f5fa;
+  background: rgba(40, 46, 58, 0.95);
+}
+.sculta-chip-close {
+  border-color: rgba(220, 120, 120, 0.35);
+  color: #f0c8c8;
+}
+
+.sculta-studio-body {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  .sculta-studio-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+}
+
+.sculta-viewport-wrap {
+  position: relative;
+  min-height: 420px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(60, 70, 90, 0.25), transparent 55%),
+    #07090d;
+  border-right: 1px solid rgba(160, 170, 190, 0.1);
+}
+.sculta-viewport-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+.sculta-viewport-wrap canvas:active { cursor: grabbing; }
+.sculta-viewport-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(180, 190, 210, 0.4);
+  pointer-events: none;
+}
+.sculta-viewport-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  color: rgba(170, 180, 200, 0.45);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.sculta-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  overflow: auto;
+  background: rgba(8, 10, 14, 0.6);
+}
+.sculta-card {
+  border: 1px solid rgba(160, 170, 190, 0.12);
+  border-radius: 12px;
+  background: rgba(14, 17, 22, 0.95);
+  padding: 12px;
+}
+.sculta-card h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(190, 200, 220, 0.7);
+  font-weight: 600;
+}
+.sculta-stats {
+  font-size: 13px;
+  color: #d8dee8;
+  font-variant-numeric: tabular-nums;
+}
+.sculta-log {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #a8b4c4;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+.sculta-exports {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 180px;
+  overflow: auto;
+}
+.sculta-export-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(160, 170, 190, 0.1);
+  background: rgba(20, 24, 30, 0.8);
+  color: #c8d0dc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sculta-export-row:hover,
+.sculta-export-row.is-active {
+  border-color: rgba(200, 210, 230, 0.35);
+  background: rgba(32, 38, 48, 0.95);
+}
+.sculta-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sculta-quick button {
+  border: 1px solid rgba(160, 170, 190, 0.2);
+  background: rgba(22, 26, 34, 0.95);
+  color: #d0d6e0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sculta-quick button:hover {
+  border-color: rgba(200, 210, 230, 0.4);
+  color: #fff;
+}
