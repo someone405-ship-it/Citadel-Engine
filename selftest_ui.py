@@ -17,6 +17,7 @@ REQUIRED = [
     "agent_modes.py",
     "polyglot_langs.py",
     "citadel_local_runtime.py",
+    "capability_bridge.py",
     "ui_static.py",
     "patch_static_routes.py",
     "ensure_media.py",
@@ -31,6 +32,7 @@ REQUIRED = [
     "app_ui/citadel-branding.js",
     "app_ui/agent-mode-bar.js",
     "app_ui/local-chat.js",
+    "app_ui/advanced-hub.js",
     "app_ui/owner-bubble.js",
     "app_ui/owner-bubble.css",
     "app_ui/opensidian-graph.js",
@@ -40,6 +42,7 @@ REQUIRED = [
     "skills/polyglot-coding-languages.md",
     "skills/continuous-agent-loop.md",
     "skills/local-self-train-memory.md",
+    "skills/advanced-citadel-operating-manual.md",
 ]
 
 
@@ -61,6 +64,7 @@ def main() -> int:
         import polyglot_langs  # noqa: F401
         import local_agent  # noqa: F401
         import citadel_local_runtime  # noqa: F401
+        import capability_bridge  # noqa: F401
     except Exception as exc:
         failed.append(f"import error: {exc}")
 

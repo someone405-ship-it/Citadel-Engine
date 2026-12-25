@@ -1,26 +1,30 @@
 # Changelog
 
-## 1.2.5 (main)
+## 1.3.0
 
-### Agent modes
-- **Effort**: Low / Medium / High / XHigh / Max (Claude-style thoroughness budgets)
-- **Run modes**: Once / Continuous / Debug / Research (Continuous keeps iterating until `[[DONE]]` or loop limit)
-- Local Chat UI selectors for effort + run mode
+### Advanced Hub
+- Floating **Advanced Hub** button opens a full feature matrix
+- Quick launch: Local Chat, Single/Dual, Train memory, Ping systems
+- Live diagnostics via `/api/diagnostics/ping`
 
-### Local self-train
-- Episode memory under `data/local_memory/episodes/`
-- **Train from run** synthesizes Markdown skills under `data/local_memory/skills/`
-- Future chats recall matching skills into the prompt (Voyager-style skill library — **not** GPU weight fine-tuning)
+### Capability bridge
+- `/api/capabilities` — every surface the app exposes
+- `/api/capabilities/dispatch` — unified tool dispatch
+- Wired at desktop launch with local agent + continuous runtime
 
-### Polyglot
-- Language packs: Luau, Lua, Python, C++, JS/TS, HTML/CSS, SQL, GLSL, shell
-- Skills: `polyglot-coding-languages.md`, `continuous-agent-loop.md`, `local-self-train-memory.md`
+### Training & agents
+- Effort Low→Max, Continuous/Debug/Research (Local Chat)
+- Self-train skill library under `data/local_memory/`
+- Polyglot language packs + operating manual skill
 
-### Files
-- `agent_modes.py`, `polyglot_langs.py`, `citadel_local_runtime.py`, updated `local-chat.js`, `launch_desktop.py`
+### Version
+- Brand bar and README aligned to **1.3.0**
+
+## 1.2.5
+- Effort modes, continuous loop, polyglot, self-train foundation
 
 ## 1.2.4
-- Version sync, agent bar Single/Dual, package selftest
+- Agent bar Single/Dual, package selftest, version sync
 
 ## 1.2.2
 - Portable ZIP VBS-first release
