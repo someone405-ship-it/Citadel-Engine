@@ -27,6 +27,7 @@
   load('ce-owner-bubble', '/owner-bubble.js', true);
   load('ce-local-chat', '/local-chat.js', true);
   load('ce-advanced-hub', '/advanced-hub.js', true);
+  load('ce-hotkeys', '/ce-hotkeys.js', true);
 
   load('ce-branding', '/citadel-branding.js', true);
   load('ce-agent-bar', '/agent-mode-bar.js', true);
