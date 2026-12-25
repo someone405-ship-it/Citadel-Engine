@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Runtime patch: serve all app_ui assets + inject CRT startup into index.html."""
+"""Runtime patch: serve all app_ui assets + inject CRT / studio scripts into index.html."""
 from __future__ import annotations
 
 _APPLIED = False
@@ -32,42 +32,51 @@ def apply() -> None:
     def _serve_file(self, path):
         try:
             path_s = str(path).replace("\\", "/")
-            if path_s.endswith("index.html") and os_path_isfile(path):
+            if path_s.endswith("index.html") and _isfile(path):
                 with open(path, "rb") as f:
                     data = f.read()
                 text = data.decode("utf-8", errors="replace")
                 changed = False
-                if "crt-startup.css" not in text:
-                    # Prefer connection-theme anchor; fall back to last stylesheet.
+
+                def ensure_css(href: str) -> None:
+                    nonlocal text, changed
+                    if href in text:
+                        return
+                    tag = f'<link rel="stylesheet" href="{href}">'
                     if '<link rel="stylesheet" href="/connection-theme.css">' in text:
                         text = text.replace(
                             '<link rel="stylesheet" href="/connection-theme.css">',
-                            '<link rel="stylesheet" href="/connection-theme.css">\n  <link rel="stylesheet" href="/crt-startup.css">',
+                            '<link rel="stylesheet" href="/connection-theme.css">\n  ' + tag,
                             1,
                         )
                         changed = True
                     elif "</head>" in text:
-                        text = text.replace(
-                            "</head>",
-                            '  <link rel="stylesheet" href="/crt-startup.css">\n</head>',
-                            1,
-                        )
+                        text = text.replace("</head>", "  " + tag + "\n</head>", 1)
                         changed = True
-                if "crt-startup.js" not in text:
+
+                def ensure_js(src: str) -> None:
+                    nonlocal text, changed
+                    if src in text:
+                        return
+                    tag = f'<script src="{src}"></script>'
                     if '<script src="/app.js"></script>' in text:
                         text = text.replace(
                             '<script src="/app.js"></script>',
-                            '<script src="/crt-startup.js"></script>\n  <script src="/app.js"></script>',
+                            tag + '\n  <script src="/app.js"></script>',
                             1,
                         )
                         changed = True
                     elif "</body>" in text:
-                        text = text.replace(
-                            "</body>",
-                            '<script src="/crt-startup.js"></script>\n</body>',
-                            1,
-                        )
+                        text = text.replace("</body>", tag + "\n</body>", 1)
                         changed = True
+
+                ensure_css("/crt-startup.css")
+                ensure_css("/sculta-studio.css")
+                ensure_css("/opensidian-graph.css")
+                ensure_js("/crt-startup.js")
+                ensure_js("/sculta-studio.js")
+                ensure_js("/opensidian-graph.js")
+
                 if changed:
                     data = text.encode("utf-8")
                     self._send_bytes(200, data, "text/html; charset=utf-8")
@@ -95,7 +104,7 @@ def apply() -> None:
     _APPLIED = True
 
 
-def os_path_isfile(path) -> bool:
+def _isfile(path) -> bool:
     try:
         import os
 

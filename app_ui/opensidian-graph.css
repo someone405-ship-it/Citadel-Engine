@@ -1,0 +1,161 @@
+/* Citadel Engine — OpenSidian connection graph */
+.opensidian-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120000;
+  background: rgba(4, 6, 10, 0.92);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 18px;
+  box-sizing: border-box;
+}
+.opensidian-overlay[hidden] { display: none !important; }
+
+.opensidian-shell {
+  width: min(1200px, 100%);
+  height: min(780px, 100%);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: linear-gradient(165deg, #0a0c10, #12161c 50%, #0b0e13);
+  border: 1px solid rgba(180, 190, 210, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+}
+
+.opensidian-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(160, 170, 190, 0.12);
+  background: rgba(8, 10, 14, 0.9);
+}
+.opensidian-top h2 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e8ecf4;
+}
+.opensidian-top .sub {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgba(180, 190, 210, 0.55);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.opensidian-top button {
+  border: 1px solid rgba(220, 120, 120, 0.35);
+  background: rgba(30, 20, 22, 0.9);
+  color: #f0c8c8;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.opensidian-body {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  .opensidian-body { grid-template-columns: 1fr; }
+}
+
+.opensidian-graph-wrap {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 40% 40%, rgba(50, 60, 80, 0.3), transparent 60%),
+    #07090d;
+  border-right: 1px solid rgba(160, 170, 190, 0.1);
+  min-height: 420px;
+}
+.opensidian-graph-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.opensidian-side {
+  padding: 12px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(8, 10, 14, 0.65);
+}
+.opensidian-card {
+  border: 1px solid rgba(160, 170, 190, 0.12);
+  border-radius: 12px;
+  background: rgba(14, 17, 22, 0.95);
+  padding: 12px;
+}
+.opensidian-card h4 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(190, 200, 220, 0.7);
+}
+.opensidian-selected-title {
+  font-size: 14px;
+  color: #e8ecf4;
+  margin-bottom: 6px;
+}
+.opensidian-selected-meta {
+  font-size: 12px;
+  color: #9aa6b8;
+  line-height: 1.45;
+}
+.opensidian-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.opensidian-link-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(160, 170, 190, 0.1);
+  background: rgba(20, 24, 30, 0.85);
+  color: #c8d0dc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.opensidian-link-row:hover {
+  border-color: rgba(200, 210, 230, 0.35);
+}
+.opensidian-link-row .kind {
+  color: rgba(160, 175, 200, 0.55);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.opensidian-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: #9aa6b8;
+}
+.opensidian-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.opensidian-legend .n-note::before { background: #8a9bb0; }
+.opensidian-legend .n-system::before { background: #6a90c0; }
+.opensidian-legend .n-task::before { background: #90b070; }
+.opensidian-legend .n-agent::before { background: #b09070; }
