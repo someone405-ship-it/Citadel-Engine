@@ -17,23 +17,20 @@
     document.head.appendChild(s);
   }
 
-  // Black/gray studio UI + cinematic intro (CitadelEngine.vbs shell)
   loadCss('/crt-startup.css');
   loadCss('/sculta-studio.css');
   loadCss('/opensidian-graph.css');
-  // CRT first (not deferred) so intro can start before splash timeout
+  loadCss('/owner-bubble.css');
   load('ce-crt-startup', '/crt-startup.js', false);
   load('ce-sculta-studio', '/sculta-studio.js', true);
   load('ce-opensidian', '/opensidian-graph.js', true);
   load('ce-owner-bubble', '/owner-bubble.js', true);
 
-  // Secondary panels
   load('ce-branding', '/citadel-branding.js', true);
   load('ce-agent-bar', '/agent-mode-bar.js', true);
   load('ce-feature-tree', '/feature-tree.js', true);
   load('ce-install', '/install-panel.js', true);
 
-  // Unstick splash if boot hangs > 12s (allow cinematic to finish)
   setTimeout(function () {
     try {
       document.documentElement.removeAttribute('data-booting');

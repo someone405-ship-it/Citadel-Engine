@@ -2,7 +2,6 @@
 """Quick offline UI integrity checks for Citadel Engine."""
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -24,6 +23,11 @@ REQUIRED = [
     "app_ui/crt-startup.js",
     "app_ui/crt-startup.css",
     "app_ui/engines.js",
+    "app_ui/citadel.js",
+    "app_ui/owner-bubble.js",
+    "app_ui/owner-bubble.css",
+    "app_ui/opensidian-graph.js",
+    "app_ui/sculta-studio.js",
     "app_ui/nexus-branding.js",
     "app_ui/connection-theme.css",
     "app_ui/nexus-design-system.css",
@@ -38,18 +42,15 @@ def main() -> int:
         if not p.is_file() or p.stat().st_size < 10:
             failed.append(f"missing/empty: {rel}")
 
-    # index must reference core scripts
     html = (UI / "index.html").read_text(encoding="utf-8", errors="replace")
-    for token in ("/app.js", "/styles.css", "/engines.js"):
+    for token in ("/app.js", "/styles.css", "/engines.js", "/citadel.js"):
         if token not in html:
             failed.append(f"index.html missing {token}")
 
-    # styles chain must pull base theme
     styles = (UI / "styles.css").read_text(encoding="utf-8", errors="replace")
     if "base.styles.css" not in styles:
         failed.append("styles.css does not import base.styles.css")
 
-    # static helper importable
     sys.path.insert(0, str(ROOT))
     try:
         import ui_static  # noqa: F401

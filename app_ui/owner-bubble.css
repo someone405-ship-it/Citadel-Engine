@@ -1,0 +1,144 @@
+/* ── Owner shout-out (sidebar + floating bubble) ───────────────── */
+.owner-shoutout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 190, 210, 0.16);
+  background: linear-gradient(160deg, rgba(22, 26, 34, 0.95), rgba(12, 14, 18, 0.98));
+  margin-bottom: 4px;
+}
+.owner-shoutout-tag {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(180, 190, 210, 0.55);
+}
+.owner-shoutout strong {
+  font-size: 13px;
+  color: #e8ecf4;
+  font-weight: 650;
+}
+.owner-shoutout small {
+  font-size: 10px;
+  color: #8b93a0;
+  line-height: 1.35;
+}
+
+.ce-owner-bubble {
+  position: fixed;
+  right: 18px;
+  bottom: 72px;
+  z-index: 110000;
+  font-family: system-ui, Segoe UI, sans-serif;
+}
+.ce-owner-bubble-fab {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(180, 190, 210, 0.28);
+  background: radial-gradient(circle at 30% 30%, #2a303a, #0c0e12 70%);
+  color: #e8ecf4;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.ce-owner-bubble.is-collapsed .ce-owner-bubble-fab { display: inline-flex; }
+.ce-owner-bubble.is-collapsed .ce-owner-bubble-card { display: none; }
+.ce-owner-bubble-fab-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c8d0dc;
+  box-shadow: 0 0 8px rgba(200,210,220,0.6);
+}
+.ce-owner-bubble-fab-label {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.04em;
+}
+.ce-owner-bubble-card {
+  width: min(280px, calc(100vw - 36px));
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(180, 190, 210, 0.18);
+  background: linear-gradient(165deg, #12161c, #0a0c10 60%);
+  box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+  position: relative;
+  animation: ce-owner-pop 0.35s ease;
+}
+@keyframes ce-owner-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.ce-owner-bubble-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #8b93a0;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ce-owner-bubble-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(180, 190, 210, 0.55);
+  margin-bottom: 4px;
+}
+.ce-owner-bubble-title {
+  font-size: 12px;
+  color: #c8d0dc;
+}
+.ce-owner-bubble-handle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f3f8;
+  margin: 2px 0 8px;
+}
+.ce-owner-bubble-body {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #9aa3b0;
+}
+.ce-owner-bubble-actions {
+  display: flex;
+  gap: 8px;
+}
+.ce-owner-bubble-btn {
+  flex: 1;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 170, 190, 0.25);
+  background: rgba(24, 28, 36, 0.95);
+  color: #d0d6e0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.ce-owner-bubble-btn.primary {
+  border-color: rgba(200, 210, 230, 0.4);
+  background: rgba(40, 46, 58, 0.98);
+  color: #f2f5fa;
+}
+.ce-owner-bubble-btn:hover {
+  border-color: rgba(220, 225, 235, 0.55);
+  color: #fff;
+}
+
+html[data-crt-booting="1"] .ce-owner-bubble {
+  opacity: 0;
+  pointer-events: none;
+}
