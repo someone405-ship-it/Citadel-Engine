@@ -1,14 +1,33 @@
 # third_party
 
-Vendored third-party material that ships with Citadel Engine.
+Runtime code that ships with Citadel Engine. Everything in here has a
+licence that allows redistribution, and nothing in here needs a separate
+system install.
 
-| Folder | What it is | Needed at runtime? |
-| --- | --- | --- |
-| `python/` | Vendored pure-Python **websockets 16.0** client (plus its licence/notice). The local MCP bridge uses it so a fresh install works without `pip install`. | **Yes** |
-| `opensidian-source/` | Upstream source of [OpenSidian](https://github.com/) (the Tauri/Rust Markdown studio used for the vault graph). Reference material only - the app runs the packaged `extras/opensidian/OpenSidian.exe`. | No |
-| `sculta-source/` | Upstream source of **Sculta** (the Rust/WASM 3D studio). Reference material only - the app runs the packaged `tools/sculta/sculta.exe`. | No |
-| `novascript-generic-adapter/` | Licence and attribution for the generic NovaScript adapter. | No |
+## `python/` — vendored `websockets`
 
-Only `third_party/python` is copied into the released portable ZIP, which keeps
-the download ~63 MB smaller. The remaining folders stay in the repository for
-provenance and licence compliance.
+The local MCP bridge (`bridge.py`) speaks WebSocket to the browser
+extension and to Roblox Studio. Instead of asking the user to run
+`pip install websockets`, the pure-Python `websockets` package (16.0) is
+vendored here and put on `sys.path` at start-up.
+
+- Upstream: https://github.com/python-websockets/websockets
+- Licence: BSD 3-Clause (`python/WEBSOCKETS-LICENSE.txt`,
+  `python/WEBSOCKETS-NOTICE.md`)
+- Runtime requirement: **yes** - the bridge does not start without it.
+
+`third_party/python` is the only folder copied into the release ZIP.
+
+## Removed reference trees
+
+Earlier revisions vendored the full upstream source trees of OpenSidian
+(~42 MB), Sculta (~20 MB), the NovaScript generic adapter and the
+ZeroScript mod specialist pack. None of them are imported, read or executed
+by Citadel Engine at runtime, and bundling them made every clone and every
+release needlessly heavy.
+
+If a future feature needs to port code from those projects, fetch the
+upstream repository directly instead of vendoring it:
+
+- OpenSidian - https://github.com/opensidian/opensidian
+- Sculta - https://github.com/sculta/sculta

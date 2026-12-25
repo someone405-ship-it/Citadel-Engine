@@ -507,6 +507,8 @@ def _build_status_payload(force_probe=False):
     return {
         "ok": True,
         "edition": "PREMIUM" if os.environ.get("LUMA_EDITION", "").upper() == "PREMIUM" else "FREE",
+        "version": APP_VERSION,
+        "name": APP_NAME,
         "bridge": {
             "online": _bridge_ready,
             "host": bridge.HOST,
@@ -1894,7 +1896,26 @@ class AppHandler(BaseHTTPRequestHandler):
             return self._send_json(200, res)
 
         if path == "/api/window":
-            return self._send_json(200, {"ok": True, "maximized": False, "window": _window_status()})
+            # The custom title bar of the UI drives the desktop window through
+            # this endpoint: state / minimize / toggle_maximize / close /
+            # start_drag / show.
+            action = str(body.get("action") or "state").strip().lower()
+            if action == "close" and _desktop_window is not None:
+                settings = skills_manager.load_settings()
+                if settings.get("minimizeToTray", True) and _desktop_window.mode == "qt":
+                    # Keep running in the tray instead of quitting the engine.
+                    _desktop_window.hide()
+                    return self._send_json(200, {"ok": True, "action": action,
+                                                  "minimizedToTray": True,
+                                                  "window": _window_status()})
+            try:
+                import desktop_window
+
+                result = desktop_window.perform_action(action, _desktop_window)
+            except Exception as exc:
+                result = {"ok": False, "action": action, "error": str(exc)}
+            result["window"] = _window_status()
+            return self._send_json(200, result)
 
         if path == "/api/window/mode":
             mode = str(body.get("mode") or "").strip().lower()

@@ -1,4 +1,4 @@
-# Citadel Engine 2.0.0
+# Citadel Engine 2.0.1
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
@@ -25,7 +25,7 @@ The desktop window is opened with one of these strategies, in this order:
 Pick one explicitly with `--window=qt|browser|none`, or set it in *Settings → Window mode*.
 The engine never refuses to start because a window runtime is missing.
 
-## Highlights (2.0.0)
+## Highlights (2.0.1)
 
 - **Advanced Hub** — floating button to every feature + diagnostics
 - **Single / Dual / Local** agent modes

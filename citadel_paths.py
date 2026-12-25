@@ -48,7 +48,7 @@ def data_file(name: str) -> str:
     return os.path.join(install_root(), name)
 
 
-def app_version(default: str = "2.0.0") -> str:
+def app_version(default: str = "2.0.1") -> str:
     """Return the app version from the single ``VERSION`` file.
 
     Every module (UI payload, bridge handshake, MCP server info, installer

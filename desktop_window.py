@@ -45,6 +45,7 @@ __all__ = [
     "embedded_available",
     "ensure_qapplication",
     "open_window",
+    "perform_action",
     "resolve_mode",
 ]
 
@@ -166,6 +167,101 @@ class DesktopWindow:
         if self.mode == "browser":
             return self._open_in_browser()
         return False
+
+    def hide(self) -> bool:
+        """Hide the window without ending the application."""
+        if self.mode == "qt" and self.native is not None:
+            try:
+                self.native.hide()
+                return True
+            except Exception:
+                return False
+        return False
+
+    # ── title bar actions ──────────────────────────────────────────────────
+    def is_maximized(self) -> bool:
+        if self.mode == "qt" and self.native is not None:
+            try:
+                return bool(self.native.isMaximized())
+            except Exception:
+                return False
+        return False
+
+    def minimize(self) -> bool:
+        """Iconify the window. Only meaningful for the embedded window."""
+        if self.mode == "qt" and self.native is not None:
+            try:
+                self.native.showMinimized()
+                return True
+            except Exception:
+                return False
+        return False
+
+    def toggle_maximize(self) -> bool:
+        """Maximise or restore the embedded window."""
+        if self.mode == "qt" and self.native is not None:
+            try:
+                if self.native.isMaximized():
+                    self.native.showNormal()
+                else:
+                    self.native.showMaximized()
+                return True
+            except Exception:
+                return False
+        return False
+
+    def start_drag(self) -> bool:
+        """Start moving the window with the mouse.
+
+        The UI only tells the backend that the drag started, so the movement
+        itself is tracked here: a short timer follows the cursor until the
+        mouse button is released again.
+        """
+        if self.mode != "qt" or self.native is None:
+            return False
+        try:
+            from PyQt6.QtCore import Qt, QTimer
+            from PyQt6.QtGui import QCursor
+            from PyQt6.QtWidgets import QApplication
+        except Exception:
+            return False
+
+        window = self.native
+        try:
+            start = QCursor.pos()
+            origin = window.pos()
+        except Exception:
+            return False
+
+        timer = QTimer(window)
+        timer.setInterval(16)
+        state = {"last": start}
+
+        def _tick():
+            try:
+                buttons = QApplication.mouseButtons()
+            except Exception:
+                buttons = None
+            if buttons is not None and not (buttons & Qt.MouseButton.LeftButton):
+                timer.stop()
+                return
+            try:
+                now = QCursor.pos()
+                state["last"] = now
+                if now != start:
+                    window.move(origin.x() + (now.x() - start.x()),
+                                origin.y() + (now.y() - start.y()))
+            except Exception:
+                timer.stop()
+
+        try:
+            timer.timeout.connect(_tick)
+            timer.start()
+            # Keep a reference so the timer survives until the drag ends.
+            window._citadel_drag_timer = timer
+        except Exception:
+            return False
+        return True
 
     def _open_in_browser(self) -> bool:
         try:
@@ -303,3 +399,58 @@ def describe() -> dict:
         "defaultMode": DEFAULT_WINDOW_MODE,
         "platform": os.name,
     }
+
+
+def perform_action(action: str, handle: Optional["DesktopWindow"] = None) -> dict:
+    """Run a window action requested by the UI.
+
+    The custom title bar in the web UI talks to the backend through
+    ``POST /api/window`` with an ``action`` field (``state``, ``minimize``,
+    ``toggle_maximize``, ``close``, ``start_drag``, ``show``). Every action
+    answers with ``{"ok": True, ...}`` - even when the current window mode
+    cannot do it (a browser tab has no minimise button), so the UI never
+    breaks.
+    """
+    action = str(action or "state").strip().lower()
+    result = {"ok": True, "action": action, "maximized": False, "applicable": False}
+
+    known = ("state", "minimize", "toggle_maximize", "start_drag", "show", "close")
+    if action not in known:
+        result["ok"] = False
+        result["error"] = f"unknown window action: {action}"
+        return result
+
+    if handle is None:
+        result["error"] = "no window is open"
+        return result
+
+    if action == "state":
+        result["applicable"] = handle.mode == "qt"
+        result["maximized"] = handle.is_maximized()
+        result["mode"] = handle.mode
+        return result
+
+    if action == "minimize":
+        result["applicable"] = handle.minimize()
+        return result
+
+    if action == "toggle_maximize":
+        result["applicable"] = handle.toggle_maximize()
+        result["maximized"] = handle.is_maximized()
+        return result
+
+    if action == "start_drag":
+        result["applicable"] = handle.start_drag()
+        return result
+
+    if action == "show":
+        result["applicable"] = handle.show()
+        return result
+
+    if action == "close":
+        result["applicable"] = True
+        result["closed"] = True
+        handle.close()
+        return result
+
+    return result

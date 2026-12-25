@@ -37,7 +37,7 @@ def _app_version() -> str:
     try:
         return citadel_paths.app_version()
     except Exception:
-        return "2.0.0"
+        return "2.0.1"
 
 # High-value Studio operations the AI should prefer (names match common MCP tools)
 STUDIO_TOOL_CATALOG = [

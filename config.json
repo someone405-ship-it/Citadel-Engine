@@ -18,7 +18,7 @@
     }
   },
   "product": "Citadel Engine",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "studioMcpPort": 13469,
   "providers": {
     "defaultArchitect": "claude",

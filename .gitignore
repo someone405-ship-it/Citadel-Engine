@@ -19,5 +19,6 @@ CitadelEngine.ico
 
 # Runtime state written next to the app
 app_settings.json
-app_ui/media/citadel-cinematic-intro.mp4
+data/
 audiolab/
+app_ui/media/citadel-cinematic-intro.mp4

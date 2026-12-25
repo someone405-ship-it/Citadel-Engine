@@ -65,7 +65,7 @@ REQUIRED = [
     "skills/advanced-citadel-operating-manual.md",
 ]
 
-EXPECTED_VERSION = "2.0.0"
+EXPECTED_VERSION = "2.0.1"
 
 # Files that must never depend on the removed WebView2 / pywebview stack.
 NO_WEBVIEW_SOURCES = [

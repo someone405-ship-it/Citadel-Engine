@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           $v = (Get-Content VERSION -Raw).Trim()
-          if (-not $v) { $v = "2.0.0" }
+          if (-not $v) { throw "VERSION file is empty" }
           echo "version=$v" >> $env:GITHUB_OUTPUT
           echo "Building Citadel Engine $v"
 
@@ -32,7 +32,7 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          if (-not $tag -or $tag -eq "v") { $tag = "v2.0.0" }
+          if (-not $tag -or $tag -eq "v") { throw "Could not build the release tag from VERSION" }
           $ErrorActionPreference = 'Continue'
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
@@ -93,6 +93,7 @@ jobs:
             "app_ui/owner-bubble.css",
             "app_ui/feature-tree.js",
             "app_ui/install-panel.js",
+            "app_ui/window-mode.js",
             "ui_static.py",
             "patch_static_routes.py"
           )
@@ -136,6 +137,8 @@ jobs:
 
       - name: Assemble portable package (VBS primary)
         shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
         run: |
           $root = "dist/CitadelEngine"
           if (Test-Path $root) { Remove-Item $root -Recurse -Force }
@@ -175,7 +178,9 @@ jobs:
             "$root/app_ui/agent-mode-bar.js",
             "$root/app_ui/owner-bubble.js",
             "$root/app_ui/sculta-studio.js",
-            "$root/app_ui/opensidian-graph.js"
+            "$root/app_ui/opensidian-graph.js",
+            "$root/app_ui/window-mode.js",
+            "$root/app_ui/engines.js"
           )
           foreach ($p in $mustPkg) {
             if (-not (Test-Path $p)) { throw "Package missing: $p" }
@@ -184,7 +189,7 @@ jobs:
           Get-ChildItem $root -Filter "CitadelEngine.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
           $readme = @(
-            'CITADEL ENGINE 2.0.0 — HOW TO RUN',
+            "CITADEL ENGINE $env:VERSION — HOW TO RUN",
             '',
             'PRIMARY LAUNCHER: CitadelEngine.vbs  (double-click this)',
             '',
@@ -227,7 +232,7 @@ jobs:
           name: Citadel Engine ${{ steps.ver.outputs.version }}
           tag_name: v${{ steps.ver.outputs.version }}
           body: |
-            # Citadel Engine 2.0.0
+            # Citadel Engine ${{ steps.ver.outputs.version }}
 
             **Primary launcher: `CitadelEngine.vbs`**
 
