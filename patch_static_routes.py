@@ -14,12 +14,14 @@ def apply() -> None:
     except Exception:
         return
 
-    handler = None
-    for name in dir(app_mod):
-        obj = getattr(app_mod, name)
-        if isinstance(obj, type) and hasattr(obj, "do_GET") and hasattr(obj, "_serve_file"):
-            handler = obj
-            break
+    handler = getattr(app_mod, "AppHandler", None)
+    if not (isinstance(handler, type) and hasattr(handler, "do_GET") and hasattr(handler, "_serve_file")):
+        handler = None
+        for name in dir(app_mod):
+            obj = getattr(app_mod, name)
+            if isinstance(obj, type) and hasattr(obj, "do_GET") and hasattr(obj, "_serve_file"):
+                handler = obj
+                break
     if handler is None:
         return
     if getattr(handler, "_citadel_static_patched", False):
@@ -73,9 +75,16 @@ def apply() -> None:
                 ensure_css("/crt-startup.css")
                 ensure_css("/sculta-studio.css")
                 ensure_css("/opensidian-graph.css")
+                ensure_css("/owner-bubble.css")
+                ensure_css("/citadel-engine-theme.css")
                 ensure_js("/crt-startup.js")
                 ensure_js("/sculta-studio.js")
                 ensure_js("/opensidian-graph.js")
+                ensure_js("/owner-bubble.js")
+                ensure_js("/agent-mode-bar.js")
+                ensure_js("/local-chat.js")
+                ensure_js("/advanced-hub.js")
+                ensure_js("/ce-hotkeys.js")
 
                 if changed:
                     data = text.encode("utf-8")

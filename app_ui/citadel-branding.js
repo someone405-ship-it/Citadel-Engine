@@ -23,4 +23,11 @@ window.CITADEL_BRAND = { name: 'Citadel Engine', version: '2.0.0' };
   load('ce-feature-tree', '/feature-tree.js');
   load('ce-install', '/install-panel.js');
   load('ce-advanced-hub', '/advanced-hub.js');
+
+  function liftHub() {
+    var fab = document.querySelector('.ce-adv-fab');
+    if (fab) fab.style.bottom = '148px';
+  }
+  setTimeout(liftHub, 800);
+  setTimeout(liftHub, 2500);
 })();

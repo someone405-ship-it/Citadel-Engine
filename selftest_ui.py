@@ -39,6 +39,8 @@ REQUIRED = [
     "app_ui/opensidian-graph.css",
     "app_ui/sculta-studio.js",
     "app_ui/sculta-studio.css",
+    "app_ui/ce-hotkeys.js",
+    "agent_prompt_pack.py",
     "skills/polyglot-coding-languages.md",
     "skills/continuous-agent-loop.md",
     "skills/local-self-train-memory.md",
@@ -52,6 +54,10 @@ def main() -> int:
         p = ROOT / rel
         if not p.is_file() or p.stat().st_size < 10:
             failed.append(f"missing/empty: {rel}")
+
+    ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    if ver != "2.0.0":
+        failed.append(f"VERSION is {ver!r}, expected 2.0.0")
 
     html = (UI / "index.html").read_text(encoding="utf-8", errors="replace")
     for token in ("/app.js", "/styles.css", "/engines.js", "/citadel.js"):
