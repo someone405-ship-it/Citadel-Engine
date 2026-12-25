@@ -61,6 +61,16 @@ def main() -> int:
         except Exception:
             pass
 
+    try:
+        import capability_bridge
+
+        capability_bridge.apply()
+    except Exception as exc:
+        try:
+            sys.stderr.write(f"capability bridge skipped: {exc}\n")
+        except Exception:
+            pass
+
     app.main()
     return 0
 

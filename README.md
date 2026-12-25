@@ -1,37 +1,27 @@
-# Citadel Engine 1.2.4
+# Citadel Engine 1.3.0
 
-Local AI command center for **Roblox Studio**.
+Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
-## Run on Windows (primary)
+## Run (Windows)
 
-1. Extract the portable ZIP completely (do not run from inside the ZIP).
-2. Install **Python 3.11+** and tick **Add python.exe to PATH**.
-3. Double-click **`CitadelEngine.vbs`** (no console window).
-4. Optional: place your cinematic intro at `app_ui/media/citadel-cinematic-intro.mp4` — it plays fullscreen on open, then the main UI appears. Click or press Esc to skip.
+1. Extract the portable ZIP completely.
+2. Install **Python 3.11+** (Add to PATH).
+3. Double-click **`CitadelEngine.vbs`**.
+4. Optional cinematic intro, then main UI.
 
-Fallback launchers: `CitadelEngine.cmd` or `start_app.bat` (both use `launch_desktop.py`).
+For Local Chat: install [Ollama](https://ollama.com), then Pull **Qwen2.5-Coder 1.5B** inside the app.
 
-## Features
+## Highlights (1.3.0)
 
-- **Cinematic startup** — black/gray intro video, then main UI
-- **Single / Dual agent start** — side-by-side cards + execution command strip
-- **Direct browser** — Claude / ChatGPT via CDP (no extension)
-- **Sculta Live 3D** — orbit viewport for agent geometry
-- **OpenSidian** — script connection graph with ? help
-- **Owner shout-out** — @jason_d3v + Discord bubble
-- **Studio MCP bridge** — scripts, Luau, playtest, hierarchy
-- **Skills** — Luau, UI, networking, Figma → Roblox UI, and more
-
-## Direct browser
-
-1. Start Citadel Engine  
-2. Mission Control → pick providers → launch  
-3. Or use **Open Claude / Open ChatGPT** on the home banner  
-
-## Design
-
-See `DESIGN.md`.
+- **Advanced Hub** — floating button → every feature + diagnostics
+- **Single / Dual / Local** agent modes
+- **Effort** Low→Max + **Continuous / Debug / Research** loops
+- **Self-train** skill library (`data/local_memory/`)
+- **Polyglot** language packs (Luau, Python, C++, JS/TS, …)
+- **Sculta Live 3D** + **OpenSidian** graph
+- **Capability bridge** `/api/capabilities` + `/api/diagnostics/ping`
+- Direct browser CDP (Claude / ChatGPT)
 
 ## License
 
-GPL-3.0-or-later. Third-party services keep their own terms.
+GPL-3.0-or-later.

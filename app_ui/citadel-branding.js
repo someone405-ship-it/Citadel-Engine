@@ -1,11 +1,11 @@
 // Citadel Engine branding bootstrap
-window.CITADEL_BRAND = { name: 'Citadel Engine', version: '1.2.4' };
+window.CITADEL_BRAND = { name: 'Citadel Engine', version: '1.3.0' };
 
 (function () {
   'use strict';
   try {
     var ver = document.getElementById('brand-ver');
-    if (ver) ver.textContent = 'V1.2.4';
+    if (ver) ver.textContent = 'V1.3.0';
     document.title = 'Citadel Engine';
   } catch (e) {}
 
@@ -19,8 +19,8 @@ window.CITADEL_BRAND = { name: 'Citadel Engine', version: '1.2.4' };
     document.head.appendChild(s);
   }
 
-  // Prefer citadel.js primary load; these are safe no-ops if already present
   load('ce-agent-bar', '/agent-mode-bar.js');
   load('ce-feature-tree', '/feature-tree.js');
   load('ce-install', '/install-panel.js');
+  load('ce-advanced-hub', '/advanced-hub.js');
 })();
