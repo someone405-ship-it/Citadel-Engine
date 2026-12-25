@@ -23,6 +23,36 @@ changed at runtime from *Settings → Window mode* or with `--window=`.
 The embedded window and the system tray share one `QApplication`
 (`desktop_window.ensure_qapplication()`), so both can be shown at once.
 
+The custom title bar of the web UI drives that window through
+`POST /api/window` with an action (`state`, `minimize`, `toggle_maximize`,
+`close`, `start_drag`, `show`). `desktop_window.perform_action()` maps an
+action to the window and always answers with JSON - a browser tab simply
+reports that the action does not apply to it. Closing the window honours the
+`minimizeToTray` setting: the window is hidden and the engine keeps running
+in the tray instead of quitting.
+
+## HTTP layer
+
+- `AppHandler.handle_one_request()` wraps every request. An exception inside
+  a handler answers with a JSON 500 and is written to `logs/app_error.log`
+  instead of dropping the connection - a broken endpoint must never look
+  like an offline app.
+- The server binds with `SO_REUSEADDR` so the engine can re-bind its port
+  right after a restart instead of drifting to a fallback port.
+- `app_ui` assets that are not on the explicit whitelist are served by
+  `ui_static.try_serve_ui_static()`, with a path check that keeps requests
+  inside `app_ui`.
+
+## Checks
+
+- `selftest_ui.py` — offline: required files, the single `VERSION`, that
+  every `app_ui` asset is referenced, that every `/api/...` route the UI
+  calls exists in the backend, and that no shipped file needs WebView2.
+- `scripts/audit_routes.py` — live: calls every API path the web UI uses
+  against a running engine and fails when an answer is not valid JSON.
+- `scripts/audit_all_routes.py` — live: the same for every backend route,
+  including the ones the UI never calls.
+
 ## UI module loading
 
 Every stylesheet and script under `app_ui/` is declared exactly once in
