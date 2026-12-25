@@ -33,13 +33,15 @@ jobs:
         run: |
           $tag = "v$env:VERSION"
           if (-not $tag -or $tag -eq "v") { $tag = "v1.2.2" }
-          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          $ErrorActionPreference = 'Continue'
+          gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
             echo "Deleting existing release $tag"
             gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
           } else {
             echo "No existing $tag release"
           }
+          exit 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
