@@ -16,19 +16,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Delete ALL existing releases
+      - name: Read VERSION
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if (-not $v) { $v = "1.2.2" }
+          echo "version=$v" >> $env:GITHUB_OUTPUT
+          echo "Building Citadel Engine $v"
+
+      - name: Delete prior releases with same tag (keep history clean)
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tags = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName --jq ".[].tagName"
-          foreach ($tag in $tags) {
-            if ($tag) {
-              echo "Deleting release $tag"
-              gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
-            }
+          $tag = "v$($env:VERSION)"
+          if (-not $tag -or $tag -eq "v") { $tag = "v1.2.2" }
+          $exists = gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            echo "Deleting existing release $tag"
+            gh release delete $tag --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag
+          } else {
+            echo "No existing $tag release"
           }
-          echo "All prior releases deleted"
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -47,6 +59,12 @@ jobs:
             }
           }
 
+      - name: Offline UI selftest
+        shell: pwsh
+        run: |
+          python selftest_ui.py
+          if ($LASTEXITCODE -ne 0) { throw "selftest_ui.py failed" }
+
       - name: Verify VBS-first sources
         shell: pwsh
         run: |
@@ -57,8 +75,16 @@ jobs:
             "bridge.py",
             "app_ui/index.html",
             "app_ui/app.js",
+            "app_ui/citadel.js",
             "app_ui/crt-startup.js",
             "app_ui/crt-startup.css",
+            "app_ui/engines.js",
+            "app_ui/sculta-studio.js",
+            "app_ui/sculta-studio.css",
+            "app_ui/opensidian-graph.js",
+            "app_ui/opensidian-graph.css",
+            "app_ui/owner-bubble.js",
+            "app_ui/owner-bubble.css",
             "ui_static.py",
             "patch_static_routes.py"
           )
@@ -94,15 +120,24 @@ jobs:
 
           Get-ChildItem -File -Path . | ForEach-Object {
             $n = $_.Name
-            if ($n -match '\.(py|json|vbs|cmd|md|txt|ico)$' -or $n -in @('VERSION','LICENSE','README.md')) {
+            if ($n -match '\.(py|json|vbs|cmd|md|txt|ico|bat)$' -or $n -in @('VERSION','LICENSE','README.md')) {
               Copy-Item $_.FullName (Join-Path $root $n) -Force
             }
           }
 
-          if (-not (Test-Path "$root/CitadelEngine.vbs")) { throw "CitadelEngine.vbs missing from package" }
-          if (-not (Test-Path "$root/launch_desktop.py")) { throw "launch_desktop.py missing" }
-          if (-not (Test-Path "$root/app.py")) { throw "app.py missing" }
-          if (-not (Test-Path "$root/app_ui/crt-startup.js")) { throw "crt-startup.js missing" }
+          $mustPkg = @(
+            "$root/CitadelEngine.vbs",
+            "$root/launch_desktop.py",
+            "$root/app.py",
+            "$root/app_ui/index.html",
+            "$root/app_ui/crt-startup.js",
+            "$root/app_ui/owner-bubble.js",
+            "$root/app_ui/sculta-studio.js",
+            "$root/app_ui/opensidian-graph.js"
+          )
+          foreach ($p in $mustPkg) {
+            if (-not (Test-Path $p)) { throw "Package missing: $p" }
+          }
 
           Get-ChildItem $root -Filter "CitadelEngine.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
@@ -115,7 +150,8 @@ jobs:
             '2. Install Python 3.11+ and check "Add python.exe to PATH".',
             '3. Double-click CitadelEngine.vbs',
             '4. Cinematic intro plays (if media present), then main UI opens.',
-            '5. In the app: Install → Start Menu + Windows Apps list (with icon).',
+            '5. Owner shout-out bubble credits @jason_d3v + Discord.',
+            '6. Engines → Sculta Live 3D / OpenSidian graph workspaces.',
             '',
             'Optional: place app_ui/media/citadel-cinematic-intro.mp4 for custom intro.',
             'Skip intro: Esc / click, or localStorage citadel.skipStartup=1'
@@ -134,12 +170,14 @@ jobs:
           } else {
             Compress-Archive -Path dist/CitadelEngine/* -DestinationPath Citadel-Engine-portable.zip -Force
           }
+          if (-not (Test-Path Citadel-Engine-portable.zip)) { throw "ZIP not created" }
+          echo "ZIP size: $((Get-Item Citadel-Engine-portable.zip).Length) bytes"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Citadel Engine
-          tag_name: v1.2.1
+          name: Citadel Engine ${{ steps.ver.outputs.version }}
+          tag_name: v${{ steps.ver.outputs.version }}
           body: |
             # Citadel Engine
 
@@ -153,6 +191,8 @@ jobs:
             5. Cinematic intro → main UI
 
             Skip intro: click or Esc.
+
+            Includes Sculta Live 3D, OpenSidian script graph, owner shout-out (@jason_d3v).
           prerelease: false
           make_latest: true
           files: |
