@@ -353,7 +353,6 @@ def vault_search(query: str, limit: int = 12) -> dict[str, Any]:
     with _file_lock():
         state = _load_state()
         _sync_vault(state)
-        root = vault_dir().resolve()
         terms = [x for x in re.findall(r"[\w-]{2,}", q.lower()) if x not in {"the", "and", "for", "with", "from", "this", "that"}]
         results = []
         for meta in _vault_inventory_unlocked():

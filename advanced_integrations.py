@@ -8,6 +8,16 @@ from __future__ import annotations
 
 from typing import Any
 
+import citadel_paths
+
+def _app_version() -> str:
+    """Version of the running Citadel Engine build."""
+    try:
+        return citadel_paths.app_version()
+    except Exception:
+        return "2.0.0"
+
+
 # Curated 2026 stack — researched for Roblox Studio + agent depth
 INTEGRATIONS: list[dict[str, Any]] = [
     {
@@ -255,10 +265,10 @@ def recommended_stack() -> dict[str, Any]:
     return {
         "ok": True,
         "product": "Citadel Engine",
-        "version": "1.0.0",
+        "version": _app_version(),
         "codename": "Neural Stack",
         "core": [
-            "Citadel Engine 1.0.0 (direct CDP browser, dual agents, 60+ skills, no extension)",
+            f"Citadel Engine {_app_version()} (direct CDP browser, dual agents, 60+ skills, no extension)",
             "Roblox Studio built-in MCP (scripts, Luau, playtest, screenshots, input)",
         ],
         "neural_layer": [
@@ -346,7 +356,7 @@ def export_mcp_json(include: list[str] | None = None) -> dict[str, Any]:
         "ok": True,
         "format": "mcpServers",
         "product": "Citadel Engine Neural Stack",
-        "version": "1.0.0",
+        "version": _app_version(),
         "mcpServers": servers,
         "note": "Paste under mcpServers in Claude Desktop / Cursor MCP settings. Fix StudioMCP path. Add GITHUB_PERSONAL_ACCESS_TOKEN for GitHub MCP. Figma uses OAuth on first connect (https://mcp.figma.com/mcp).",
     }

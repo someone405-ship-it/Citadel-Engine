@@ -4,6 +4,7 @@ import json
 import re
 import sys
 
+import citadel_paths
 import citadel_workspace as cw
 import citadel_unified as cu
 
@@ -11,6 +12,14 @@ try:
     import feature_tree as ft
 except Exception:
     ft = None  # type: ignore
+
+def _app_version() -> str:
+    """Version of the running Citadel Engine build."""
+    try:
+        return citadel_paths.app_version()
+    except Exception:
+        return "2.0.0"
+
 
 TOOLS = [
     {"name": "citadel_get_workspace_state", "description": "Read shared project state, tasks, agents.", "inputSchema": {"type": "object", "properties": {}}},
@@ -174,7 +183,7 @@ def main():
         if method == "notifications/initialized":
             continue
         if method == "initialize":
-            _send({"jsonrpc": "2.0", "id": rid, "result": {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "citadel-engine", "version": "1.0.0"}}})
+            _send({"jsonrpc": "2.0", "id": rid, "result": {"protocolVersion": msg.get("params", {}).get("protocolVersion", "2024-11-05"), "capabilities": {"tools": {}, "resources": {}}, "serverInfo": {"name": "citadel-engine", "version": _app_version()}}})
         elif method == "ping":
             _send({"jsonrpc": "2.0", "id": rid, "result": {}})
         elif method == "tools/list":

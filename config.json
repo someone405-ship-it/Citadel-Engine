@@ -9,14 +9,16 @@
       "command": "python",
       "args": ["citadel_mcp_server.py"],
       "description": "Citadel Engine local tools (vault, Sculta, feature tree)"
-    },
+    }
+  },
+  "remoteMcpServers": {
     "figma": {
       "url": "https://mcp.figma.com/mcp",
-      "description": "Official Figma remote MCP (OAuth in Cursor/Claude Code). Design context + optional canvas write."
+      "description": "Official Figma remote MCP (OAuth in Cursor/Claude Code). Design context + optional canvas write. Connect it from your MCP client - the local bridge only runs stdio servers."
     }
   },
   "product": "Citadel Engine",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "studioMcpPort": 13469,
   "providers": {
     "defaultArchitect": "claude",
@@ -24,6 +26,7 @@
   },
   "directBrowser": true,
   "extensionRequired": false,
+  "windowMode": "auto",
   "figma": {
     "enabled": true,
     "preferredEndpoint": "https://mcp.figma.com/mcp",

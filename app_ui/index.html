@@ -17,6 +17,10 @@
   <link rel="stylesheet" href="/nexus-design-system.css">
   <link rel="stylesheet" href="/citadel-engine-theme.css">
   <link rel="stylesheet" href="/connection-theme.css">
+  <link rel="stylesheet" href="/crt-startup.css">
+  <link rel="stylesheet" href="/sculta-studio.css">
+  <link rel="stylesheet" href="/opensidian-graph.css">
+  <link rel="stylesheet" href="/owner-bubble.css">
 </head>
 <body>
   <div class="liquid-backdrop" aria-hidden="true">
@@ -1213,6 +1217,19 @@
                 <input type="checkbox" id="set-autoopen" />
               </label>
 
+              <div class="form-row">
+                <label>
+                  <span>Desktop window mode</span>
+                  <select id="set-window-mode">
+                    <option value="auto">Auto (native window, else browser)</option>
+                    <option value="qt">Native window (bundled Chromium)</option>
+                    <option value="browser">Default browser</option>
+                    <option value="none">Headless (no window)</option>
+                  </select>
+                  <small id="set-window-mode-note">Citadel Engine never needs the Microsoft Edge WebView2 Runtime.</small>
+                </label>
+              </div>
+
               <label class="toggle-row">
                 <div>
                   <div class="toggle-title">Discord Rich Presence <span class="count-pill" id="discord-rpc-status">Setup needed</span></div>
@@ -1711,6 +1728,24 @@ base | bevel(0.08)
   </div>
 
   <div class="toast" id="toast" hidden></div>
+  <!--
+    Citadel feature modules. Every script and stylesheet is declared here
+    exactly once. The `id` attributes match the ids the legacy bootstrap
+    shims (citadel.js / citadel-branding.js) look for, so those shims turn
+    into no-ops instead of loading a second copy of every module.
+  -->
+  <script id="ce-crt-startup" src="/crt-startup.js"></script>
+  <script id="ce-sculta-studio" src="/sculta-studio.js"></script>
+  <script id="ce-opensidian" src="/opensidian-graph.js"></script>
+  <script id="ce-owner-bubble" src="/owner-bubble.js"></script>
+  <script id="ce-agent-bar" src="/agent-mode-bar.js"></script>
+  <script id="ce-feature-tree" src="/feature-tree.js"></script>
+  <script id="ce-install" src="/install-panel.js"></script>
+  <script id="ce-advanced-hub" src="/advanced-hub.js"></script>
+  <script id="ce-local-chat" src="/local-chat.js"></script>
+  <script id="ce-hotkeys" src="/ce-hotkeys.js"></script>
+  <script id="ce-window-mode" src="/window-mode.js"></script>
+  <script id="ce-branding" src="/citadel-branding.js"></script>
   <script src="/app.js"></script>
   <script src="/engines.js"></script>
   <script src="/skill-health.js"></script>

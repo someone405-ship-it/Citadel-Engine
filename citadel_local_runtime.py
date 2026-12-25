@@ -160,8 +160,13 @@ def patch_local_agent(local_agent_mod) -> None:
     local_agent_mod.status_payload = status_payload
 
     try:
-        import app as app_mod
+        import citadel_paths
+
+        app_mod = citadel_paths.current_app_module()
     except Exception:
+        local_agent_mod._citadel_runtime_patched = True
+        return
+    if app_mod is None:
         local_agent_mod._citadel_runtime_patched = True
         return
 

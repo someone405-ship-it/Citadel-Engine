@@ -1,5 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console)."""
+"""Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console).
+
+The launcher stays deliberately thin: it prepares the optional cinematic intro,
+points the engine at the VERSION file and then hands over to ``app.main()``.
+Every runtime patch (static assets, /api/local/*, capability bridge) is applied
+inside ``app.py`` itself, so the engine behaves the same no matter which entry
+point started it.
+"""
 from __future__ import annotations
 
 import os
@@ -43,42 +50,6 @@ def main() -> int:
     except Exception as exc:
         try:
             sys.stderr.write(f"version sync skipped: {exc}\n")
-        except Exception:
-            pass
-
-    try:
-        import patch_static_routes
-
-        patch_static_routes.apply()
-    except Exception as exc:
-        try:
-            sys.stderr.write(f"static patch skipped: {exc}\n")
-        except Exception:
-            pass
-
-    try:
-        import local_agent
-
-        local_agent.apply()
-        try:
-            import citadel_local_runtime
-
-            citadel_local_runtime.patch_local_agent(local_agent)
-        except Exception as exc2:
-            sys.stderr.write(f"local runtime patch skipped: {exc2}\n")
-    except Exception as exc:
-        try:
-            sys.stderr.write(f"local agent patch skipped: {exc}\n")
-        except Exception:
-            pass
-
-    try:
-        import capability_bridge
-
-        capability_bridge.apply()
-    except Exception as exc:
-        try:
-            sys.stderr.write(f"capability bridge skipped: {exc}\n")
         except Exception:
             pass
 

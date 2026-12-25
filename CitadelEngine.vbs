@@ -57,7 +57,9 @@ pyw = FindPythonWInRoot(envLocal)
 If pyw = "" Then pyw = FindPythonWInRoot(envProg)
 If pyw = "" Then pyw = FindPythonWInRoot(envProg86)
 
-' Prefer a real pythonw path. websockets is ideal but not required to attempt launch.
+' Prefer a real pythonw path. Nothing has to be installed first: the bridge
+' ships its own websockets copy and the desktop window needs neither
+' pywebview nor the Microsoft Edge WebView2 Runtime.
 If pyw <> "" Then
   Dim pyExe
   pyExe = fso.BuildPath(fso.GetParentFolderName(pyw), "python.exe")

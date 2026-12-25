@@ -12,6 +12,16 @@ APP_KEY = "CitadelEngine"
 PUBLISHER = "Citadel Engine"
 
 
+def _version() -> str:
+    """Version string written to the Windows Apps & Features entry."""
+    try:
+        import citadel_paths
+
+        return citadel_paths.app_version()
+    except Exception:
+        return "2.0.0"
+
+
 def _root() -> Path:
     import citadel_paths
 
@@ -128,7 +138,7 @@ $Shortcut.Description = "{APP_NAME}"
             winreg.SetValueEx(key, "Publisher", 0, winreg.REG_SZ, PUBLISHER)
             winreg.SetValueEx(key, "DisplayIcon", 0, winreg.REG_SZ, icon_loc)
             winreg.SetValueEx(key, "InstallLocation", 0, winreg.REG_SZ, workdir)
-            winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, "1.0.0")
+            winreg.SetValueEx(key, "DisplayVersion", 0, winreg.REG_SZ, _version())
             uninst = root / "Uninstall-CitadelEngine.cmd"
             uninst.write_text(
                 "@echo off\r\n"
