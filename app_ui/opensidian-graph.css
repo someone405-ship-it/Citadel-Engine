@@ -1,4 +1,4 @@
-/* Citadel Engine — OpenSidian connection graph */
+/* Citadel Engine — OpenSidian connection graph (black / gray) */
 .opensidian-overlay {
   position: fixed;
   inset: 0;
@@ -47,21 +47,31 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.opensidian-top button {
-  border: 1px solid rgba(220, 120, 120, 0.35);
-  background: rgba(30, 20, 22, 0.9);
-  color: #f0c8c8;
+.opensidian-top-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.opensidian-chip {
+  border: 1px solid rgba(160, 175, 200, 0.22);
+  background: rgba(20, 24, 32, 0.9);
+  color: #c8d0dc;
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 6px 12px;
   font-size: 11px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+}
+.opensidian-chip.opensidian-close {
+  border-color: rgba(220, 120, 120, 0.35);
+  color: #f0c8c8;
+  background: rgba(30, 20, 22, 0.9);
 }
 
 .opensidian-body {
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: 1fr 340px;
   min-height: 0;
 }
 @media (max-width: 900px) {
@@ -71,7 +81,7 @@
 .opensidian-graph-wrap {
   position: relative;
   background:
-    radial-gradient(ellipse at 40% 40%, rgba(50, 60, 80, 0.3), transparent 60%),
+    radial-gradient(ellipse at 40% 40%, rgba(50, 58, 70, 0.28), transparent 60%),
     #07090d;
   border-right: 1px solid rgba(160, 170, 190, 0.1);
   min-height: 420px;
@@ -104,6 +114,9 @@
   color: rgba(190, 200, 220, 0.7);
 }
 .opensidian-selected-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 14px;
   color: #e8ecf4;
   margin-bottom: 6px;
@@ -116,12 +129,12 @@
 .opensidian-links {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 .opensidian-link-row {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid rgba(160, 170, 190, 0.1);
@@ -133,12 +146,72 @@
 .opensidian-link-row:hover {
   border-color: rgba(200, 210, 230, 0.35);
 }
+.opensidian-link-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.opensidian-link-arrow {
+  color: rgba(160, 175, 200, 0.55);
+  font-size: 12px;
+}
+.opensidian-link-name {
+  font-weight: 600;
+  color: #e0e6f0;
+}
 .opensidian-link-row .kind {
   color: rgba(160, 175, 200, 0.55);
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.opensidian-link-desc {
+  font-size: 11px;
+  color: #8b93a0;
+  line-height: 1.4;
+  padding-left: 18px;
+}
+
+/* Small ? help button */
+.opensidian-q {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(160, 170, 190, 0.35);
+  background: rgba(28, 32, 40, 0.95);
+  color: #a8b0bc;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+  flex-shrink: 0;
+}
+.opensidian-q:hover {
+  border-color: rgba(210, 220, 235, 0.55);
+  color: #e8ecf4;
+}
+
+.opensidian-tooltip {
+  position: fixed;
+  z-index: 130000;
+  max-width: 260px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(160, 170, 190, 0.25);
+  background: rgba(12, 14, 18, 0.98);
+  color: #d0d6e0;
+  font-size: 11px;
+  line-height: 1.45;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+
 .opensidian-legend {
   display: flex;
   flex-wrap: wrap;
@@ -155,7 +228,16 @@
   margin-right: 6px;
   vertical-align: middle;
 }
-.opensidian-legend .n-note::before { background: #8a9bb0; }
-.opensidian-legend .n-system::before { background: #6a90c0; }
-.opensidian-legend .n-task::before { background: #90b070; }
-.opensidian-legend .n-agent::before { background: #b09070; }
+.opensidian-legend .n-script::before { background: #7a8494; }
+.opensidian-legend .n-launcher::before { background: #c8cdd6; }
+.opensidian-legend .n-external::before { background: #9aa3b0; }
+
+.opensidian-help-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #8b93a0;
+  line-height: 1.4;
+}
+.opensidian-help-note strong {
+  color: #c8d0dc;
+}
