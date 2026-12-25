@@ -1299,6 +1299,16 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/toolkit/memory":
             return self._send_json(200, {"ok": True, "records": citadel_kit.memory_list(include_superseded=False)})
 
+        if path == "/api/window":
+            # Read-only view of the desktop window. POST /api/window runs the
+            # title bar actions (state / minimize / toggle_maximize / close /
+            # start_drag / show).
+            status = _window_status()
+            status["ok"] = True
+            status["maximized"] = bool(_desktop_window and _desktop_window.is_maximized())
+            status["configuredMode"] = skills_manager.load_settings().get("windowMode") or "auto"
+            return self._send_json(200, status)
+
         # Any other file that lives in app_ui is served as a static asset.
         # Doing this here (instead of only in a runtime patch) means the UI
         # never shows a 404 for a stylesheet or module script.
