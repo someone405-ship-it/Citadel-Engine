@@ -36,6 +36,17 @@ def main() -> int:
     import app  # noqa: E402
 
     try:
+        vf = os.path.join(here, "VERSION")
+        ver = open(vf, encoding="utf-8").read().strip()
+        if ver:
+            app.APP_VERSION = ver
+    except Exception as exc:
+        try:
+            sys.stderr.write(f"version sync skipped: {exc}\n")
+        except Exception:
+            pass
+
+    try:
         import patch_static_routes
 
         patch_static_routes.apply()
