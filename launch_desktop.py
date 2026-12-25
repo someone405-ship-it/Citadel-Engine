@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console).
-
-Delegates to app.main so the VBS launcher and CitadelEngine.cmd share one runtime path.
-Applies UI static-route patch, local agent API, and decodes cinematic intro before the server starts.
-"""
+"""Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console)."""
 from __future__ import annotations
 
 import os
@@ -53,6 +49,12 @@ def main() -> int:
         import local_agent
 
         local_agent.apply()
+        try:
+            import citadel_local_runtime
+
+            citadel_local_runtime.patch_local_agent(local_agent)
+        except Exception as exc2:
+            sys.stderr.write(f"local runtime patch skipped: {exc2}\n")
     except Exception as exc:
         try:
             sys.stderr.write(f"local agent patch skipped: {exc}\n")

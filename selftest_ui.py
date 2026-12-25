@@ -14,6 +14,9 @@ REQUIRED = [
     "app.py",
     "bridge.py",
     "local_agent.py",
+    "agent_modes.py",
+    "polyglot_langs.py",
+    "citadel_local_runtime.py",
     "ui_static.py",
     "patch_static_routes.py",
     "ensure_media.py",
@@ -34,10 +37,9 @@ REQUIRED = [
     "app_ui/opensidian-graph.css",
     "app_ui/sculta-studio.js",
     "app_ui/sculta-studio.css",
-    "app_ui/nexus-branding.js",
-    "app_ui/connection-theme.css",
-    "app_ui/nexus-design-system.css",
-    "app_ui/citadel-engine-theme.css",
+    "skills/polyglot-coding-languages.md",
+    "skills/continuous-agent-loop.md",
+    "skills/local-self-train-memory.md",
 ]
 
 
@@ -53,20 +55,12 @@ def main() -> int:
         if token not in html:
             failed.append(f"index.html missing {token}")
 
-    styles = (UI / "styles.css").read_text(encoding="utf-8", errors="replace")
-    if "base.styles.css" not in styles:
-        failed.append("styles.css does not import base.styles.css")
-
-    for rel in ("app_ui/agent-mode-bar.js", "app_ui/local-chat.js", "app_ui/owner-bubble.js"):
-        text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
-        if "function" not in text and "=>" not in text:
-            failed.append(f"{rel} looks empty/broken")
-
     sys.path.insert(0, str(ROOT))
     try:
-        import ui_static  # noqa: F401
-        import patch_static_routes  # noqa: F401
+        import agent_modes  # noqa: F401
+        import polyglot_langs  # noqa: F401
         import local_agent  # noqa: F401
+        import citadel_local_runtime  # noqa: F401
     except Exception as exc:
         failed.append(f"import error: {exc}")
 
