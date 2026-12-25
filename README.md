@@ -1,4 +1,4 @@
-# Citadel Engine 1.2.0
+# Citadel Engine 1.2.4
 
 Local AI command center for **Roblox Studio**.
 
@@ -13,12 +13,14 @@ Fallback launchers: `CitadelEngine.cmd` or `start_app.bat` (both use `launch_des
 
 ## Features
 
-- **Cinematic startup** — black/gray circuit-castle intro video, then main UI
+- **Cinematic startup** — black/gray intro video, then main UI
+- **Single / Dual agent start** — side-by-side cards + execution command strip
 - **Direct browser** — Claude / ChatGPT via CDP (no extension)
-- **Dual agents** — Architect + Builder
+- **Sculta Live 3D** — orbit viewport for agent geometry
+- **OpenSidian** — script connection graph with ? help
+- **Owner shout-out** — @jason_d3v + Discord bubble
 - **Studio MCP bridge** — scripts, Luau, playtest, hierarchy
 - **Skills** — Luau, UI, networking, Figma → Roblox UI, and more
-- **Neural Stack** — Figma / Context7 / GitHub / Playwright export for Cursor
 
 ## Direct browser
 
@@ -28,7 +30,6 @@ Fallback launchers: `CitadelEngine.cmd` or `start_app.bat` (both use `launch_des
 
 ## Design
 
-Figma design system: https://www.figma.com/design/nl8PdoiyRymGbOAmfjmw8D  
 See `DESIGN.md`.
 
 ## License

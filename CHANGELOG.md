@@ -1,26 +1,31 @@
 # Changelog
 
+## 1.2.4
+
+### Fixed
+- Version markers aligned to **1.2.4** (brand bar, README, release tag)
+- Selftest + CI now require agent-mode-bar, owner-bubble, Sculta, OpenSidian assets
+- Branding script updates `#brand-ver` and avoids duplicate conflicting script ids
+- Agent start UI: Single + Dual cards with execution strip (Starting Up / list_commands)
+
+### Included
+- `CitadelEngine.vbs` primary portable launcher
+- Owner shout-out bubble (`@jason_d3v`, Discord)
+- Sculta Live 3D + OpenSidian graph studios
+
+## 1.2.2
+
+- Portable ZIP release with VBS-first package verification
+- CRT cinematic startup path
+
 ## 1.0.0 — Citadel Engine (first stable)
 
 ### Highlights
 - Direct browser connection (CDP) — no browser extension required
 - Dual Architect / Builder provider launch from Mission Control
-- 60+ Roblox-focused skills including Figma → Roblox UI
 - Studio MCP bridge + capability catalog
-- Neural Stack integrations: Context7, GitHub MCP, Playwright, Figma MCP
-- Windows onedir PyInstaller workflow → CitadelEngine.exe + portable ZIP
-- Clean branding (Citadel Engine only)
+- Windows portable ZIP workflow
 
 ### Fixed
-- Renamed Luau toolkit module to **citadel_kit** (zeroscript_kit kept as compatibility shim)
-- Expanded gates/modules, full memory API, genre style guides
-- Legacy ZeroScript / Luma / NEXUS user-facing strings in bridge and toolkit
-- Extension-required error paths rewritten for direct mode
-- Missing branding JS route
-- Config no longer points at missing Sculta binary by default
-- Version markers aligned to 1.0.0
-
-### Removed / cleaned
-- Nested accidental .git objects from package tree
-- __pycache__
-- Dead extension dependency as a hard requirement
+- Renamed Luau toolkit module to **citadel_kit**
+- Legacy ZeroScript / Luma / NEXUS user-facing strings cleaned in bridge/toolkit

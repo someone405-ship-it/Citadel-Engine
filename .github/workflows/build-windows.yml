@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           $v = (Get-Content VERSION -Raw).Trim()
-          if (-not $v) { $v = "1.2.2" }
+          if (-not $v) { $v = "1.2.4" }
           echo "version=$v" >> $env:GITHUB_OUTPUT
           echo "Building Citadel Engine $v"
 
@@ -32,7 +32,7 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
           $tag = "v$env:VERSION"
-          if (-not $tag -or $tag -eq "v") { $tag = "v1.2.2" }
+          if (-not $tag -or $tag -eq "v") { $tag = "v1.2.4" }
           $ErrorActionPreference = 'Continue'
           gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) {
@@ -77,6 +77,8 @@ jobs:
             "app_ui/index.html",
             "app_ui/app.js",
             "app_ui/citadel.js",
+            "app_ui/citadel-branding.js",
+            "app_ui/agent-mode-bar.js",
             "app_ui/crt-startup.js",
             "app_ui/crt-startup.css",
             "app_ui/engines.js",
@@ -132,6 +134,7 @@ jobs:
             "$root/app.py",
             "$root/app_ui/index.html",
             "$root/app_ui/crt-startup.js",
+            "$root/app_ui/agent-mode-bar.js",
             "$root/app_ui/owner-bubble.js",
             "$root/app_ui/sculta-studio.js",
             "$root/app_ui/opensidian-graph.js"
@@ -143,7 +146,7 @@ jobs:
           Get-ChildItem $root -Filter "CitadelEngine.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
           $readme = @(
-            'CITADEL ENGINE — HOW TO RUN',
+            'CITADEL ENGINE 1.2.4 — HOW TO RUN',
             '',
             'PRIMARY LAUNCHER: CitadelEngine.vbs  (double-click this)',
             '',
@@ -151,8 +154,9 @@ jobs:
             '2. Install Python 3.11+ and check "Add python.exe to PATH".',
             '3. Double-click CitadelEngine.vbs',
             '4. Cinematic intro plays (if media present), then main UI opens.',
-            '5. Owner shout-out bubble credits @jason_d3v + Discord.',
-            '6. Engines → Sculta Live 3D / OpenSidian graph workspaces.',
+            '5. Start Single Agent / Start Dual Agent cards + execution strip.',
+            '6. Owner shout-out bubble credits @jason_d3v + Discord.',
+            '7. Engines → Sculta Live 3D / OpenSidian graph workspaces.',
             '',
             'Optional: place app_ui/media/citadel-cinematic-intro.mp4 for custom intro.',
             'Skip intro: Esc / click, or localStorage citadel.skipStartup=1'
@@ -180,7 +184,7 @@ jobs:
           name: Citadel Engine ${{ steps.ver.outputs.version }}
           tag_name: v${{ steps.ver.outputs.version }}
           body: |
-            # Citadel Engine
+            # Citadel Engine 1.2.4
 
             **Primary launcher: `CitadelEngine.vbs`**
 
@@ -191,9 +195,13 @@ jobs:
             4. Double-click **`CitadelEngine.vbs`**
             5. Cinematic intro → main UI
 
-            Skip intro: click or Esc.
+            ## In this release
+            - Single / Dual agent start cards + execution command strip
+            - Sculta Live 3D + OpenSidian script graph
+            - Owner shout-out (@jason_d3v + Discord)
+            - Full UI selftest + package verification in CI
 
-            Includes Sculta Live 3D, OpenSidian script graph, owner shout-out (@jason_d3v).
+            Skip intro: click or Esc.
           prerelease: false
           make_latest: true
           files: |
