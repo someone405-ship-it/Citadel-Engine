@@ -750,6 +750,7 @@ def default_settings():
         "globalPrompt": "",
         "skillPolicy": "always",
         "customPrompts": [],
+        "windowMode": "auto",
     }
 
 
@@ -807,6 +808,10 @@ def load_settings():
                     cfg["globalPrompt"] = saved["globalPrompt"].replace("\r\n", "\n").strip()[:8000]
                 if isinstance(saved.get("customPrompts"), list):
                     cfg["customPrompts"] = _clean_prompts(saved["customPrompts"])
+                if isinstance(saved.get("windowMode"), str):
+                    mode = saved["windowMode"].strip().lower()
+                    if mode in ("auto", "qt", "browser", "none"):
+                        cfg["windowMode"] = mode
         except Exception:
             pass
     return cfg
@@ -854,6 +859,10 @@ def save_settings(patch):
             cfg["globalPrompt"] = patch["globalPrompt"].replace("\r\n", "\n").strip()[:8000]
         if "customPrompts" in patch and isinstance(patch["customPrompts"], list):
             cfg["customPrompts"] = _clean_prompts(patch["customPrompts"])
+        if "windowMode" in patch and isinstance(patch["windowMode"], str):
+            mode = patch["windowMode"].strip().lower()
+            if mode in ("auto", "qt", "browser", "none"):
+                cfg["windowMode"] = mode
     _atomic_write(SETTINGS_PATH, json.dumps(cfg, indent=2) + "\n")
     return cfg
 

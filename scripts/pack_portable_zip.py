@@ -9,10 +9,15 @@ from pathlib import Path
 
 REQUIRED = [
     "CitadelEngine.vbs",
+    "CitadelEngine.cmd",
     "start_localhost.py",
+    "launch_desktop.py",
     "app.py",
     "bridge.py",
+    "desktop_window.py",
+    "citadel_paths.py",
     "windows_install.py",
+    "third_party/python/websockets/__init__.py",
     "app_ui/install-panel.js",
     "app_ui/index.html",
     "app_ui/app.js",
@@ -66,8 +71,9 @@ def main() -> int:
 
     size = out.stat().st_size
     print(f"ZIP bytes: {size}")
-    # Source portable package is large because of skills + Sculta + OpenSidian
-    if size < 20_000_000:
+    # The package ships the skill library, the game templates and the Sculta
+    # binaries, so it is large - but a broken/empty copy must still be caught.
+    if size < 8_000_000:
         print(f"FATAL: zip too small ({size} bytes)", file=sys.stderr)
         return 4
     return 0

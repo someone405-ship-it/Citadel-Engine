@@ -1,4 +1,8 @@
-:: Citadel Engine — visible only when a silent pythonw start is not possible yet.
+:: Citadel Engine - visible launcher (used when a silent pythonw start is not possible).
+:: Installs nothing that is not already bundled: the WebSocket bridge uses the
+:: vendored `websockets` copy in third_party\python, and the desktop window uses
+:: the default browser or the optional PyQt6-WebEngine package.
+:: The Microsoft Edge WebView2 Runtime is NOT required.
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
@@ -41,15 +45,26 @@ pause
 exit /b 1
 
 :found
+rem The bridge ships its own pure-Python websockets copy. Only fall back to
+rem pip when that bundled copy is missing (e.g. a trimmed-down package).
 %PY% -c "import websockets" >nul 2>nul
 if errorlevel 1 (
-    echo   Installing websockets...
-    %PY% -m pip install --user websockets
+    if exist "%~dp0third_party\python\websockets\__init__.py" (
+        echo   Using the bundled websockets copy.
+    ) else (
+        echo   Installing websockets...
+        %PY% -m pip install --user websockets
+        if errorlevel 1 (
+            echo   Could not install websockets. The app will not start.
+            pause
+            exit /b 1
+        )
+    )
 )
 
 for /f "delims=" %%W in ('call %PY% -c "import os, sys; w=os.path.join(os.path.dirname(sys.executable), 'pythonw.exe'); print(w if os.path.isfile(w) else sys.executable)"') do set "PYW=%%W"
 
-start "" "%PYW%" "%~dp0launch_desktop.py"
+start "" "%PYW%" "%~dp0launch_desktop.py" %*
 exit /b 0
 
 :validate_py

@@ -1,2 +1,16 @@
-pywebview>=5.0
-websockets>=12.0
+# Citadel Engine - runtime requirements for a desktop install.
+#
+# Citadel Engine has NO mandatory third-party runtime:
+#   * the local WebSocket bridge uses the pure-Python `websockets` copy that
+#     ships in third_party/python (see bridge.py), and
+#   * the desktop window uses either the optional PyQt6-WebEngine package or
+#     the operating system's default browser.
+#
+# Neither of these requires the Microsoft Edge WebView2 Runtime.
+
+# Optional: embedded Chromium desktop window (no WebView2 runtime required).
+# Without it Citadel Engine opens the UI in your default browser.
+PyQt6-WebEngine>=6.6 ; python_version >= "3.9"
+
+# Optional: system tray icon and Discord Rich Presence helpers.
+PyQt6>=6.6 ; python_version >= "3.9"

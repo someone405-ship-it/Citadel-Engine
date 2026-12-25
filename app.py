@@ -3,12 +3,12 @@
 import asyncio
 import base64
 import binascii
+import importlib
 import json
 import mimetypes
 import os
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 import threading
@@ -67,6 +67,11 @@ try:
     import studio_access  # noqa: E402
     import direct_browser  # noqa: E402
     import advanced_integrations  # noqa: E402
+    import feature_tree  # noqa: E402
+    try:
+        import windows_install  # noqa: E402
+    except Exception:
+        windows_install = None  # type: ignore
     try:
         import figma_bridge  # noqa: E402
     except Exception:
@@ -76,12 +81,13 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "1.2.0"
+APP_VERSION = citadel_paths.app_version()
 
 bridge.EMBEDDED_MODE = True
 
 UI_DIR = citadel_paths.data_dir("app_ui")
 from citadel_providers import CITADEL_PROVIDERS
+from ui_static import try_serve_ui_static as _serve_ui_static
 EXT_DIR = os.path.join(HERE, "citadel-extension")  # optional legacy; direct mode does not need it
 if not os.path.isdir(EXT_DIR):
     EXT_DIR = ""
@@ -126,7 +132,7 @@ AI_PROVIDERS = [
 _bridge_loop = None
 _bridge_ready = False
 _http_server = None
-_webview_window = None
+_desktop_window = None
 _discord_rpc = None
 _shutdown_requested = threading.Event()
 _app_port = 17614
@@ -138,7 +144,7 @@ _probe_running = False
 try:
     from PyQt6.QtCore import QTimer  # type: ignore
     from PyQt6.QtGui import QAction, QIcon  # type: ignore
-    from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon  # type: ignore
+    from PyQt6.QtWidgets import QMenu, QSystemTrayIcon  # type: ignore
     HAS_PYQT6 = True
 except Exception:
     HAS_PYQT6 = False
@@ -187,17 +193,14 @@ def _run_on_bridge_loop(coro, timeout=10.0):
 def _read_manifest_version():
     try:
         if not EXT_DIR:
-            return APP_VERSION if "APP_VERSION" in globals() else "1.0.9"
+            return APP_VERSION
         mpath = os.path.join(EXT_DIR, "manifest.json")
         if os.path.isfile(mpath):
             with open(mpath, "r", encoding="utf-8") as f:
                 return str(json.load(f).get("version") or "")
     except Exception:
         pass
-    try:
-        return APP_VERSION
-    except Exception:
-        return "1.0.9"
+    return APP_VERSION
 
 
 def _build_diagnostics_payload():
@@ -347,6 +350,36 @@ def _build_diagnostics_payload():
         "detail": f"{len(citadel_kit.GATES)} static gates, {mods_count} Luau modules, 12 genre style guides & {len(citadel_kit.memory_list())} memory record(s) ready.",
     })
 
+    # 9. Desktop window. Citadel Engine never needs the Microsoft Edge
+    #    WebView2 Runtime - the window is either an embedded Chromium view
+    #    (bundled with PyQt6-WebEngine) or the default browser.
+    try:
+        import desktop_window
+
+        window_info = desktop_window.describe()
+        active = _desktop_window.mode if _desktop_window is not None else "none"
+        if active == "qt":
+            detail = "Embedded Chromium window is open. No WebView2 runtime involved."
+        elif active == "browser":
+            detail = "The UI is open in your default browser. No WebView2 runtime involved."
+        else:
+            detail = "Running headless - open http://127.0.0.1:%d/ to use the UI." % _app_port
+        if not window_info.get("embeddedAvailable"):
+            detail += " (Install the optional PyQt6-WebEngine package for a native window.)"
+        checks.append({
+            "id": "window",
+            "title": "Desktop Window (no WebView2 needed)",
+            "status": "ok",
+            "detail": detail,
+        })
+    except Exception as exc:
+        checks.append({
+            "id": "window",
+            "title": "Desktop Window (no WebView2 needed)",
+            "status": "warn",
+            "detail": f"Window probe failed: {exc}",
+        })
+
     return {
         "ok": True,
         "ts": time.strftime("%H:%M:%S"),
@@ -474,6 +507,8 @@ def _build_status_payload(force_probe=False):
     return {
         "ok": True,
         "edition": "PREMIUM" if os.environ.get("LUMA_EDITION", "").upper() == "PREMIUM" else "FREE",
+        "version": APP_VERSION,
+        "name": APP_NAME,
         "bridge": {
             "online": _bridge_ready,
             "host": bridge.HOST,
@@ -513,14 +548,39 @@ def _build_status_payload(force_probe=False):
             "logs": bridge.LOGS_DIR,
         },
         "trayAvailable": HAS_PYQT6,
+        "window": _window_status(),
     }
 
 
-def open_app_window(url):
-    """Ask an already-running native webview to show its own window.
+def _window_status():
+    """Describe how the desktop window is currently being shown."""
+    info = {
+        "ok": True,
+        "requiresWebView2": False,
+        "mode": "none",
+        "availableModes": [],
+        "embeddedAvailable": False,
+        "title": APP_NAME,
+    }
+    try:
+        import desktop_window
 
-    This deliberately does not spawn Chrome/Edge. A second launcher instance
-    must focus the existing desktop window instead of creating a browser app.
+        info.update(desktop_window.describe())
+    except Exception:
+        pass
+    window = _desktop_window
+    if window is not None:
+        info["mode"] = window.mode
+        info["url"] = window.url
+    info["mode"] = info.get("mode") or "none"
+    return info
+
+
+def open_app_window(url):
+    """Ask an already-running Citadel Engine to show its window again.
+
+    A second launcher instance must focus the existing window (or re-open the
+    UI tab) instead of starting a second copy of the whole engine.
     """
     try:
         request = urllib.request.Request(
@@ -534,71 +594,75 @@ def open_app_window(url):
         return False
 
 
-def run_embedded_app_window(url):
-    """Run the UI in a native WebView2/WKWebView window, never a browser tab."""
-    global _webview_window
-    try:
-        import webview
-    except Exception as exc:
-        message = (
-            "The embedded desktop window is not installed. Run CITADEL-ENGINE.cmd "
-            "again so the launcher can install pywebview, then verify Microsoft Edge WebView2 Runtime."
-        )
-        log_path = os.path.join(HERE, "logs", "app_error.log")
-        try:
-            os.makedirs(os.path.dirname(log_path), exist_ok=True)
-            with open(log_path, "a", encoding="utf-8") as log_file:
-                log_file.write(f"\n[desktop-window] pywebview import failed: {exc}\n")
-        except Exception:
-            pass
-        if sys.platform == "win32":
-            try:
-                import ctypes
-                ctypes.windll.user32.MessageBoxW(0, message, APP_NAME, 0x10)
-            except Exception:
-                pass
-        raise RuntimeError(message) from exc
+def _window_mode_from_args():
+    """Read the requested window strategy from the command line.
 
-    _webview_window = webview.create_window(
-        APP_NAME,
-        url,
-        width=1440,
-        height=920,
-        min_size=(960, 640),
-        background_color="#0b0f19",
-        text_select=True,
-    )
+    Supported: ``--window=auto|qt|browser|none`` (also ``--no-window``).
+    """
+    mode = None
+    for raw in sys.argv[1:]:
+        arg = str(raw).strip().lower()
+        if arg in ("--no-window", "--headless"):
+            return "none"
+        if arg.startswith("--window="):
+            mode = arg.split("=", 1)[1]
+        elif arg == "--window" or arg == "--browser":
+            mode = "browser"
+        elif arg == "--embedded":
+            mode = "qt"
+    settings = skills_manager.load_settings()
+    if not mode:
+        mode = settings.get("windowMode")
     try:
-        _webview_window.events.closed += lambda: request_shutdown()
+        import desktop_window
+
+        return desktop_window.resolve_mode(mode)
     except Exception:
-        pass
-    # Windows explicitly uses the Chromium WebView2 engine. It is embedded in
-    # this app window and does not launch a separate Edge/Chrome process window.
-    engine = "edgechromium" if sys.platform == "win32" else None
+        return "auto"
+
+
+def run_embedded_app_window(url):
+    """Show the Citadel Engine UI in a desktop window.
+
+    Citadel Engine does **not** need the Microsoft Edge WebView2 Runtime. The
+    window is opened with an embedded Chromium view when the optional
+    ``PyQt6-WebEngine`` package is present, and with the operating system's
+    default browser otherwise. Both work on a plain Python install.
+    """
+    global _desktop_window
+    import desktop_window
+
+    mode = _window_mode_from_args()
     try:
-        webview.start(gui=engine, debug=False)
-    except Exception as exc:
-        message = (
-            "Citadel Engine could not initialize its embedded WebView2 window. "
-            "Install or repair Microsoft Edge WebView2 Runtime, then run the launcher again. "
-            "The app will not open a separate Chrome/Edge window as a fallback."
+        window = desktop_window.open_window(
+            url,
+            mode=mode,
+            title=APP_NAME,
+            width=1440,
+            height=920,
+            on_closed=request_shutdown,
         )
+    except Exception as exc:
+        log_dir = os.path.join(HERE, "logs")
         try:
-            log_dir = os.path.join(HERE, "logs")
             os.makedirs(log_dir, exist_ok=True)
             with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as log_file:
-                log_file.write(f"\n[desktop-window] WebView startup failed: {exc}\n")
+                log_file.write(f"\n[desktop-window] could not open a window: {exc}\n")
         except Exception:
             pass
-        if sys.platform == "win32":
-            try:
-                import ctypes
-                ctypes.windll.user32.MessageBoxW(0, message, APP_NAME, 0x10)
-            except Exception:
-                pass
-        raise RuntimeError(message) from exc
-    finally:
-        _webview_window = None
+        # A missing window runtime must never stop the engine. Fall back to the
+        # default browser, and if even that fails keep running headless so the
+        # local UI stays reachable.
+        try:
+            window = desktop_window.open_window(
+                url, mode="browser", title=APP_NAME, on_closed=request_shutdown
+            )
+        except Exception:
+            window = desktop_window.open_window(
+                url, mode="none", title=APP_NAME, on_closed=request_shutdown
+            )
+    _desktop_window = window
+    return window
 
 
 def _open_folder(which):
@@ -884,6 +948,32 @@ class AppHandler(BaseHTTPRequestHandler):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self._send_bytes(code, body, "application/json; charset=utf-8")
 
+    def handle_one_request(self):
+        """Never let a broken endpoint kill the connection silently.
+
+        Without this guard an exception inside a request handler propagates
+        into ``socketserver``, which prints a traceback and drops the
+        connection - the browser only sees "Failed to fetch" and nobody
+        learns which endpoint was broken. Here the failure is reported as a
+        JSON error and written to the error log.
+        """
+        try:
+            super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except Exception as exc:
+            try:
+                self._send_json(500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+            except Exception:
+                self.close_connection = True
+            try:
+                log_dir = os.path.join(HERE, "logs")
+                os.makedirs(log_dir, exist_ok=True)
+                with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as handle:
+                    handle.write(f"\n[http] {self.command} {self.path} failed: {exc!r}\n")
+            except Exception:
+                pass
+
     def _read_json(self):
         try:
             length = int(self.headers.get("Content-Length") or "0")
@@ -995,6 +1085,22 @@ class AppHandler(BaseHTTPRequestHandler):
                 if figma_bridge is None:
                     return self._send_json(503, {"ok": False, "error": "figma_bridge unavailable"})
                 return self._send_json(200, figma_bridge.recommended_flow())
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        # Feature tree (what was added + how the systems connect).
+        if path == "/api/feature-tree":
+            try:
+                return self._send_json(200, feature_tree.get_tree())
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        # Windows Start Menu / Apps & Features installer.
+        if path == "/api/windows-install/status":
+            if windows_install is None:
+                return self._send_json(503, {"ok": False, "error": "windows_install unavailable"})
+            try:
+                return self._send_json(200, windows_install.status())
             except Exception as e:
                 return self._send_json(500, {"ok": False, "error": str(e)})
         if path == "/api/browser/status":
@@ -1193,6 +1299,22 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/toolkit/memory":
             return self._send_json(200, {"ok": True, "records": citadel_kit.memory_list(include_superseded=False)})
 
+        if path == "/api/window":
+            # Read-only view of the desktop window. POST /api/window runs the
+            # title bar actions (state / minimize / toggle_maximize / close /
+            # start_drag / show).
+            status = _window_status()
+            status["ok"] = True
+            status["maximized"] = bool(_desktop_window and _desktop_window.is_maximized())
+            status["configuredMode"] = skills_manager.load_settings().get("windowMode") or "auto"
+            return self._send_json(200, status)
+
+        # Any other file that lives in app_ui is served as a static asset.
+        # Doing this here (instead of only in a runtime patch) means the UI
+        # never shows a 404 for a stylesheet or module script.
+        if _serve_ui_static(self, path, UI_DIR):
+            return
+
         return self._send_json(404, {"ok": False, "error": f"unknown route: {path}"})
 
     def do_POST(self):
@@ -1201,6 +1323,44 @@ class AppHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         body = self._read_json()
+
+        if path == "/api/feature-tree/add":
+            try:
+                result = feature_tree.add_feature(body)
+                return self._send_json(200 if result.get("ok") else 400, result)
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        if path == "/api/feature-tree/connect":
+            try:
+                result = feature_tree.connect_features(body)
+                return self._send_json(200 if result.get("ok") else 400, result)
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        if path == "/api/feature-tree/sync-vault":
+            try:
+                return self._send_json(200, feature_tree.sync_to_opensidian())
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        if path == "/api/windows-install/install":
+            if windows_install is None:
+                return self._send_json(503, {"ok": False, "error": "windows_install unavailable"})
+            try:
+                result = windows_install.install()
+                return self._send_json(200 if result.get("ok") else 400, result)
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
+
+        if path == "/api/windows-install/uninstall":
+            if windows_install is None:
+                return self._send_json(503, {"ok": False, "error": "windows_install unavailable"})
+            try:
+                result = windows_install.uninstall()
+                return self._send_json(200 if result.get("ok") else 400, result)
+            except Exception as e:
+                return self._send_json(500, {"ok": False, "error": str(e)})
 
         if path == "/api/engines/launch":
             engine_id = str(body.get("engine") or "").strip().lower()
@@ -1227,16 +1387,19 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path == "/api/window/open":
-            window = _webview_window
+            window = _desktop_window
             if window is None:
-                return self._send_json(503, {"ok": False, "error": "The native desktop window is not active."})
+                # The engine is running headless. Tell the caller what to do
+                # instead of failing with a cryptic error.
+                return self._send_json(503, {
+                    "ok": False,
+                    "error": "No desktop window is active. Open the UI at http://127.0.0.1:%d/ in a browser." % _app_port,
+                    "url": f"http://127.0.0.1:{_app_port}/",
+                })
             try:
-                window.show()
-                try:
-                    window.restore()
-                except Exception:
-                    pass
-                return self._send_json(200, {"ok": True})
+                if window.show():
+                    return self._send_json(200, {"ok": True, "mode": window.mode})
+                return self._send_json(503, {"ok": False, "error": "The desktop window could not be raised."})
             except Exception as exc:
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
@@ -1769,7 +1932,41 @@ class AppHandler(BaseHTTPRequestHandler):
             return self._send_json(200, res)
 
         if path == "/api/window":
-            return self._send_json(200, {"ok": True, "maximized": False})
+            # The custom title bar of the UI drives the desktop window through
+            # this endpoint: state / minimize / toggle_maximize / close /
+            # start_drag / show.
+            action = str(body.get("action") or "state").strip().lower()
+            if action == "close" and _desktop_window is not None:
+                settings = skills_manager.load_settings()
+                if settings.get("minimizeToTray", True) and _desktop_window.mode == "qt":
+                    # Keep running in the tray instead of quitting the engine.
+                    _desktop_window.hide()
+                    return self._send_json(200, {"ok": True, "action": action,
+                                                  "minimizedToTray": True,
+                                                  "window": _window_status()})
+            try:
+                import desktop_window
+
+                result = desktop_window.perform_action(action, _desktop_window)
+            except Exception as exc:
+                result = {"ok": False, "action": action, "error": str(exc)}
+            result["window"] = _window_status()
+            return self._send_json(200, result)
+
+        if path == "/api/window/mode":
+            mode = str(body.get("mode") or "").strip().lower()
+            if mode:
+                # Old launchers asked for the WebView2 engine by name; treat
+                # those as "any window" so stale shortcuts keep working.
+                mode = {"webview2": "auto", "edge": "auto", "edgechromium": "auto", "pywebview": "auto"}.get(mode, mode)
+                if mode not in ("auto", "qt", "browser", "none"):
+                    return self._send_json(400, {"ok": False, "error": "mode must be auto, qt, browser or none"})
+                skills_manager.save_settings({"windowMode": mode})
+                return self._send_json(200, {"ok": True, "mode": mode, "configuredMode": mode,
+                                              "window": _window_status(),
+                                              "note": "The new mode is used the next time Citadel Engine starts."})
+            return self._send_json(200, {"ok": True, "window": _window_status(),
+                                          "configuredMode": skills_manager.load_settings().get("windowMode") or "auto"})
 
         if path == "/api/audiolab/config":
             settings_obj = skills_manager.load_settings()
@@ -1878,7 +2075,13 @@ class AppHandler(BaseHTTPRequestHandler):
 
 
 class _SingleHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address = False
+    # SO_REUSEADDR lets the engine bind its port again right after a restart,
+    # even while the previous connection is still in TIME_WAIT. Without it the
+    # app silently drifted to a fallback port (17620, 17621, ...) on every
+    # restart, which broke the launcher's "open the existing window" check.
+    # Two live instances still cannot share the port - that needs
+    # SO_REUSEPORT, which is not enabled here.
+    allow_reuse_address = True
 
 
 def create_http_server(host="127.0.0.1", port=17614):
@@ -1971,8 +2174,21 @@ def _existing_instance_alive(port):
         return False
 
 
-def _run_tray(app_url):
-    qapp = QApplication(sys.argv)
+def _create_tray(app_url):
+    """Build the system tray icon inside the shared QApplication.
+
+    Returns the QSystemTrayIcon, or None when PyQt6 is not available.
+    The tray shares the QApplication of the embedded window, so both can be
+    shown at the same time.
+    """
+    if not HAS_PYQT6:
+        return None
+    try:
+        import desktop_window
+
+        qapp = desktop_window.ensure_qapplication()
+    except Exception:
+        return None
     qapp.setQuitOnLastWindowClosed(False)
     icon = QIcon(ICON_PATH) if os.path.isfile(ICON_PATH) else QIcon()
     tray = QSystemTrayIcon(icon, qapp)
@@ -2041,7 +2257,23 @@ def _run_tray(app_url):
     timer = QTimer()
     timer.timeout.connect(_sync_tray)
     timer.start(1500)
-    qapp.exec()
+    # Keep a reference so the timer is not garbage collected.
+    tray._citadel_timer = timer
+    return tray
+
+
+def _run_tray(app_url):
+    """Show the tray icon and own the Qt event loop until shutdown."""
+    tray = _create_tray(app_url)
+    if tray is None:
+        return False
+    import desktop_window
+
+    try:
+        desktop_window.ensure_qapplication().exec()
+    except Exception:
+        pass
+    return True
 
 
 _INSTANCE_MUTEX = None
@@ -2064,8 +2296,40 @@ def _acquire_single_instance_mutex():
     return True
 
 
+def _apply_runtime_patches():
+    """Wire the optional runtime feature modules into the HTTP handler.
+
+    These patches add the static ``app_ui`` asset fallback plus the
+    ``/api/local/*``, ``/api/capabilities`` and ``/api/diagnostics/ping``
+    routes. They used to be applied only by ``launch_desktop.py``, so starting
+    the engine with ``python app.py`` produced a half-working app: missing
+    stylesheets/scripts (404) and missing API routes. They now run for every
+    entry point, and each patch is idempotent.
+    """
+    steps = (
+        ("patch_static_routes", "apply"),
+        ("local_agent", "apply"),
+        ("capability_bridge", "apply"),
+    )
+    for module_name, func_name in steps:
+        try:
+            module = importlib.import_module(module_name)
+            getattr(module, func_name)()
+        except Exception as exc:
+            print(f"[Citadel Engine] optional module '{module_name}' skipped: {exc}")
+
+    try:
+        import local_agent
+        import citadel_local_runtime
+
+        citadel_local_runtime.patch_local_agent(local_agent)
+    except Exception as exc:
+        print(f"[Citadel Engine] local runtime extension skipped: {exc}")
+
+
 def _main_body():
     global _http_server, _app_port
+    _apply_runtime_patches()
     settings = skills_manager.load_settings()
     preferred_port = int(os.environ.get("ZS_APP_PORT") or settings.get("appPort") or 17614)
     app_url = f"http://127.0.0.1:{preferred_port}"
@@ -2096,17 +2360,29 @@ def _main_body():
     if sys.platform != "win32":
         threading.Thread(target=_discord_rpc.run_forever, name="Citadel Engine Discord RPC", daemon=True).start()
 
+    window = None
     if settings.get("autoOpenWindow", True) and "--no-window" not in sys.argv:
-        try:
-            run_embedded_app_window(app_url)
-        finally:
-            request_shutdown()
-    else:
-        try:
+        window = run_embedded_app_window(app_url)
+
+    tray_wanted = bool(settings.get("minimizeToTray", True))
+    try:
+        if window is not None and window.mode == "qt":
+            # The embedded window and the tray icon share one QApplication.
+            if tray_wanted:
+                _create_tray(app_url)
+            window.wait()
+        elif tray_wanted and _run_tray(app_url):
+            # The tray owns the Qt event loop and quits on shutdown.
+            pass
+        else:
+            # Browser / headless mode without a tray: the local service keeps
+            # running until the user quits from the UI or the console.
             while not _shutdown_requested.is_set():
                 time.sleep(0.5)
-        except KeyboardInterrupt:
-            request_shutdown()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        request_shutdown()
 
 
 def _fatal_dialog(message: str) -> None:

@@ -10,8 +10,12 @@ def apply() -> None:
     if _APPLIED:
         return
     try:
-        import app as app_mod
+        import citadel_paths
+
+        app_mod = citadel_paths.current_app_module()
     except Exception:
+        return
+    if app_mod is None:
         return
 
     handler = getattr(app_mod, "AppHandler", None)

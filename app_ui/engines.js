@@ -32,8 +32,11 @@
   const count = document.getElementById('engines-count');
   const refresh = document.getElementById('engines-refresh');
   let engines = [];
-  const glyphs = {roblox:'R',sculta:'S',opensidian:'O',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
+  const glyphs = {roblox:'R',sculta:'S',opensidian:'O',featuretree:'FT',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  // The nav item each integrated workspace lives under.
+  const INTEGRATED_VIEWS = {sculta:'sculta', opensidian:'obsidian', featuretree:'featuretree'};
 
   function openIntegrated(id) {
     if (id === 'sculta' && window.CitadelScultaStudio && typeof window.CitadelScultaStudio.open === 'function') {
@@ -43,6 +46,10 @@
     if (id === 'opensidian' && window.CitadelOpenSidian && typeof window.CitadelOpenSidian.open === 'function') {
       window.CitadelOpenSidian.open();
       return true;
+    }
+    if (id === 'featuretree') {
+      const nav = document.querySelector('[data-view="featuretree"]');
+      if (nav) { nav.click(); return true; }
     }
     return false;
   }
@@ -76,14 +83,15 @@
       // retry after short delay if scripts still loading
       setTimeout(function () {
         if (openIntegrated(id)) return;
-        const nav = document.querySelector(`[data-view="${id === 'opensidian' ? 'obsidian' : id === 'sculta' ? 'sculta' : 'home'}"]`);
+        const nav = document.querySelector(`[data-view="${INTEGRATED_VIEWS[id] || 'home'}"]`);
         if (nav) nav.click();
       }, 400);
       return;
     }
     if (!engine.available) {
-      const env = ({unity:'CITADEL_UNITY',unreal:'CITADEL_UNREAL',godot:'CITADEL_GODOT',blender:'CITADEL_BLENDER',gamemaker:'CITADEL_GAMEMAKER',o3de:'CITADEL_O3DE',roblox:'CITADEL_ROBLOX_STUDIO',maya:'CITADEL_MAYA',houdini:'CITADEL_HOUDINI',cinema4d:'CITADEL_C4D',vscode:'CITADEL_VSCODE',ollama:'CITADEL_OLLAMA_URL'})[id];
-      window.alert(`${engine.name} was not detected. Set ${env || 'the engine path env'} to the full executable path, then restart Citadel Engine and refresh discovery.`);
+      // The engine registry owns the env var name - do not guess it here.
+      const env = engine.env || '';
+      window.alert(`${engine.name} was not detected. Set ${env || 'the engine path environment variable'} to the full executable path, then restart Citadel Engine and refresh discovery.`);
       return;
     }
     const button = grid.querySelector(`[data-engine="${id}"]`);

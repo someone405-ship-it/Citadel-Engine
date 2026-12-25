@@ -19,7 +19,10 @@ import uuid
 import urllib.error
 import urllib.request
 
+import citadel_paths
+
 DEFAULT_DISCORD_CLIENT_ID = "1577993300651147264"
+APP_VERSION = citadel_paths.app_version()
 DEFAULT_DISCORD_LOGO = "https://raw.githubusercontent.com/alihsgsy272828xh/AstroX/main/brand.png"
 
 
@@ -214,7 +217,7 @@ class DiscordRpcWorker:
                                     "timestamps": {"start": self.start_ts},
                                     "assets": {
                                         "large_image": logo,
-                                        "large_text": "Citadel Engine 1.0.0 · AI Bridge for Roblox Studio",
+                                        "large_text": f"Citadel Engine {APP_VERSION} · AI Bridge for Roblox Studio",
                                     },
                                     "buttons": [
                                         {"label": "GitHub", "url": "https://github.com/someone405-ship-it/Citadel-Engine"},

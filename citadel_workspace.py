@@ -353,7 +353,6 @@ def vault_search(query: str, limit: int = 12) -> dict[str, Any]:
     with _file_lock():
         state = _load_state()
         _sync_vault(state)
-        root = vault_dir().resolve()
         terms = [x for x in re.findall(r"[\w-]{2,}", q.lower()) if x not in {"the", "and", "for", "with", "from", "this", "that"}]
         results = []
         for meta in _vault_inventory_unlocked():
@@ -803,15 +802,48 @@ def opensidian_executable() -> Path | None:
     return next((candidate.resolve() for candidate in candidates if candidate.is_file()), None)
 
 
+def opensidian_installer() -> Path | None:
+    """Find the bundled OpenSidian desktop installer, if there is one.
+
+    The repository ships the Windows setup executable under
+    ``extras/opensidian``. It is an *installer*, not the application, so it
+    must never be treated as the executable - but the UI should know that the
+    installer is available instead of claiming OpenSidian is missing.
+    """
+    folder = Path(citadel_paths.data_dir("extras")) / "opensidian"
+    if not folder.is_dir():
+        return None
+    for pattern in ("OpenSidian-*-Setup*.exe", "OpenSidian*.exe", "OpenSidian*.msi"):
+        for candidate in sorted(folder.glob(pattern)):
+            if candidate.is_file():
+                return candidate
+    return None
+
+
 def opensidian_status() -> dict[str, Any]:
     exe = opensidian_executable()
+    installer = opensidian_installer()
+    if exe:
+        message = "OpenSidian desktop detected."
+    elif installer:
+        message = (
+            "The OpenSidian desktop installer is bundled "
+            f"({installer.name}). Run it once to enable the external app - "
+            "OpenSidian Studio is available in-app either way."
+        )
+    else:
+        message = (
+            "OpenSidian desktop is not installed. OpenSidian Studio remains "
+            "available in-app."
+        )
     return {
         "available": exe is not None,
         "installed": exe is not None,
         "executable": str(exe) if exe else None,
+        "installer": str(installer) if installer else None,
         "vault_path": str(vault_dir()),
         "in_app_workspace": True,
-        "message": "OpenSidian desktop detected." if exe else "OpenSidian source is bundled; build/install its desktop app to enable external launch. OpenSidian Studio remains available in-app.",
+        "message": message,
     }
 
 

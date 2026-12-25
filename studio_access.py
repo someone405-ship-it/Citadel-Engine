@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Citadel Engine — deep Roblox Studio access layer (v1.0.0).
+Citadel Engine — deep Roblox Studio access layer.
 
 Provides a stable, high-level API the desktop app and agents use to talk to
 Roblox Studio via the existing MCP bridge (StudioMCP / built-in Studio MCP).
@@ -18,6 +18,8 @@ and dual-agent playbooks can show what Studio can do.
 """
 from __future__ import annotations
 
+import citadel_paths
+
 import json
 import os
 import socket
@@ -28,6 +30,14 @@ from typing import Any, Optional
 
 # Official / common loopback port used by StudioMCP and community bridges
 DEFAULT_STUDIO_MCP_PORT = 13469
+
+
+def _app_version() -> str:
+    """Version of the running Citadel Engine build."""
+    try:
+        return citadel_paths.app_version()
+    except Exception:
+        return "2.0.1"
 
 # High-value Studio operations the AI should prefer (names match common MCP tools)
 STUDIO_TOOL_CATALOG = [
@@ -189,7 +199,7 @@ def capability_report() -> dict[str, Any]:
     return {
         "ok": True,
         "product": "Citadel Engine",
-        "version": "1.0.9",
+        "version": _app_version(),
         "studio_running": running,
         "studio_mcp_port": studio_mcp_port(),
         "studio_mcp_port_open": mcp_up,

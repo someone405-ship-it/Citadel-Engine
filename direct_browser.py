@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 DEFAULT_CDP_PORT = int(os.environ.get("CITADEL_CDP_PORT") or "9222")
 CDP_HOST = "127.0.0.1"

@@ -108,7 +108,7 @@ def _enable_ansi_colors():
 HOST = "127.0.0.1"
 # Keep in sync with Citadel Engine package (direct browser mode; extension optional) "version" - printed at
 # startup so a user's terminal output alone tells us which build they're on.
-BRIDGE_VERSION = "1.0.9"
+BRIDGE_VERSION = citadel_paths.app_version()
 PORT = int(os.environ.get("ZS_BRIDGE_PORT", "17613"))
 HERE = citadel_paths.install_root()
 CONFIG_PATH = citadel_paths.data_file("config.json")
@@ -881,7 +881,12 @@ def reload_servers():
     # Add or replace changed servers
     to_start = []
     for sid, spec in servers.items():
+        if not isinstance(spec, dict):
+            continue
         cmd = spec.get("command")
+        if not cmd:
+            # Remote / malformed entry - this bridge only speaks stdio.
+            continue
         args = list(spec.get("args") or [])
         env = spec.get("env") or {}
         existing = mgr.clients.get(sid)
@@ -998,6 +1003,12 @@ class MCPClient:
         self.stderr_tail = []
         self.restart_times = []
         self.loop_warned_at = 0.0
+        # Timestamp of the last "found dead - auto-restarting" line. A server
+        # that cannot start (StudioMCP.exe missing, wrong command, ...) would
+        # otherwise print that line every few seconds forever.
+        self.restart_logged_at = 0.0
+        # Same throttle for the "auto-restart failed" line.
+        self.restart_error_logged_at = 0.0
         # Set when the configured command itself couldn't be launched at all
         # (e.g. 'uvx' not installed / not on PATH). This is NOT a crash - the
         # process never existed, so last_exit/stderr_tail stay empty and the
@@ -1105,7 +1116,7 @@ class MCPClient:
                 self._request("initialize", {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {},
-                    "clientInfo": {"name": "citadel-bridge", "version": "1.0.0"},
+                    "clientInfo": {"name": "citadel-bridge", "version": BRIDGE_VERSION},
                 }, timeout=30)
                 self._notify("notifications/initialized")
                 # Some MCP servers (notably Roblox's StudioMCP) advertise 0 tools at
@@ -1358,10 +1369,25 @@ class MCPManager:
 
     def load_config(self):
         servers = _read_config().get("mcpServers", {}) or {}
+        skipped = []
         for sid, spec in servers.items():
+            if not isinstance(spec, dict):
+                continue
+            command = spec.get("command")
+            if not command:
+                # Remote MCP servers (an "url" instead of a "command") are not
+                # stdio servers. This bridge only speaks stdio, so trying to
+                # spawn them produced a permanent "command not found: 'None'"
+                # restart loop. Skip them with a clear message instead.
+                kind = "url" if spec.get("url") else "no command"
+                skipped.append(f"{sid} ({kind})")
+                continue
             self.clients[sid] = MCPClient(
-                sid, spec.get("command"), spec.get("args"), spec.get("env"))
+                sid, command, spec.get("args"), spec.get("env"))
         log(f"configured {len(self.clients)} MCP server(s): {', '.join(self.clients) or '(none)'}", "cy")
+        if skipped:
+            log(f"skipped non-stdio MCP server(s): {', '.join(skipped)} "
+                f"(this bridge only runs local stdio servers)", "yl")
 
     def start_all(self):
         # Launch every configured server IN PARALLEL, not one after another.
@@ -2166,19 +2192,25 @@ async def server_watch():
                         log(f"[{sid}] common causes: its app is not running (e.g. Blender + addon), a port "
                             f"conflict, an antivirus killing it, or a bad command in config.json. "
                             f"Auto-restart continues in the background.", "yl")
-                    if looping and client.restart_times and now - client.restart_times[-1] < 15:
-                        # Clearly hopeless right now: drop to a ~15s cadence so a
+                    if looping and client.restart_times and now - client.restart_times[-1] < 30:
+                        # Clearly hopeless right now: drop to a ~30s cadence so a
                         # broken command isn't hammer-spawned every 5 seconds,
                         # while still retrying forever (the cause may clear, e.g.
-                        # the user finally opens Blender).
+                        # the user finally opens Blender or Studio).
                         continue
                     client.restart_times.append(now)
-                    log(f"[{sid}] found dead - auto-restarting...", "yl")
+                    if now - client.restart_logged_at >= 60:
+                        client.restart_logged_at = now
+                        log(f"[{sid}] found dead - auto-restarting...", "yl")
                     await asyncio.to_thread(client.start)
                     mgr.rebuild_index()
                     await broadcast_status()  # tell any connected extension right away
             except Exception as e:
-                log(f"[{sid}] auto-restart failed: {e}", "rd")
+                # During a crash loop the banner above already explains the
+                # cause - repeating the raw error every few seconds is noise.
+                if now - client.restart_error_logged_at >= 60:
+                    client.restart_error_logged_at = now
+                    log(f"[{sid}] auto-restart failed: {e}", "rd")
 
 
 def _current_studio_exe():

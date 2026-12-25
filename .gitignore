@@ -9,9 +9,16 @@ build/
 .DS_Store
 Thumbs.db
 *.log
+logs/
 .env
 .env.*
 CitadelEngine.ico
 *.zip
 .idea/
 .vscode/
+
+# Runtime state written next to the app
+app_settings.json
+data/
+audiolab/
+app_ui/media/citadel-cinematic-intro.mp4
