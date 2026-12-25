@@ -13,6 +13,7 @@ REQUIRED = [
     "launch_desktop.py",
     "app.py",
     "bridge.py",
+    "local_agent.py",
     "ui_static.py",
     "patch_static_routes.py",
     "ensure_media.py",
@@ -26,6 +27,7 @@ REQUIRED = [
     "app_ui/citadel.js",
     "app_ui/citadel-branding.js",
     "app_ui/agent-mode-bar.js",
+    "app_ui/local-chat.js",
     "app_ui/owner-bubble.js",
     "app_ui/owner-bubble.css",
     "app_ui/opensidian-graph.js",
@@ -55,8 +57,7 @@ def main() -> int:
     if "base.styles.css" not in styles:
         failed.append("styles.css does not import base.styles.css")
 
-    # JS must not be empty stubs
-    for rel in ("app_ui/agent-mode-bar.js", "app_ui/owner-bubble.js", "app_ui/sculta-studio.js"):
+    for rel in ("app_ui/agent-mode-bar.js", "app_ui/local-chat.js", "app_ui/owner-bubble.js"):
         text = (ROOT / rel).read_text(encoding="utf-8", errors="replace")
         if "function" not in text and "=>" not in text:
             failed.append(f"{rel} looks empty/broken")
@@ -65,6 +66,7 @@ def main() -> int:
     try:
         import ui_static  # noqa: F401
         import patch_static_routes  # noqa: F401
+        import local_agent  # noqa: F401
     except Exception as exc:
         failed.append(f"import error: {exc}")
 

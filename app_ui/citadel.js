@@ -25,6 +25,7 @@
   load('ce-sculta-studio', '/sculta-studio.js', true);
   load('ce-opensidian', '/opensidian-graph.js', true);
   load('ce-owner-bubble', '/owner-bubble.js', true);
+  load('ce-local-chat', '/local-chat.js', true);
 
   load('ce-branding', '/citadel-branding.js', true);
   load('ce-agent-bar', '/agent-mode-bar.js', true);

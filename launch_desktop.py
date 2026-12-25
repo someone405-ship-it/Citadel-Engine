@@ -2,7 +2,7 @@
 """Citadel Engine desktop entry used by CitadelEngine.vbs (pythonw, no console).
 
 Delegates to app.main so the VBS launcher and CitadelEngine.cmd share one runtime path.
-Applies UI static-route patch and decodes cinematic intro before the server starts.
+Applies UI static-route patch, local agent API, and decodes cinematic intro before the server starts.
 """
 from __future__ import annotations
 
@@ -46,6 +46,16 @@ def main() -> int:
     except Exception as exc:
         try:
             sys.stderr.write(f"static patch skipped: {exc}\n")
+        except Exception:
+            pass
+
+    try:
+        import local_agent
+
+        local_agent.apply()
+    except Exception as exc:
+        try:
+            sys.stderr.write(f"local agent patch skipped: {exc}\n")
         except Exception:
             pass
 
