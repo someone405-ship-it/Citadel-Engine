@@ -952,7 +952,7 @@ class AppHandler(BaseHTTPRequestHandler):
             "/owner-bubble.js": "owner-bubble.js", "/owner-bubble.css": "owner-bubble.css",
             "/sculta-studio.js": "sculta-studio.js", "/sculta-studio.css": "sculta-studio.css",
             "/opensidian-graph.js": "opensidian-graph.js", "/opensidian-graph.css": "opensidian-graph.css",
-            "/hud-theme.css": "hud-theme.css", "/ai-tabbar.js": "ai-tabbar.js", "/vendor/three/three.module.js": "vendor/three/three.module.js", "/vendor/three/OrbitControls.js": "vendor/three/OrbitControls.js",
+            "/hud-theme.css": "hud-theme.css", "/ai-tabbar.js": "ai-tabbar.js", "/vendor/three/three.module.js": "vendor/three/three.module.js", "/vendor/three/OrbitControls.js": "vendor/three/OrbitControls.js", "/vendor/three/GLTFLoader.js": "vendor/three/GLTFLoader.js", "/vendor/three/BufferGeometryUtils.js": "vendor/three/BufferGeometryUtils.js",
         }
         if path in feature_assets:
             return self._serve_file(os.path.join(UI_DIR, feature_assets[path]))

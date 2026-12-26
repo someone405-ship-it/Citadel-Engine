@@ -300,3 +300,23 @@
 #sculta-viewport:active { cursor: grabbing; }
 #sculta-viewport:focus-visible { box-shadow: inset 0 0 0 1px rgba(200, 210, 230, 0.35); }
 .sculta-zoom-btn svg { display: block; }
+
+/* ── GLB import ── */
+.sculta-import { display: flex; }
+.sculta-viewport-wrap.is-dragover::after {
+  content: "Drop model.glb to open it";
+  position: absolute;
+  inset: 12px;
+  border: 1px dashed rgba(200, 210, 230, 0.55);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8ecf4;
+  background: rgba(7, 9, 13, 0.6);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 4;
+}

@@ -98,6 +98,7 @@
   }
 
   var MATERIALS = {
+    original: { label: 'Original',      base: [200, 200, 200], alpha: 1 },
     steel:    { label: 'Brushed Steel', base: [150, 160, 175], alpha: 0.92 },
     gunmetal: { label: 'Gunmetal',      base: [70, 76, 88],    alpha: 0.94 },
     carbon:   { label: 'Carbon Fiber',  base: [40, 44, 52],    alpha: 0.95 },
@@ -123,7 +124,7 @@
     var title = document.getElementById('sculta-model-name');
     if (title) title.textContent = state.name || 'No model';
     var empty = document.getElementById('sculta-viewport-empty');
-    if (empty) empty.hidden = !!state.mesh;
+    if (empty) empty.hidden = !!state.mesh || !!glbRoot;
   }
 
   function makeBox(s) {
@@ -265,6 +266,8 @@
   var materialCache = {};
   var loopId = 0;
   var loadPromise = null;
+  var glbRoot = null;
+  var GLTFLoaderCtor = null;
   var DEFAULT_CAM = { pos: [6.2, 4.6, 7.4], target: [0, 0.8, 0] };
 
   var MATERIAL_STYLE = {
@@ -282,10 +285,12 @@
     if (!loadPromise) {
       loadPromise = Promise.all([
         import('/vendor/three/three.module.js'),
-        import('/vendor/three/OrbitControls.js')
+        import('/vendor/three/OrbitControls.js'),
+        import('/vendor/three/GLTFLoader.js')
       ]).then(function (mods) {
         THREE = mods[0];
         OrbitControlsCtor = mods[1].OrbitControls;
+        GLTFLoaderCtor = mods[2].GLTFLoader;
         return true;
       }).catch(function (err) {
         loadPromise = null;
@@ -360,6 +365,7 @@
   }
 
   function clearModel() {
+    glbRoot = null;
     if (!modelGroup) return;
     while (modelGroup.children.length) {
       var child = modelGroup.children[0];
@@ -376,7 +382,8 @@
     clearModel();
     if (!state.mesh) return;
     var geo = buildGeometry(state.mesh);
-    var mesh = new THREE.Mesh(geo, getMaterial(state.texture));
+    var finish = state.texture === 'original' ? 'steel' : state.texture;
+    var mesh = new THREE.Mesh(geo, getMaterial(finish));
     mesh.material.wireframe = state.wireframe;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -393,24 +400,49 @@
   }
 
   function applyMaterial() {
+    if (glbRoot) { applyGlbMaterial(); return; }
     if (!modelMesh) return;
-    modelMesh.material = getMaterial(state.texture);
+    modelMesh.material = getMaterial(state.texture === 'original' ? 'steel' : state.texture);
     modelMesh.material.wireframe = state.wireframe;
   }
 
+  function applyGlbMaterial() {
+    if (!glbRoot) return;
+    glbRoot.traverse(function (o) {
+      if (!o.isMesh) return;
+      if (!o.userData.sculptaOriginal) o.userData.sculptaOriginal = o.material;
+      if (state.texture === 'original') {
+        o.material = o.userData.sculptaOriginal;
+      } else {
+        o.material = getMaterial(state.texture);
+      }
+      o.material.wireframe = state.wireframe;
+      o.castShadow = true;
+      o.receiveShadow = true;
+    });
+  }
+
+  function syncTextureButtons() {
+    var label = (MATERIALS[state.texture] || {}).label;
+    document.querySelectorAll('.sculta-texture-btn').forEach(function (b) {
+      b.classList.toggle('is-on', b.textContent === label);
+    });
+  }
+
   function fitToModel() {
-    if (!modelMesh || !camera) return;
-    var sphere = modelMesh.geometry.boundingSphere;
-    var center = sphere.center.clone().add(modelGroup.position);
+    if (!camera || !modelGroup || !THREE) return;
+    var box = new THREE.Box3().setFromObject(modelGroup);
+    if (box.isEmpty()) return;
+    var sphere = box.getBoundingSphere(new THREE.Sphere());
     var radius = Math.max(sphere.radius, 0.5);
     var dir = new THREE.Vector3(0.62, 0.45, 0.78).normalize();
-    controls.target.copy(center);
-    camera.position.copy(center).addScaledVector(dir, radius * 3.1);
+    controls.target.copy(sphere.center);
+    camera.position.copy(sphere.center).addScaledVector(dir, radius * 3.1);
     controls.update();
   }
 
   function resetCamera() {
-    if (modelMesh) { fitToModel(); return; }
+    if (modelMesh || glbRoot) { fitToModel(); return; }
     camera.position.set(DEFAULT_CAM.pos[0], DEFAULT_CAM.pos[1], DEFAULT_CAM.pos[2]);
     controls.target.set(DEFAULT_CAM.target[0], DEFAULT_CAM.target[1], DEFAULT_CAM.target[2]);
     controls.update();
@@ -556,6 +588,7 @@
       '    </div>' +
       '    <aside class="sculta-side">' +
       '      <div class="sculta-card"><h4>Model Stats</h4><div class="sculta-stats" id="sculta-model-name">No model</div><div class="sculta-stats" id="sculta-model-stats">0 parts · 0 verts · 0 tris</div></div>' +
+      '      <div class="sculta-card"><h4>Import Model</h4><div class="sculta-import"><button type="button" class="sculta-texture-btn" id="sculta-import-btn">Open .glb model</button><input type="file" id="sculta-file" accept=".glb,.gltf" hidden /></div><p class="sculta-card-note">Open the model.glb from a Sculta build, or drop it onto the viewport.</p></div>' +
       '      <div class="sculta-card"><h4>Material / Texture</h4><div class="sculta-textures" id="sculta-textures"></div><p class="sculta-card-note">Give the AI-built model a surface finish. Applied live in the 3D viewport.</p></div>' +
       '      <div class="sculta-card"><h4>Live Build Log</h4><div class="sculta-log" id="sculta-live-log">Ready. Sculta MCP viewport online.</div></div>' +
       '      <div class="sculta-card"><h4>Recent Exports</h4><div class="sculta-exports" id="sculta-exports"></div></div>' +
@@ -605,6 +638,21 @@
         if (z === 'fit') resetCamera();
         log('Zoom ' + z);
       });
+    });
+
+    var fileInput = document.getElementById('sculta-file');
+    document.getElementById('sculta-import-btn').addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) loadGLB(fileInput.files[0]);
+      fileInput.value = '';
+    });
+    var wrap = canvas.parentNode;
+    wrap.addEventListener('dragover', function (e) { e.preventDefault(); wrap.classList.add('is-dragover'); });
+    wrap.addEventListener('dragleave', function () { wrap.classList.remove('is-dragover'); });
+    wrap.addEventListener('drop', function (e) {
+      e.preventDefault();
+      wrap.classList.remove('is-dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadGLB(e.dataTransfer.files[0]);
     });
 
     var textures = document.getElementById('sculta-textures');
@@ -661,6 +709,60 @@
     });
   }
 
+  function glbStats(root) {
+    var parts = 0, verts = 0, tris = 0;
+    root.traverse(function (o) {
+      if (!o.isMesh) return;
+      parts++;
+      var g = o.geometry;
+      var pc = g.attributes.position ? g.attributes.position.count : 0;
+      verts += pc;
+      tris += g.index ? g.index.count / 3 : pc / 3;
+    });
+    return { parts: parts, verts: verts, tris: Math.round(tris) };
+  }
+
+  function loadGLB(file) {
+    if (!file) return;
+    if (!/\.(glb|gltf)$/i.test(file.name)) {
+      log('Only .glb or .gltf models can be imported');
+      return;
+    }
+    ensureOverlay();
+    overlay.hidden = false;
+    loadThree().then(function (ok) {
+      if (!ok) return;
+      if (!renderer) initScene();
+      var url = URL.createObjectURL(file);
+      new GLTFLoaderCtor().load(url, function (gltf) {
+        URL.revokeObjectURL(url);
+        clearModel();
+        glbRoot = gltf.scene;
+        modelGroup.position.set(0, 0, 0);
+        modelGroup.add(glbRoot);
+        var box = new THREE.Box3().setFromObject(glbRoot);
+        modelGroup.position.y = -box.min.y;
+        state.mesh = null;
+        state.name = file.name;
+        var st = glbStats(glbRoot);
+        state.parts = st.parts;
+        state.verts = st.verts;
+        state.tris = st.tris;
+        state.texture = 'original';
+        syncTextureButtons();
+        applyGlbMaterial();
+        renderExportsActive(null);
+        updateStats();
+        fitToModel();
+        log('Imported model · ' + file.name + ' · ' + st.parts + ' parts');
+        startLoop();
+      }, undefined, function (err) {
+        URL.revokeObjectURL(url);
+        log('Could not open model: ' + (err && err.message ? err.message : err));
+      });
+    });
+  }
+
   function open() {
     ensureOverlay();
     overlay.hidden = false;
@@ -677,8 +779,8 @@
         return;
       }
       if (!renderer) initScene();
-      applyModel(false);
-      if (modelMesh) fitToModel();
+      if (!glbRoot) applyModel(false);
+      if (modelMesh || glbRoot) fitToModel();
       startLoop();
     });
   }
