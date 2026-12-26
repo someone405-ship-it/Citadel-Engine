@@ -56,8 +56,8 @@ def main() -> int:
             failed.append(f"missing/empty: {rel}")
 
     ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    if ver != "2.0.0":
-        failed.append(f"VERSION is {ver!r}, expected 2.0.0")
+    if ver != "3.0.1":
+        failed.append(f"VERSION is {ver!r}, expected 3.0.1")
 
     html = (UI / "index.html").read_text(encoding="utf-8", errors="replace")
     for token in ("/app.js", "/styles.css", "/engines.js", "/citadel.js"):
