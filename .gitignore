@@ -15,3 +15,7 @@ CitadelEngine.ico
 *.zip
 .idea/
 .vscode/
+
+# PyInstaller output (built by CI; downloaded locally under exe/)
+dist-exe/
+exe/

@@ -882,6 +882,10 @@ def reload_servers():
     to_start = []
     for sid, spec in servers.items():
         cmd = spec.get("command")
+        if not cmd:
+            # Remote (URL-only) servers such as the hosted Figma MCP are not local
+            # processes; the bridge cannot start them, so skip instead of crashing.
+            continue
         args = list(spec.get("args") or [])
         env = spec.get("env") or {}
         existing = mgr.clients.get(sid)
