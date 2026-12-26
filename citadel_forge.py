@@ -283,3 +283,44 @@ def generate(kind: str, seed: Any = 1, params: dict | None = None) -> dict[str, 
     result = fn(seed, params or {})
     result["ok"] = True
     return result
+
+
+def daily_challenge(day: str | None = None) -> dict[str, Any]:
+    """Deterministic combo-of-the-day (2.3.0): same date = same challenge.
+
+    Combines a quest (difficulty follows the weekday), palette, zones,
+    a title idea and a loot luck roll so one click gives a full build brief.
+    """
+    import datetime as _dt
+
+    if day:
+        try:
+            date_obj = _dt.date.fromisoformat(str(day)[:10])
+        except ValueError as exc:
+            raise ValueError(f"date must be YYYY-MM-DD, got {day!r}") from exc
+    else:
+        date_obj = _dt.date.today()
+    seed = date_obj.year * 10000 + date_obj.month * 100 + date_obj.day
+    difficulty = min(10, date_obj.weekday() + 1)  # Mon=1 ... weekend ramps up
+    return {
+        "ok": True, "kind": "daily_challenge", "date": date_obj.isoformat(),
+        "weekday": date_obj.strftime("%A"), "seed": seed,
+        "quest": gen_quest(seed, {"difficulty": difficulty}),
+        "palette": gen_palette(seed),
+        "zones": gen_zone_names(seed, {"count": 3})["names"],
+        "title_idea": gen_gametitle(seed, {"count": 1})["titles"][0],
+        "loot_luck": round(_rng(seed, "daily-luck").uniform(0.8, 1.6), 2),
+        "tip": _DAILY_TIPS[seed % len(_DAILY_TIPS)],
+    }
+
+
+_DAILY_TIPS = [
+    "Greybox the core loop before adding any art — if it is fun in boxes, it is fun dressed up.",
+    "Playtest your hardest moment first; tune from there, not from the spawn point.",
+    "One new mechanic per update. Ship it, watch one player, then add the next.",
+    "Name your RemoteEvents after what they mean in the fiction, not the data they carry.",
+    "Cap your rarest drop under 1% — scarcity is a feeling, not a number.",
+    "Write the loss condition down. A game you cannot lose has no tension to tune.",
+    "Screenshot your UI at phone aspect ratio before you call it responsive.",
+    "Automate the boring check (run the playtest, read the console) before adding features.",
+]

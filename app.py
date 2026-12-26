@@ -71,6 +71,7 @@ try:
     import citadel_health  # noqa: E402  (2.1.0: deep health checks)
     import opencode_bridge  # noqa: E402  (2.2.0: OpenCode server + MCP install)
     import citadel_graph  # noqa: E402  (2.2.0: vault connections with purposes)
+    import citadel_report  # noqa: E402  (2.3.0: session report markdown)
     try:
         import figma_bridge  # noqa: E402
     except Exception:
@@ -80,7 +81,7 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "2.2.0"  # kept in sync with ./VERSION by launch_desktop.py
+APP_VERSION = "2.3.0"  # kept in sync with ./VERSION by launch_desktop.py
 
 bridge.EMBEDDED_MODE = True
 
@@ -1176,6 +1177,35 @@ class AppHandler(BaseHTTPRequestHandler):
 
         if path == "/api/forge/catalog":
             return self._send_json(200, citadel_forge.catalog())
+
+        if path == "/api/forge/daily":
+            try:
+                from urllib.parse import parse_qs as _pq3
+                _qs3 = _pq3(urlparse(self.path).query)
+                _day = (_qs3.get("date") or [None])[0]
+                return self._send_json(200, citadel_forge.daily_challenge(_day))
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+
+        if path == "/api/report/session":
+            try:
+                _cap2 = studio_access.capability_report()
+                _graph = citadel_graph.build_connections(
+                    citadel_workspace.vault_dir(), citadel_kit.list_modules(), max_notes=60)
+                return self._send_json(200, citadel_report.build_report({
+                    "generatedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    "version": APP_VERSION,
+                    "studio": {"connected": _cap2.get("connected"), "tool_count": _cap2.get("tool_count")},
+                    "opencode": {"healthy": opencode_bridge.health().get("healthy"),
+                                 "server_url": opencode_bridge.server_url()},
+                    "activity": bridge.get_activity().get("items") or [],
+                    "activityStats": bridge.get_activity().get("stats", {}),
+                    "sculta": citadel_unified.sculta_projects(),
+                    "graphStats": _graph.get("stats", {}),
+                    "state": citadel_workspace.get_state(),
+                }))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path == "/api/opencode/status":
             try:

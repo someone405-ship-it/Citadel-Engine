@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.3.0
+
+- **Builder Badges** — 17 achievements (First Forge, Master Smith, Production
+  Line, Token Spender, Panel Explorer, Secret Keeper…) with confetti toasts,
+  a badge case in Advanced Hub, and a Konami-code easter egg.
+- **UI sound synth** — click blips, task chimes, forge sparkles and badge
+  fanfares generated live with WebAudio (zero audio files), toggle in Advanced Hub.
+- **Forge Daily Challenge** — `GET /api/forge/daily`: deterministic quest +
+  palette + zones + title + loot-luck combo for the date, weekday-scaled
+  difficulty, plus a rotating dev tip. Daily card on the Dashboard strip and
+  a 🎲 button in the Forge.
+- **Forge → Vault** — save any generated result straight into OpenSidian as a note.
+- **Studio snapshots in AI Preview** — capture the Studio viewport into a
+  click-to-download gallery (also from Advanced Hub).
+- **Session report export** — `GET /api/report/session` builds a Markdown
+  report (task, activity, Sculta projects, vault stats, Studio/OpenCode,
+  badges); 📄 Export in AI Preview downloads it.
+- **Capture to vault** — clipboard (or paste prompt) saved as a dated
+  OpenSidian note from AI Preview.
+- **Dashboard usage chart** — 7-day AI token spark-bars next to the KPIs.
+
 ## 2.2.0
 
 - **OpenCode AI connects both ways** — new OpenCode panel + `opencode_bridge.py`:

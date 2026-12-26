@@ -20,7 +20,7 @@
     root = el('div', 'ce2-root'); root.id = 'ce-preview-root'; root.setAttribute('hidden', '');
     root.innerHTML =
       '<div class="ce2-panel ce-prev-panel"><div class="ce2-head"><div><h2>👁 AI Preview</h2><div class="ce2-sub">What agents are making right now — Sculta (built-in 3D) · OpenSidian connections · activity</div></div><div class="ce2-sp"></div>' +
-      '<span class="ce2-pill warn" id="ce-prev-studio">Studio MCP …</span><button type="button" class="ce2-btn" id="ce-prev-wait">Wait for Studio</button>' +
+      '<span class="ce2-pill warn" id="ce-prev-studio">Studio MCP …</span><button type="button" class="ce2-btn" id="ce-prev-snap">📸 Snapshot</button><button type="button" class="ce2-btn" id="ce-prev-report">📄 Export report</button><button type="button" class="ce2-btn" id="ce-prev-capture">📥 Capture note</button><button type="button" class="ce2-btn" id="ce-prev-wait">Wait for Studio</button>' +
       '<button type="button" class="ce2-btn" id="ce-prev-refresh">↻</button><button type="button" class="ce2-btn" id="ce-prev-close">Close</button></div>' +
       '<div class="ce-prev-grid">' +
       '<section class="ce-prev-col"><div class="ce2-label">Sculta — built-in 3D</div><div id="ce-prev-sculta" class="ce-prev-list"></div>' +
@@ -29,12 +29,16 @@
       '<div id="ce-prev-graph" class="ce-prev-graph"></div>' +
       '<div class="ce-prev-purpose" id="ce-prev-purpose">Click a node to see its purpose and neighbours.</div></section>' +
       '<section class="ce-prev-col"><div class="ce2-label">Live agent activity</div><div id="ce-prev-activity" class="ce-prev-list"></div>' +
-      '<div class="ce2-label" style="margin-top:10px">Current task</div><div id="ce-prev-task" class="ce2-sub">—</div></section>' +
+      '<div class="ce2-label" style="margin-top:10px">Current task</div><div id="ce-prev-task" class="ce2-sub">—</div>' +
+      '<div class="ce2-label" style="margin-top:10px">Studio snapshots</div><div id="ce-prev-shots" class="ce-prev-shots"><span class="ce2-sub">Press 📸 Snapshot — captures appear here.</span></div></section>' +
       '</div></div>';
     document.body.appendChild(root);
     root.addEventListener('click', function (e) { if (e.target === root) close(); });
     document.getElementById('ce-prev-close').addEventListener('click', close);
     document.getElementById('ce-prev-refresh').addEventListener('click', load);
+    document.getElementById('ce-prev-snap').addEventListener('click', snapshot);
+    document.getElementById('ce-prev-report').addEventListener('click', exportReport);
+    document.getElementById('ce-prev-capture').addEventListener('click', captureNote);
     document.getElementById('ce-prev-wait').addEventListener('click', function () {
       var st = document.getElementById('ce-prev-studio'); st.textContent = 'Waiting for Studio…';
       fetch('/api/studio/wait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
@@ -132,6 +136,67 @@
     });
   }
 
+  function snapshot() {
+    var box = document.getElementById('ce-prev-shots');
+    box.innerHTML = '<span class="ce2-sub">Capturing from Roblox Studio…</span>';
+    fetch('/api/preview/studio', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'screenshot' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok || !d.dataUrl) {
+          box.innerHTML = '';
+          box.appendChild(el('div', 'ce2-sub', (d.error || 'No screenshot tool connected.') + ' Open Roblox Studio, enable its MCP server, then try again.'));
+          return;
+        }
+        document.dispatchEvent(new CustomEvent('citadel:snapshot', { detail: {} }));
+        if (box.querySelector('.ce2-sub')) box.innerHTML = '';
+        var img = document.createElement('img');
+        img.className = 'ce-prev-shot'; img.src = d.dataUrl; img.alt = 'Studio snapshot ' + (d.capturedAt || '');
+        img.title = 'Click to download';
+        img.addEventListener('click', function () {
+          var a = document.createElement('a'); a.href = d.dataUrl; a.download = 'citadel-studio-snapshot.png'; a.click();
+        });
+        box.insertBefore(img, box.firstChild);
+      })
+      .catch(function (e) { box.innerHTML = ''; box.appendChild(el('div', 'ce2-sub', 'Snapshot failed: ' + e)); });
+  }
+
+  function exportReport() {
+    fetch('/api/report/session', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      var md = d.markdown || '# Session report\n\n(unavailable — server updating?)';
+      var badges = '';
+      try {
+        if (window.CitadelBadges) badges = '\n## Badges earned (' + window.CitadelBadges.count() + '/' + window.CitadelBadges.total() + ')\n\n' +
+          window.CitadelBadges.list().map(function (b) { return '- ' + (b.earned ? '🏆' : '🔒') + ' ' + b.name; }).join('\n');
+      } catch (e) {}
+      var blob = new Blob([md + badges], { type: 'text/markdown' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'citadel-session-report.md';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    }).catch(function (e) { alert('Report failed: ' + e); });
+  }
+
+  function captureNote() {
+    var done = function (text) {
+      var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      fetch('/api/citadel/vault/write', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: 'Notes/Capture-' + stamp + '.md', content: '# Capture ' + stamp + '\n\n' + text.slice(0, 20000) + '\n' }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          alert(d.ok === false ? ('Capture failed: ' + (d.error || '')) : 'Saved to OpenSidian vault as Notes/Capture-' + stamp + '.md');
+          if (d.ok !== false) document.dispatchEvent(new CustomEvent('citadel:save', { detail: { kind: 'capture' } }));
+        })
+        .catch(function (e) { alert('Capture failed: ' + e); });
+    };
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function (txt) {
+        if (txt && txt.trim()) done(txt);
+        else { var manual = prompt('Paste the note text to save into the vault:'); if (manual) done(manual); }
+      }).catch(function () { var manual = prompt('Paste the note text to save into the vault:'); if (manual) done(manual); });
+    } else { var manual = prompt('Paste the note text to save into the vault:'); if (manual) done(manual); }
+  }
+
   function load() {
     ensureRoot();
     return Promise.all([
@@ -163,6 +228,6 @@
     if (root) { root.classList.remove('is-open'); root.setAttribute('hidden', ''); }
     clearInterval(timer); timer = null;
   }
-  window.CitadelAiPreview = { ready: true, open: open, close: close, refresh: load };
+  window.CitadelAiPreview = { ready: true, open: open, close: close, refresh: load, snapshot: snapshot, exportReport: exportReport };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureFab); else ensureFab();
 })();

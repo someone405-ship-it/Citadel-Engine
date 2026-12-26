@@ -23,7 +23,7 @@
   function openPlace(t) {
     return fetch('/api/templates/open', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id }) })
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (window.showToast) window.showToast(d.message || d.error || 'Opening…'); })
+      .then(function (d) { if (window.showToast) window.showToast(d.message || d.error || 'Opening…'); if (d.ok !== false && !d.error) document.dispatchEvent(new CustomEvent('citadel:template', { detail: { id: t.id } })); })
       .catch(function (e) { if (window.showToast) window.showToast(String(e)); });
   }
   function load() {

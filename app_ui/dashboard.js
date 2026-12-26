@@ -60,7 +60,37 @@
       });
       raw.textContent = JSON.stringify({ status: r[0] && { bridge: r[0].bridge, studio: r[0].studio }, health: r[1] }, null, 2);
       renderStrip(items);
+      renderUsageChart(grid);
+      fetch('/api/forge/daily', { cache: 'no-store' }).then(function (d) { return d.json(); }).then(function (daily) {
+        if (daily && daily.quest) renderStrip([{ l: '🎲 Daily Challenge', v: daily.quest.title }]);
+      }).catch(function () {});
     });
+  }
+  function renderUsageChart(grid) {
+    try {
+      var card = el('div', 'ce2-card');
+      card.appendChild(el('div', 'g', 'AI usage — last 7 days'));
+      var canvas = document.createElement('canvas');
+      canvas.width = 220; canvas.height = 64; canvas.className = 'ce-usage-chart';
+      var vals = [];
+      for (var i = 6; i >= 0; i--) {
+        var d = new Date(Date.now() - i * 86400000);
+        var key = 'citadel.usage.' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        vals.push(parseInt(localStorage.getItem(key) || '0', 10) || 0);
+      }
+      var ctx = canvas.getContext && canvas.getContext('2d');
+      if (ctx) {
+        var max = Math.max(1, Math.max.apply(null, vals));
+        vals.forEach(function (v, i) {
+          var h = Math.max(2, (v / max) * 52);
+          ctx.fillStyle = i === 6 ? '#38e0c0' : '#5b8cff';
+          ctx.fillRect(8 + i * 30, 60 - h, 20, h);
+        });
+      }
+      card.appendChild(canvas);
+      card.appendChild(el('div', 'd', '≈ tokens/day — today highlighted'));
+      grid.appendChild(card);
+    } catch (e) {}
   }
   function open() { ensureFab(); ensureRoot(); root.removeAttribute('hidden'); root.classList.add('is-open'); load(); }
   function close() { if (root) { root.classList.remove('is-open'); root.setAttribute('hidden', ''); } }

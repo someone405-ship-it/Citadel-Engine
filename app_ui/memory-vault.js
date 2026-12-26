@@ -27,7 +27,7 @@
         kind: document.getElementById('ce-mv-kind').value
       }).then(function (d) {
         document.getElementById('ce-mv-status').textContent = d.ok === false ? (d.error || 'Save failed') : 'Saved.';
-        if (d.ok !== false) load();
+        if (d.ok !== false) { document.dispatchEvent(new CustomEvent('citadel:save', { detail: { kind: 'vault' } })); load(); }
       }).catch(function (err) { document.getElementById('ce-mv-status').textContent = String(err); });
     });
     return root;

@@ -50,6 +50,9 @@ REQUIRED = [
     "app_ui/ai-preview.js",
     "app_ui/opencode-panel.js",
     "citadel_graph.py",
+    "app_ui/achievements.js",
+    "app_ui/sounds.js",
+    "citadel_report.py",
     "opencode_bridge.py",
     "citadel_forge.py",
     "skills/polyglot-coding-languages.md",
@@ -67,8 +70,8 @@ def main() -> int:
             failed.append(f"missing/empty: {rel}")
 
     ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    if ver != "2.2.0":
-        failed.append(f"VERSION is {ver!r}, expected 2.2.0")
+    if ver != "2.3.0":
+        failed.append(f"VERSION is {ver!r}, expected 2.3.0")
 
     html = (UI / "index.html").read_text(encoding="utf-8", errors="replace")
     for token in ("/app.js", "/styles.css", "/engines.js", "/citadel.js"):
@@ -85,7 +88,7 @@ def main() -> int:
         import citadel_forge  # noqa: F401
         import citadel_health  # noqa: F401
         assert citadel_forge.generate("palette", 42)["swatches"]
-        assert citadel_health.deep_health(ROOT, "2.2.0")["checks"]
+        assert citadel_health.deep_health(ROOT, "2.3.0")["checks"]
     except Exception as exc:
         failed.append(f"import error: {exc}")
 

@@ -72,6 +72,7 @@
 
   function open() { ensureRoot(); root.removeAttribute('hidden'); show(0); }
   function finish() {
+    document.dispatchEvent(new CustomEvent('citadel:tour', { detail: {} }));
     if (root) root.setAttribute('hidden', '');
     try { localStorage.setItem(KEY, '1'); } catch (e) {}
   }

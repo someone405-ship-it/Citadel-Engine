@@ -46,7 +46,7 @@
       '<label class="ce2-label">Generator <select id="ce-forge-kind" class="ce2-input"></select></label>' +
       '<div class="ce2-row"><label class="ce2-label">Seed <input id="ce-forge-seed" class="ce2-input" value="42" inputmode="numeric"></label>' +
       '<button type="button" class="ce2-btn" id="ce-forge-random">🎲 Random seed</button>' +
-      '<button type="button" class="ce2-btn primary" id="ce-forge-go">Generate</button></div>' +
+      '<button type="button" class="ce2-btn primary" id="ce-forge-go">Generate</button><button type="button" class="ce2-btn" id="ce-forge-daily">🎲 Daily Challenge</button><button type="button" class="ce2-btn" id="ce-forge-vault">Save to Vault</button></div>' +
       '<label class="ce2-label">Params (JSON, optional) <textarea id="ce-forge-params" class="ce2-input" rows="2" placeholder=\'{"difficulty":3}\'></textarea></label>' +
       '<div id="ce-forge-desc" class="ce2-sub"></div>' +
       '<div id="ce-forge-swatches" class="ce2-swatches"></div>' +
@@ -57,6 +57,8 @@
     root.addEventListener('click', function (e) { if (e.target === root) close(); });
     document.getElementById('ce-forge-close').addEventListener('click', close);
     document.getElementById('ce-forge-go').addEventListener('click', generate);
+    document.getElementById('ce-forge-daily').addEventListener('click', daily);
+    document.getElementById('ce-forge-vault').addEventListener('click', saveToVault);
     document.getElementById('ce-forge-random').addEventListener('click', function () {
       document.getElementById('ce-forge-seed').value = String(Math.floor(Math.random() * 1000000));
     });
@@ -116,12 +118,33 @@
     out.textContent = 'Forging…';
     api('/api/forge/generate', { kind: kind, seed: seed, params: params }).then(function (d) {
       out.textContent = JSON.stringify(d, null, 2);
+      document.dispatchEvent(new CustomEvent('citadel:forge', { detail: { kind: kind } }));
       renderSwatches(d);
       history.unshift(kind + ' seed=' + seed);
       document.getElementById('ce-forge-history').textContent = history.slice(0, 5).join(' · ') || '—';
     }).catch(function (e) { out.textContent = 'Generate failed: ' + e; });
   }
 
+  function daily() {
+    var out = document.getElementById('ce-forge-out');
+    out.textContent = 'Rolling today\'s challenge…';
+    api('/api/forge/daily').then(function (d) {
+      out.textContent = JSON.stringify(d, null, 2);
+      renderSwatches(d.palette);
+      document.dispatchEvent(new CustomEvent('citadel:daily', { detail: { date: d.date } }));
+    }).catch(function (e) { out.textContent = 'Daily challenge failed: ' + e; });
+  }
+  function saveToVault() {
+    var txt = document.getElementById('ce-forge-out').textContent;
+    var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    fetch('/api/citadel/vault/write', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: 'Notes/Forge-' + stamp + '.md', content: '# Forge output\n\n```json\n' + txt.slice(0, 20000) + '\n```\n' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        document.getElementById('ce-forge-history').textContent = d.ok === false ? ('Vault save failed: ' + (d.error || '')) : 'Saved to vault: ' + (d.path || 'Notes/Forge-' + stamp + '.md');
+        if (d.ok !== false) document.dispatchEvent(new CustomEvent('citadel:save', { detail: { kind: 'forge-vault' } }));
+      }).catch(function (e) { document.getElementById('ce-forge-history').textContent = 'Vault save failed: ' + e; });
+  }
   function open() { ensureFab(); ensureRoot(); root.removeAttribute('hidden'); root.classList.add('is-open'); }
   function close() { if (root) { root.classList.remove('is-open'); root.setAttribute('hidden', ''); } }
 

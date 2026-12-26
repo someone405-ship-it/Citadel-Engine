@@ -106,8 +106,11 @@
       } catch (e) { alert(String(e)); }
     });
     btn('Ping systems', load);
+    btn('🏆 Badges', function () { if (window.CitadelBadges) window.CitadelBadges.openCase(); });
+    btn('🔊 Sound on/off', function (e) { if (window.CitadelSounds) { var on = window.CitadelSounds.toggle(); if (e && e.target) e.target.textContent = on ? '🔊 Sound on' : '🔇 Sound off'; } });
+    btn('📸 Studio snapshot', function () { if (window.CitadelAiPreview) { window.CitadelAiPreview.open(); setTimeout(function () { if (window.CitadelAiPreview.snapshot) window.CitadelAiPreview.snapshot(); }, 900); } });
     btn('🎓 Welcome tour', function () { if (window.CitadelTour) window.CitadelTour.open(); });
-    btn('❄ Snow theme', function () { document.body.classList.toggle('ce-snow'); });
+    btn('❄ Snow theme', function () { document.body.classList.toggle('ce-snow'); if (document.body.classList.contains('ce-snow')) document.dispatchEvent(new CustomEvent('citadel:snow', { detail: {} })); });
     btn('⬆ Check updates', function () {
       fetch('/api/update/check', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
         alert(d.ok ? ('Citadel ' + d.current + ' → latest ' + d.latest + (d.has_update ? '\n\nA new version is available:\n' + d.url : '\n\nYou are up to date.')) : ('Update check: ' + (d.error || 'unavailable offline')));

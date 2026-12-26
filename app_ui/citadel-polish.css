@@ -85,3 +85,19 @@ body.ce-snow::after{content:"";position:fixed;inset:-40px 0 0;z-index:5;pointer-
 /* --- thin scrollbars inside panels --- */
 .ce2-body::-webkit-scrollbar,.ce-prev-list::-webkit-scrollbar,.ce2-pre::-webkit-scrollbar{width:8px;height:8px}
 .ce2-body::-webkit-scrollbar-thumb,.ce-prev-list::-webkit-scrollbar-thumb,.ce2-pre::-webkit-scrollbar-thumb{background:rgba(140,160,200,.35);border-radius:8px}
+
+/* --- 2.3.0 surprises: badges, confetti, snapshots, usage chart --- */
+.ce-badge-toast{position:fixed;right:18px;bottom:74px;z-index:13200;display:flex;gap:12px;align-items:center;max-width:360px;
+  background:linear-gradient(135deg,#1b2434,#0d1420);border:1px solid rgba(255,209,102,.55);border-radius:14px;color:#f2f5fa;
+  padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.55);opacity:0;transform:translateY(16px) scale(.96);transition:all .4s cubic-bezier(.22,1.3,.36,1)}
+.ce-badge-toast.show{opacity:1;transform:none}
+.ce-badge-icon{font-size:30px}
+.ce-badge-name{font-weight:800;font-size:13px}
+.ce-badge-desc{font-size:11px;color:#9aa3b0}
+.ce-badge-locked{opacity:.45;filter:grayscale(.6)}
+.ce-confetti{position:fixed;top:38vh;width:8px;height:13px;border-radius:2px;z-index:13300;pointer-events:none;animation:ce-confetti-fall 2.1s ease-in forwards}
+@keyframes ce-confetti-fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(46vh) rotate(560deg)}}
+@media (prefers-reduced-motion:reduce){.ce-confetti{display:none}}
+.ce-prev-shots{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:40vh}
+.ce-prev-shot{width:100%;border-radius:10px;border:1px solid rgba(160,170,190,.25);cursor:zoom-in}
+.ce-usage-chart{width:100%;height:64px;background:rgba(255,255,255,.03);border-radius:8px;margin-top:6px}

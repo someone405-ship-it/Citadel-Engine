@@ -31,6 +31,8 @@
   load('ce-ai-preview', '/ai-preview.js');
   load('ce-tour', '/welcome-tour.js');
   load('ce-thinking', '/thinking-anim.js');
+  load('ce-sounds', '/sounds.js');
+  load('ce-badges', '/achievements.js');
   load('ce-branding', '/citadel-branding.js');
   load('ce-agent-bar', '/agent-mode-bar.js');
   load('ce-feature-tree', '/feature-tree.js');
