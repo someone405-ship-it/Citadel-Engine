@@ -293,7 +293,7 @@ def _store_profile_secret(profile_id: str, secret: str) -> dict:
     secret_tool = shutil.which("secret-tool")
     if secret_tool and sys.platform.startswith("linux"):
         completed = subprocess.run(
-            [secret_tool, "store", "--label=ZeroScript provider API key", "service", "citadel-engine-chat", "profile", profile_id],
+            [secret_tool, "store", "--label=Citadel Engine provider API key", "service", "citadel-engine-chat", "profile", profile_id],
             input=(secret + "\n").encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             timeout=10, check=False,
         )
@@ -930,7 +930,7 @@ def _build_preloaded_skill_context(root: str, messages, max_skills: int = 5, max
         if not blocks:
             return "", []
         header = (
-            "AUTOMATICALLY RETRIEVED ZERO SCRIPT PLAYBOOKS\n"
+            "AUTOMATICALLY RETRIEVED CITADEL PLAYBOOKS\n"
             "Citadel Engine searched the enabled Always skill library for this exact user request and fully read the playbooks below before contacting the model. Apply these instructions to this task. If the task expands into a new discipline, route and read additional relevant playbooks before acting. Linked reference/workflow/template files are not assumed read; use read_skill_resource when the playbook calls for them.\n"
         )
         return header + "\n\n".join(blocks), used_ids
@@ -991,7 +991,7 @@ def send_chat_turn(root: str, body: dict, mcp_tools: list, skills: list, global_
 
     preloaded_context, preloaded_ids = _build_preloaded_skill_context(root, messages)
     sys_parts.append(
-        "ZEROSCRIPT SKILL POLICY: ALWAYS (mandatory; there is no Auto mode).\n"
+        "CITADEL ENGINE SKILL POLICY: ALWAYS (mandatory; there is no Auto mode).\n"
         "- Citadel Engine searches the full enabled skill catalogue for every user request before sending the prompt to the model. For project/technical tasks it automatically reads the strongest relevant complete playbooks and places them below this policy.\n"
         "- For Roblox Studio inspection/editing, implementation, scripting, assets, debugging, testing, optimization, or substantial project advice: do not act until applicable retrieved playbooks have been read. The initial list_commands startup handshake remains the only project-tool exception.\n"
         "- Use only relevant skills. A skill-free greeting, simple chat, basic arithmetic, or text-only rewrite with no technical/project content does not require an invented skill. If the router finds no suitable playbook, do not claim one was used.\n"

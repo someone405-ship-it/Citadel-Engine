@@ -19,7 +19,7 @@ When asked for an effect, inspect the current Studio scene and relevant scripts 
 - Every temporary effect needs an owner and explicit cleanup. Noninteractive parts must be anchored where appropriate, CanCollide=false, CanTouch=false, CanQuery=false. Do not alter unrelated scripts, terrain or Lighting. Avoid unbounded loops and connections. Preserve existing permissions and confirmation behavior.
 - Preview in a dedicated folder, inspect visually if supported, then playtest and check cleanup. Report untested behavior and asset dependencies. Never claim Studio verification without actual results.
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

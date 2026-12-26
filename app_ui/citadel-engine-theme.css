@@ -100,7 +100,7 @@ html, body {
 }
 
 /* ── Boot splash (must stay inside the viewport) ── */
-html[data-booting="1"] .zs-splash {
+html[data-booting="1"] .ce-splash {
   position: fixed;
   inset: 0;
   z-index: 100000;
@@ -117,7 +117,7 @@ html[data-booting="1"] .zs-splash {
   background: #000 !important;
 }
 
-.zs-splash-card {
+.ce-splash-card {
   width: min(760px, calc(100vw - 48px));
   display: flex;
   flex-direction: column;
@@ -129,7 +129,7 @@ html[data-booting="1"] .zs-splash {
   overflow: hidden;
 }
 
-.zs-splash-logo-wrap {
+.ce-splash-logo-wrap {
   width: 128px;
   height: 128px;
   display: grid;
@@ -137,8 +137,8 @@ html[data-booting="1"] .zs-splash {
   position: relative;
 }
 
-.zs-splash-logo-wrap::before,
-.zs-splash-logo-wrap::after {
+.ce-splash-logo-wrap::before,
+.ce-splash-logo-wrap::after {
   content: "";
   position: absolute;
   width: 18px;
@@ -146,10 +146,10 @@ html[data-booting="1"] .zs-splash {
   border: 1px solid rgba(255,255,255,0.85);
   pointer-events: none;
 }
-.zs-splash-logo-wrap::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
-.zs-splash-logo-wrap::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+.ce-splash-logo-wrap::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+.ce-splash-logo-wrap::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
 
-.zs-splash-logo {
+.ce-splash-logo {
   width: 108px !important;
   height: 108px !important;
   object-fit: contain;
@@ -168,7 +168,7 @@ html[data-booting="1"] .zs-splash {
   50% { filter: brightness(1.85) drop-shadow(0 0 32px rgba(255,255,255,0.95)); transform: scale(1.04); }
 }
 
-.zs-load-word {
+.ce-load-word {
   margin: 6px 0 0;
   font-family: "Segoe UI", Arial, sans-serif;
   font-weight: 800;
@@ -179,7 +179,7 @@ html[data-booting="1"] .zs-splash {
   line-height: 1;
 }
 
-.zs-splash-title {
+.ce-splash-title {
   margin: 0;
   letter-spacing: 0.22em !important;
   text-transform: uppercase;
@@ -188,8 +188,8 @@ html[data-booting="1"] .zs-splash {
   color: rgba(255,255,255,0.72) !important;
 }
 
-.zs-splash-step,
-.zs-splash-meta {
+.ce-splash-step,
+.ce-splash-meta {
   margin: 0;
   color: rgba(255,255,255,0.55);
   font-size: 12px;
@@ -198,7 +198,7 @@ html[data-booting="1"] .zs-splash {
   max-width: 100%;
 }
 
-.zs-splash-bar {
+.ce-splash-bar {
   position: relative;
   width: min(640px, 86vw);
   height: 18px;
@@ -211,8 +211,8 @@ html[data-booting="1"] .zs-splash {
   box-shadow: 0 0 16px rgba(255,255,255,0.25);
 }
 
-.zs-splash-bar::before,
-.zs-splash-bar::after {
+.ce-splash-bar::before,
+.ce-splash-bar::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -221,10 +221,10 @@ html[data-booting="1"] .zs-splash {
   background: #fff;
   box-shadow: 0 0 10px #fff;
 }
-.zs-splash-bar::before { left: 0; }
-.zs-splash-bar::after { right: 0; }
+.ce-splash-bar::before { left: 0; }
+.ce-splash-bar::after { right: 0; }
 
-.zs-splash-fill {
+.ce-splash-fill {
   display: block;
   height: 6px;
   width: 0%;
@@ -235,7 +235,7 @@ html[data-booting="1"] .zs-splash {
   transition: width 0.12s linear;
 }
 
-.zs-splash-ticker {
+.ce-splash-ticker {
   width: min(640px, 86vw);
   overflow: hidden;
   white-space: nowrap;

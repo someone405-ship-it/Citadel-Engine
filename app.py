@@ -67,6 +67,8 @@ try:
     import studio_access  # noqa: E402
     import direct_browser  # noqa: E402
     import advanced_integrations  # noqa: E402
+    import citadel_forge  # noqa: E402  (2.1.0: seeded procedural generators)
+    import citadel_health  # noqa: E402  (2.1.0: deep health checks)
     try:
         import figma_bridge  # noqa: E402
     except Exception:
@@ -76,7 +78,7 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "1.2.0"
+APP_VERSION = "2.1.0"  # kept in sync with ./VERSION by launch_desktop.py
 
 bridge.EMBEDDED_MODE = True
 
@@ -1160,6 +1162,19 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/diagnostics":
             return self._send_json(200, _build_diagnostics_payload())
 
+        if path == "/api/health/deep":
+            try:
+                from urllib.parse import parse_qs as _pq
+                _qs = _pq(urlparse(self.path).query)
+                _net = (_qs.get("network") or ["0"])[0].lower() in ("1", "true", "yes")
+                from pathlib import Path as _P
+                return self._send_json(200, citadel_health.deep_health(_P(HERE), APP_VERSION, include_network=_net))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": f"deep health failed: {exc}"})
+
+        if path == "/api/forge/catalog":
+            return self._send_json(200, citadel_forge.catalog())
+
         if path == "/api/toolkit/summary":
             sg = citadel_kit.get_style_guide()
             bug = citadel_kit.diagnose_bug("")
@@ -1195,6 +1210,43 @@ class AppHandler(BaseHTTPRequestHandler):
 
         return self._send_json(404, {"ok": False, "error": f"unknown route: {path}"})
 
+    def do_HEAD(self):
+        """Header-only probe (used by the cinematic-intro check in crt-startup.js).
+
+        Answers for files under app_ui only, with the same traversal guard
+        as ui_static; everything else is 404. No body is ever written.
+        """
+        if not self._is_local_request():
+            self.send_response(403)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        parsed = urlparse(self.path)
+        rel = parsed.path.lstrip("/").replace("\\", "/")
+        parts = [p for p in rel.split("/") if p]
+        if not parts or any(p == ".." for p in parts):
+            self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers(); return
+        ui_root = os.path.abspath(UI_DIR)
+        candidate = os.path.abspath(os.path.join(ui_root, *parts))
+        try:
+            inside = os.path.commonpath([ui_root, candidate]) == ui_root
+        except ValueError:
+            inside = False
+        if not inside or not os.path.isfile(candidate):
+            self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers(); return
+        ctype, _ = mimetypes.guess_type(candidate)
+        if candidate.endswith(".js"):
+            ctype = "application/javascript; charset=utf-8"
+        elif candidate.endswith(".css"):
+            ctype = "text/css; charset=utf-8"
+        elif not ctype:
+            ctype = "application/octet-stream"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(os.path.getsize(candidate)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
     def do_POST(self):
         if not self._require_local_request():
             return
@@ -1214,6 +1266,17 @@ class AppHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 return self._send_json(500, {"ok": False, "error": f"Could not launch editor: {exc}"})
 
+
+        if path == "/api/forge/generate":
+            try:
+                result = citadel_forge.generate(
+                    str(body.get("kind") or ""), body.get("seed", 1),
+                    body.get("params") if isinstance(body.get("params"), dict) else {})
+                return self._send_json(200, result)
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path == "/api/browser/launch":
             try:
@@ -1911,7 +1974,7 @@ def create_http_server_with_fallback(host="127.0.0.1", preferred_port=17614):
             print(f"[Citadel Engine] UI port {candidate} is busy; trying a safe fallback port.")
     raise OSError(
         f"No free Citadel Engine UI port found (tried {', '.join(map(str, candidates))}). "
-        "Close the conflicting local service or set ZS_APP_PORT."
+        "Close the conflicting local service or set CITADEL_APP_PORT."
     ) from last_error
 
 
@@ -2067,7 +2130,8 @@ def _acquire_single_instance_mutex():
 def _main_body():
     global _http_server, _app_port
     settings = skills_manager.load_settings()
-    preferred_port = int(os.environ.get("ZS_APP_PORT") or settings.get("appPort") or 17614)
+    # CITADEL_APP_PORT is current; ZS_APP_PORT is a legacy pre-2.1 alias kept for upgrades.
+    preferred_port = int(os.environ.get("CITADEL_APP_PORT") or os.environ.get("ZS_APP_PORT") or settings.get("appPort") or 17614)
     app_url = f"http://127.0.0.1:{preferred_port}"
 
     if _existing_instance_alive(preferred_port):
@@ -2137,5 +2201,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

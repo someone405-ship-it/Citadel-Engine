@@ -1,4 +1,2 @@
-/* Compatibility shim for missing dashboard.css */
-.dashboard-grid { display: grid; gap: 12px; }
-.view-panel { display: none; }
-.view-panel.active, .view-panel[data-active="1"] { display: block; }
+/* Citadel dashboard (2.1.0) — panel styles live in /forge.css (.ce2-* shared set). */
+@import url("/forge.css");

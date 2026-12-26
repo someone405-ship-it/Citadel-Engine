@@ -11,7 +11,7 @@ builtin: true
 # Advanced Level and Encounter Pacing
 
 ## Specialist role
-Act as ZeroScript's principal systems and experience designer. This playbook activates for **level flow, rest beats and encounter rhythm**.
+Act as Citadel Engine's principal systems and experience designer. This playbook activates for **level flow, rest beats and encounter rhythm**.
 
 ## Mission and scope
 Map pressure, traversal, combat, discovery, reward, and rest beats across the level. Vary intensity while preserving navigational clarity.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

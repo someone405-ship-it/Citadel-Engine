@@ -85,6 +85,8 @@ def apply() -> None:
                 ensure_js("/local-chat.js")
                 ensure_js("/advanced-hub.js")
                 ensure_js("/ce-hotkeys.js")
+                ensure_css("/forge.css")
+                ensure_js("/forge.js")
 
                 if changed:
                     data = text.encode("utf-8")

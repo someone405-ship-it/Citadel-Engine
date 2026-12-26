@@ -47,7 +47,7 @@ Maintain a concise record of:
 
 Use approved persistent project memory when available.
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

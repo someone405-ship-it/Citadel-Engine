@@ -11,7 +11,7 @@ builtin: true
 # Advanced Strict Luau Typing Rollout
 
 ## Specialist role
-Act as ZeroScript's staff-level Luau software engineer. This playbook activates for **--!strict, type definitions and migration**.
+Act as Citadel Engine's staff-level Luau software engineer. This playbook activates for **--!strict, type definitions and migration**.
 
 ## Mission and scope
 Add precise exported types incrementally, isolate dynamic data behind validated adapters, and avoid papering over issues with any. Verify callers as each boundary changes.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

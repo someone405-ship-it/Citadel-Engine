@@ -175,7 +175,7 @@
     state.glass = glass;
     state.motion = !settings || settings.ambientMotion !== false;
     syncSoundUi(!settings || settings.soundEnabled !== false);
-    window.ZSWorkspace?.setMotion(state.motion);
+    window.CitadelWorkspace?.setMotion(state.motion);
     document.documentElement.setAttribute("data-accent", accent);
     document.documentElement.setAttribute("data-liquid", liquidGlass ? "on" : "off");
     document.documentElement.setAttribute("data-backdrop", backdrop);
@@ -231,7 +231,7 @@
 
   function switchView(view) {
     playUiSound("tab");
-    window.ZSWorkspace?.setView(view);
+    window.CitadelWorkspace?.setView(view);
     const main = $(".main-area");
     if (main) main.classList.toggle("is-chat-mode", view === "chat");
     $$("#side-nav .nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
@@ -259,14 +259,14 @@
     playUiSound("tab");
     $$(".subtab").forEach((b) => b.classList.toggle("active", b.dataset.subtab === name));
     $$(".subpanel").forEach((p) => p.classList.toggle("active", p.id === `sub-${name}`));
-    window.ZSWorkspace?.choreograph($(`#sub-${name}`));
+    window.CitadelWorkspace?.choreograph($(`#sub-${name}`));
   }
 
   function switchTkTab(name) {
     playUiSound("tab");
     $$(".tk-tab").forEach((b) => b.classList.toggle("active", b.dataset.tktab === name));
     $$(".tk-panel").forEach((p) => p.classList.toggle("active", p.id === `tk-${name}`));
-    window.ZSWorkspace?.choreograph($(`#tk-${name}`));
+    window.CitadelWorkspace?.choreograph($(`#tk-${name}`));
   }
 
   // ── Render Status & Views ─────────────────────────────────────────────
@@ -416,7 +416,7 @@
   }
 
   function providerLogoUri(p) {
-    const map = globalThis.ZS_LOGOS || {};
+    const map = globalThis.CE_LOGOS || {};
     return map[p.id] || "";
   }
 
@@ -1954,17 +1954,17 @@
 
   // ── Boot, Functional Preloader & Polling ──────────────────────────────
   function finishSplash() {
-    const splash = $("#zs-splash");
+    const splash = $("#ce-splash");
     document.documentElement.removeAttribute("data-booting");
     if (splash && !splash.classList.contains("is-done")) {
       splash.classList.add("is-done");
       setTimeout(() => { try { splash.hidden = true; } catch {} }, 320);
     }
-    window.ZSWorkspace?.choreograph($("#view-home"));
+    window.CitadelWorkspace?.choreograph($("#view-home"));
   }
 
   function preloadProviderLogos() {
-    const urls = Object.values(globalThis.ZS_LOGOS || {});
+    const urls = Object.values(globalThis.CE_LOGOS || {});
     return Promise.all(urls.map((src) => new Promise((resolve) => {
       try {
         const img = new Image();
@@ -1988,10 +1988,10 @@
 
   async function bootWorkspace() {
     const bootStart = performance.now();
-    const MIN_BOOT_MS = 5000;
-    const failsafe = setTimeout(finishSplash, 9500);
+    const MIN_BOOT_MS = 1500;
+    const failsafe = setTimeout(finishSplash, 4000);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const fill = $("#zs-splash-fill");
+    const fill = $("#ce-splash-fill");
     let targetPct = 8;
     let shownPct = 4;
     let rafActive = true;
@@ -2007,8 +2007,8 @@
     requestAnimationFrame(pump);
     const step = (pct, label, meta) => {
       targetPct = pct;
-      const stepEl = $("#zs-splash-step");
-      const metaEl = $("#zs-splash-meta");
+      const stepEl = $("#ce-splash-step");
+      const metaEl = $("#ce-splash-meta");
       if (stepEl && label) stepEl.textContent = label;
       if (metaEl && meta !== undefined) metaEl.textContent = meta;
     };
@@ -2028,18 +2028,18 @@
         await wait(150);
       }
       if (status && status.ok) renderStatus(status);
-      await paceTo(950);
+      await paceTo(350);
 
       step(42, "Preparing AI providers & icons…", "Decoding provider badges & workspace fonts");
       await Promise.all([
         preloadProviderLogos(),
         (document.fonts && document.fonts.ready) ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
       ]);
-      await paceTo(2000);
+      await paceTo(700);
 
       step(64, "Loading skills & playbooks…", "Warming skill cards & presets");
       await loadSkills().catch(() => {});
-      await paceTo(3100);
+      await paceTo(1050);
 
       step(82, "Preparing tools, debugger & modules…", "Loading Luau analyzer, modules, styles & logs");
       await Promise.all([
@@ -2048,7 +2048,7 @@
         loadChatProfiles().catch(() => {}),
         loadAudioLabConfig().catch(() => {}),
       ]);
-      await paceTo(4050);
+      await paceTo(1350);
 
       step(94, "Running workspace health & diagnostics…", "Warming MCP connections & GPU layers");
       await api("/api/diagnostics").then((d) => { if (d && d.ok) state.diagnostics = d; }).catch(() => {});
@@ -2069,7 +2069,7 @@
   }
 
   // ── Studio Chat (Custom Providers, Quick Switch & Auto Commands) ─────
-  const CHAT_THREADS_KEY = "zs_chat_threads_v1";
+  const CHAT_THREADS_KEY = "citadel_chat_threads_v1";
   const CHAT_PRESETS = [
     { id: "openai", name: "OpenAI", proto: "openai", sub: "api.openai.com", url: "https://api.openai.com/v1", models: ["gpt-4.1", "gpt-4.1-mini", "o4-mini"] },
     { id: "openrouter", name: "OpenRouter", proto: "openai", sub: "100+ models", url: "https://openrouter.ai/api/v1", models: ["anthropic/claude-sonnet-4", "openai/gpt-4.1", "google/gemini-2.5-flash"] },

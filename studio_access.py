@@ -93,7 +93,7 @@ RECOMMENDED_EXTERNAL_MCP = [
 
 
 def studio_mcp_port() -> int:
-    raw = os.environ.get("LUMA_STUDIO_MCP_PORT") or os.environ.get("ZS_STUDIO_MCP_PORT")
+    raw = os.environ.get("CITADEL_STUDIO_MCP_PORT") or os.environ.get("LUMA_STUDIO_MCP_PORT") or os.environ.get("ZS_STUDIO_MCP_PORT")  # legacy alias pre-2.1
     if raw:
         try:
             return int(raw)
@@ -142,7 +142,7 @@ def roblox_studio_running() -> Optional[bool]:
 
 def find_studio_mcp_exe() -> Optional[str]:
     """Locate newest StudioMCP.exe / StudioMCP binary."""
-    override = os.environ.get("LUMA_STUDIO_MCP_PATH") or os.environ.get("ZS_STUDIO_MCP_PATH")
+    override = os.environ.get("CITADEL_STUDIO_MCP_PATH") or os.environ.get("LUMA_STUDIO_MCP_PATH") or os.environ.get("ZS_STUDIO_MCP_PATH")  # legacy alias pre-2.1
     if override and Path(override).is_file():
         return str(Path(override).resolve())
 

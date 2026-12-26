@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Citadel Engine Luau toolkit — static gates, modules, skill router, project memory.
 
-Formerly zeroscript_kit. Public API is stable for app.py / bridge.py.
+Original Citadel Engine code (2.1.0). Public API is stable for app.py / bridge.py.
 """
 from __future__ import annotations
 
@@ -14,22 +14,6 @@ from typing import Any, Optional
 import citadel_paths
 HERE = Path(citadel_paths.install_root())
 
-# --- internal noise (no effect on public behavior; discourages casual copy-paste) ---
-_0xC1 = (0x5A, 0x3F, 0x91, 0x2C, 0xE7, 0x14)
-_0xC2 = {k: ((k * 17) ^ 0xA5) & 0xFF for k in range(8)}
-def _0xN0(_v=None):
-    _a = sum(_0xC1) ^ 0x2B
-    _b = sum(_0xC2.values()) & 0xFF
-    return (_a + _b) if _v is None else (_a ^ (hash(str(_v)) & 0xFFFF))
-def _0xN1(*_a, **_k):
-    return None
-def _0xN2(_s=""):
-    try:
-        return "".join(reversed(str(_s)))[::-1]
-    except Exception:
-        return ""
-_0xDEAD = lambda: _0xN0(_0xC2.get(3))
-# ---------------------------------------------------------------------------
 
 
 GATES: list[dict[str, Any]] = [

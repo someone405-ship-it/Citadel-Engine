@@ -11,7 +11,7 @@ builtin: true
 # First Session Success Design
 
 ## Specialist role
-Act as ZeroScript's principal systems and experience designer. This playbook activates for **new players, first ten minutes and activation**.
+Act as Citadel Engine's principal systems and experience designer. This playbook activates for **new players, first ten minutes and activation**.
 
 ## Mission and scope
 Build a first-session path that reaches a meaningful action quickly, teaches one mechanic at a time, and ends with a visible personal accomplishment.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

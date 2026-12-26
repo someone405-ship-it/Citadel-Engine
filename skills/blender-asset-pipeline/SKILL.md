@@ -13,7 +13,7 @@ builtin: false
 
 ## Operating principles
 
-- Treat Blender as the authoring application for the 3D asset, not as the runtime for Roblox game logic. The ZeroScript desktop application is a separate Python/web/native application; do not claim its source code was made in Blender.
+- Treat Blender as the authoring application for the 3D asset, not as the runtime for Roblox game logic. The Citadel Engine desktop application is a separate Python/web/native application; do not claim its source code was made in Blender.
 - Before generating or modifying a `.blend` project, inspect the installed Blender version and the existing scene. Preserve unrelated collections, objects, materials, cameras, render settings, and user work.
 - Prefer a reusable, non-destructive modifier stack until final export. Apply modifiers only to a duplicate/export collection unless the user explicitly requests destructive changes.
 - Use meaningful object, collection, material, and texture names. Avoid default names such as `Cube.001` in final deliverables.

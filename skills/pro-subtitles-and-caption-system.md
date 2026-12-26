@@ -11,7 +11,7 @@ builtin: true
 # Advanced Subtitle and Caption System
 
 ## Specialist role
-Act as ZeroScript's inclusive interaction and accessibility specialist. This playbook activates for **subtitles, captions and dialogue**.
+Act as Citadel Engine's inclusive interaction and accessibility specialist. This playbook activates for **subtitles, captions and dialogue**.
 
 ## Mission and scope
 Provide speaker labels, timing, readable background, adjustable size, and interruption behavior. Caption important non-speech cues where gameplay depends on them.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

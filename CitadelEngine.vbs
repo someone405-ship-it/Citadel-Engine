@@ -1,5 +1,5 @@
 ' Citadel Engine.vbs — open the desktop app with no console window.
-' Same launch contract as ZeroScript.vbs: pythonw, window style 0 (no console).
+' Same launch contract as Citadel Engine.vbs: pythonw, window style 0 (no console).
 Option Explicit
 
 Dim fso, sh, appDir, appPy, pyw, envLocal, envProg, envProg86

@@ -51,6 +51,12 @@ def feature_matrix() -> dict[str, Any]:
              "desc": "Intro video then main shell."},
             {"id": "owner_bubble", "name": "Owner Shout-out", "group": "UI", "status": "ready",
              "desc": "@jason_d3v + Discord."},
+            {"id": "forge", "name": "Citadel Forge", "group": "Generation", "status": "ready",
+             "desc": "Seeded palettes, quests, loot, wave/economy curves, zone names, archetypes."},
+            {"id": "deep_health", "name": "Deep Health", "group": "Connections", "status": "ready",
+             "desc": "GET /api/health/deep — files, python, disk, loopback, optional local-AI probes."},
+            {"id": "vault_panels", "name": "Vault Panels", "group": "UI", "status": "ready",
+             "desc": "Dashboard, templates, knowledge, memory, skill-health, unified modules, doctor."},
             {"id": "advanced_hub", "name": "Advanced Hub", "group": "UI", "status": "ready",
              "desc": "One panel to launch and verify every surface."},
         ],
@@ -78,6 +84,8 @@ def list_tools() -> list[dict[str, str]]:
         {"id": "memory.train", "desc": "Train from last run"},
         {"id": "memory.auto_train", "desc": "Auto-synthesize if outcome=done"},
         {"id": "capabilities.matrix", "desc": "Full feature matrix"},
+        {"id": "forge.generate", "desc": "POST /api/forge/generate {kind,seed,params}"},
+        {"id": "health.deep", "desc": "GET /api/health/deep?network=1"},
         {"id": "diagnostics.ping", "desc": "Health ping all subsystems"},
     ]
 

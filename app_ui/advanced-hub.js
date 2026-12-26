@@ -106,6 +106,9 @@
       } catch (e) { alert(String(e)); }
     });
     btn('Ping systems', load);
+    [['⚒ Forge','CitadelForge'],['▦ Dashboard','CitadelDashboard'],['🎮 Templates','CitadelGameTemplates'],['🧠 Knowledge','CitadelKnowledgeVault'],['🗂 Memory','CitadelMemoryVault'],['♥ Skill Health','CitadelSkillHealth'],['🧩 Modules','CitadelUnifiedModules'],['🩺 Doctor','CitadelConnectionDoctor']].forEach(function (kv) {
+      btn(kv[0], function () { if (window[kv[1]]) window[kv[1]].open(); });
+    });
   }
 
   async function load() {

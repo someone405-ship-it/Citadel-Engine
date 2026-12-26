@@ -1,4 +1,4 @@
-# Citadel Engine 2.0.0
+# Citadel Engine 2.1.0
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
@@ -9,9 +9,21 @@ Local AI command center for **Roblox Studio** — cloud agents, local Ollama mod
 3. Double-click **`CitadelEngine.vbs`**.
 4. Optional cinematic intro, then main UI.
 
+Dev live preview (any OS): `python preview_server.py` then open the printed
+`http://0.0.0.0:4173` URL. The backend itself stays loopback-only.
+
 For Local Chat: install [Ollama](https://ollama.com), then Pull **Qwen2.5-Coder 1.5B** inside the app.
 
-## Highlights (2.0.0)
+## Highlights (2.1.0)
+
+- **Citadel Forge** — seeded generators: palettes, quests, loot tables,
+  wave/economy curves, zone names, archetypes, title ideas (`/api/forge/*`)
+- **Deep Health** — `/api/health/deep` one-shot diagnostics for the Doctor panel
+- **Working vault panels** — Dashboard, Game Templates, Knowledge, Memory,
+  Skill Health, Unified Modules, Connection Doctor (left sidebar buttons)
+- **New engines** — Forge (integrated), Defold, Construct 3, Bevy launch
+- **Faster boot** — 1.5s splash, click-to-skip, instant open when no intro video
+- **Original-code codebase** — see `REBRAND-NOTES.md`
 
 - **Advanced Hub** — floating button to every feature + diagnostics
 - **Single / Dual / Local** agent modes

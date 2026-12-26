@@ -109,7 +109,8 @@ HOST = "127.0.0.1"
 # Keep in sync with Citadel Engine package (direct browser mode; extension optional) "version" - printed at
 # startup so a user's terminal output alone tells us which build they're on.
 BRIDGE_VERSION = "1.0.9"
-PORT = int(os.environ.get("ZS_BRIDGE_PORT", "17613"))
+# CITADEL_BRIDGE_PORT is current; ZS_BRIDGE_PORT is a legacy pre-2.1 alias kept for upgrades.
+PORT = int(os.environ.get("CITADEL_BRIDGE_PORT") or os.environ.get("ZS_BRIDGE_PORT") or "17613")
 HERE = citadel_paths.install_root()
 CONFIG_PATH = citadel_paths.data_file("config.json")
 
@@ -2652,9 +2653,9 @@ async def main():
 
     # Free only our own exact bridge process from the preferred port. If an
     # unrelated app owns that socket, leave it untouched and try the other
-    # extension-supported ports. An explicit ZS_BRIDGE_PORT remains pinned.
+    # extension-supported ports. An explicit CITADEL_BRIDGE_PORT remains pinned.
     preferred_port = PORT
-    explicit_port = "ZS_BRIDGE_PORT" in os.environ
+    explicit_port = ("CITADEL_BRIDGE_PORT" in os.environ) or ("ZS_BRIDGE_PORT" in os.environ)
     if await asyncio.to_thread(_reclaim_bridge_port):
         await asyncio.sleep(0.6)
 
@@ -2690,7 +2691,7 @@ async def main():
     if server_ctx is None:
         PORT = preferred_port
         log("could not start: all supported bridge ports are unavailable: " + ", ".join(map(str, busy_ports)), "rd")
-        log("Close an existing Citadel Engine bridge or change ZS_BRIDGE_PORT. No unrelated process was terminated.", "yl")
+        log("Close an existing Citadel Engine bridge or change CITADEL_BRIDGE_PORT. No unrelated process was terminated.", "yl")
         log(f"Last bind error: {last_bind_error}", "dim")
         return
     if PORT != preferred_port:

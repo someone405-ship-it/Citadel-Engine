@@ -1,2 +1,2 @@
-/* Compatibility shim */
-.game-templates { padding: 8px; }
+/* Citadel game-templates (2.1.0) — panel styles live in /forge.css (.ce2-* shared set). */
+@import url("/forge.css");

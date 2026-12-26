@@ -6,14 +6,14 @@
 
 /* Splash is visible only while the document is still booting.
    After boot it must not cover the workspace or steal clicks. */
-html[data-booting="1"] .zs-splash {
+html[data-booting="1"] .ce-splash {
   display: flex !important;
   pointer-events: auto !important;
   opacity: 1 !important;
 }
-html:not([data-booting="1"]) .zs-splash,
-.zs-splash.is-done,
-.zs-splash[hidden] {
+html:not([data-booting="1"]) .ce-splash,
+.ce-splash.is-done,
+.ce-splash[hidden] {
   display: none !important;
   pointer-events: none !important;
 }

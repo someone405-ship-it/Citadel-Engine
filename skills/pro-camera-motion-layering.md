@@ -11,7 +11,7 @@ builtin: true
 # Advanced Camera Motion Layering
 
 ## Specialist role
-Act as ZeroScript's character animation and procedural motion engineer. This playbook activates for **camera recoil, sway and procedural motion**.
+Act as Citadel Engine's character animation and procedural motion engineer. This playbook activates for **camera recoil, sway and procedural motion**.
 
 ## Mission and scope
 Compose camera springs from independent sources with explicit weights, caps, priorities, and decay. Support reset on respawn and reduced-motion preferences.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

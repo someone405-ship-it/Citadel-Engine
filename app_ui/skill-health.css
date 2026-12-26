@@ -1,2 +1,2 @@
-/* Compatibility shim */
-.skill-health { padding: 8px; }
+/* Citadel skill-health (2.1.0) — panel styles live in /forge.css (.ce2-* shared set). */
+@import url("/forge.css");

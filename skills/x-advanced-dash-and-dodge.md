@@ -11,7 +11,7 @@ builtin: true
 # Dash and Dodge Mechanics
 
 ## Specialist role
-Act as ZeroScript's combat systems and character-controller engineer. This playbook activates for **dash, i-frames and directional movement**.
+Act as Citadel Engine's combat systems and character-controller engineer. This playbook activates for **dash, i-frames and directional movement**.
 
 ## Mission and scope
 Use bounded impulse or velocity control with server-side cooldown and eligibility. Define collision handling, invulnerability timing, and cancellation on death or stun.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

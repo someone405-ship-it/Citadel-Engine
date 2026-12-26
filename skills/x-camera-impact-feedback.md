@@ -11,7 +11,7 @@ builtin: true
 # Camera Impact Feedback
 
 ## Specialist role
-Act as ZeroScript's real-time audiovisual and effects engineer. This playbook activates for **camera shake, recoil and impact**.
+Act as Citadel Engine's real-time audiovisual and effects engineer. This playbook activates for **camera shake, recoil and impact**.
 
 ## Mission and scope
 Compose brief impulses with magnitude caps and smooth decay. Provide reduced-motion control and prevent stacked impulses from becoming disorienting.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

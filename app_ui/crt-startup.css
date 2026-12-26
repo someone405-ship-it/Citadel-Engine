@@ -1,71 +1,13 @@
-/* Citadel Engine — cinematic video startup overlay */
-.crt-startup {
-  position: fixed;
-  inset: 0;
-  z-index: 300000;
-  margin: 0;
-  width: 100vw;
-  height: 100vh;
-  background: #000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.crt-startup[data-phase="done"],
-.crt-startup.crt-exit {
-  pointer-events: none;
-}
-
-.crt-startup.crt-exit {
-  animation: crt-fade-out 0.4s ease-in forwards;
-}
-
-@keyframes crt-fade-out {
-  to { opacity: 0; }
-}
-
-.crt-video-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  background: #000;
-}
-
-.crt-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #000;
-}
-
-.crt-skip-hint {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(220, 230, 245, 0.45);
-  pointer-events: none;
-  user-select: none;
-}
-
-html[data-crt-booting="1"] .zs-splash {
-  display: none !important;
-  visibility: hidden !important;
-}
-
-.zs-splash.is-hidden,
-.zs-splash.zs-splash-done,
-.zs-splash.is-done {
-  display: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .crt-startup { display: none !important; }
-}
+/* Citadel Engine — cinematic intro overlay (2.1.0) */
+.crt-startup{position:fixed;inset:0;z-index:300000;width:100vw;height:100vh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.crt-startup[data-phase="done"],.crt-startup.crt-exit{pointer-events:none}
+.crt-startup.crt-exit{animation:crt-fade-out .4s ease-in forwards}
+@keyframes crt-fade-out{to{opacity:0}}
+.crt-video-wrap{position:relative;width:100%;height:100%;background:#000}
+.crt-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.crt-skip{position:absolute;right:18px;bottom:44px;z-index:2;border:1px solid rgba(255,255,255,.35);background:rgba(10,12,16,.65);color:#e8ecf4;border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.crt-skip:hover{background:rgba(40,48,64,.85)}
+.crt-skip-hint{position:absolute;right:18px;bottom:16px;font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(220,230,245,.45);pointer-events:none;user-select:none}
+html[data-crt-booting="1"] .ce-splash{display:none!important;visibility:hidden!important}
+.ce-splash.is-hidden,.ce-splash.is-done,.ce-splash[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.crt-startup{display:none!important}.crt-startup.crt-exit{animation:none}}

@@ -12,7 +12,7 @@
 #  This launcher sidesteps that entirely: it finds the NEWEST StudioMCP.exe
 #  across all installed Studio versions and launches it, transparently forwarding
 #  stdio and any CLI args. It also supports an explicit override path via
-#  `ZS_STUDIO_MCP_PATH` when discovery is not enough.
+#  `CITADEL_STUDIO_MCP_PATH` when discovery is not enough.
 # ──────────────────────────────────────────────────────────────────────────
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Iterable, Optional
 
-ENV_OVERRIDE = "ZS_STUDIO_MCP_PATH"
+ENV_OVERRIDE = "CITADEL_STUDIO_MCP_PATH"  # legacy ZS_STUDIO_MCP_PATH also honoured via studio_access
 WINDOWS_STUDIO_EXECUTABLES = ("RobloxStudioBeta.exe", "RobloxStudio.exe")
 MAC_STUDIO_EXECUTABLES = ("RobloxStudio", "RobloxStudioBeta", "Roblox")
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0

@@ -11,7 +11,7 @@ builtin: true
 # Advanced Currency Sink Design
 
 ## Specialist role
-Act as ZeroScript's economy designer and live-operations engineer. This playbook activates for **currency sinks and long-term balance**.
+Act as Citadel Engine's economy designer and live-operations engineer. This playbook activates for **currency sinks and long-term balance**.
 
 ## Mission and scope
 Create optional, desirable sinks with clear value and bounded utility. Avoid mandatory sinks that invalidate earlier player effort.
@@ -68,7 +68,7 @@ Report the files or instances changed, the system ownership model, the acceptanc
 - Which part must remain correct under latency, malformed input, low-end hardware, and repeated use?
 - What is the simplest test that would prove the main promise of this playbook, and what adjacent regression would it catch?
 
-## ZeroScript execution standard
+## Citadel Engine execution standard
 
 Apply this playbook against the user's actual project, not an imagined clean-room project. Before changing anything, inspect the exact script, asset, instance, service, and relevant callers. Preserve existing naming, hierarchy, APIs, and saved data unless the request explicitly authorizes a migration. Extend an existing subsystem when it already owns the behavior; do not create a second manager, controller, datastore, event bus, or UI state source by accident.
 

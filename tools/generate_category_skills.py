@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 4,200 focused ZeroScript playbooks across the 10 visible UI categories.
+"""Generate 4,200 focused Citadel Engine playbooks across the 10 visible UI categories.
 
 Deterministic, standard-library-only. Existing skill files are never overwritten.
 Each category has 30 concrete subject areas × 10 independent engineering lenses.

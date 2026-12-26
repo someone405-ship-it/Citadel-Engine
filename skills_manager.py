@@ -740,7 +740,7 @@ def default_settings():
         "userName": os.environ.get("USERNAME") or os.environ.get("USER") or "Builder",
         "minimizeToTray": True,
         "autoOpenWindow": True,
-        "appPort": int(os.environ.get("ZS_APP_PORT", "17614")),
+        "appPort": int(os.environ.get("CITADEL_APP_PORT", "17614")),
         "accentTheme": "indigo",
         "liquidGlass": True,
         "liquidBackdrop": "sunset",

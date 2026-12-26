@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 320 additional advanced ZeroScript specialist playbooks.
+"""Generate 320 additional advanced Citadel Engine specialist playbooks.
 
 The generator is deterministic and standard-library-only. New playbooks use
 pro-* IDs so they never overwrite the existing core/mega/x skill catalog.
@@ -738,7 +738,7 @@ def render(category, cfg, record):
     body = f'''# {title}
 
 ## Specialist role
-Act as ZeroScript's {cfg['role']}. This playbook activates for **{trigger}**.
+Act as Citadel Engine's {cfg['role']}. This playbook activates for **{trigger}**.
 
 ## Mission and scope
 {focus}

@@ -1,0 +1,36 @@
+/* Citadel Engine 2.1.0 — shared panel styles for Forge + vault/health panels */
+.ce2-fab{position:fixed;left:18px;z-index:11040;width:42px;height:42px;border-radius:999px;border:1px solid rgba(200,210,230,.28);cursor:pointer;font-size:17px;color:#eef2f8;background:linear-gradient(135deg,#2a303c,#12161c);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.ce2-fab:hover{filter:brightness(1.35)}
+.ce2-root{position:fixed;inset:0;z-index:12040;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(8px)}
+.ce2-root.is-open{display:flex}
+.ce2-panel{width:min(920px,96vw);max-height:92vh;display:flex;flex-direction:column;border-radius:16px;border:1px solid rgba(160,170,190,.2);background:linear-gradient(165deg,#12161c,#0a0c10);color:#e8ecf4;overflow:hidden;font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif}
+.ce2-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(160,170,190,.12)}
+.ce2-head h2{margin:0;font-size:15px}
+.ce2-sub{font-size:11px;color:#8b93a0;line-height:1.5}
+.ce2-sp{flex:1}
+.ce2-body{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ce2-btn{border:0;border-radius:8px;padding:7px 12px;cursor:pointer;background:rgba(255,255,255,.07);color:#d0d6e0;font-size:12px}
+.ce2-btn.primary{background:#3b4a63;color:#fff}
+.ce2-label{display:flex;flex-direction:column;gap:5px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#9aa3b0}
+.ce2-input{background:rgba(255,255,255,.05);border:1px solid rgba(160,170,190,.25);border-radius:8px;color:#e8ecf4;padding:8px;font-size:13px}
+.ce2-row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.ce2-pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;padding:12px;border-radius:12px;border:1px solid rgba(160,170,190,.12);background:rgba(0,0,0,.35);color:#c8d0dc;margin:0;max-height:46vh;overflow:auto}
+.ce2-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ce2-card{padding:12px;border-radius:12px;border:1px solid rgba(160,170,190,.16);background:rgba(14,17,22,.95)}
+.ce2-card .g{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8b93a0}
+.ce2-card .t{font-size:13px;font-weight:700;margin:4px 0;color:#f0f3f8}
+.ce2-card .d{font-size:12px;color:#9aa3b0;line-height:1.45}
+.ce2-pill{display:inline-block;margin-top:8px;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(80,140,100,.18);color:#b8d4c0}
+.ce2-pill.warn{background:rgba(180,140,60,.18);color:#ecd9a8}
+.ce2-pill.fail{background:rgba(190,80,80,.2);color:#ffc9c9}
+.ce2-swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ce2-swatch{width:110px}
+.ce2-swatch-block{height:52px;border-radius:10px;border:1px solid rgba(255,255,255,.15)}
+.ce2-swatch-name{font-size:10px;color:#aeb8c6;margin-top:4px;font-family:ui-monospace,monospace}
+.ce2-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ce2-chip{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:#c8d0dc}
+#ce-dash-strip{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.ce-dash-kpi{min-width:150px;flex:1;padding:12px;border-radius:12px;border:1px solid rgba(160,170,190,.16);background:rgba(14,17,22,.85)}
+.ce-dash-kpi .v{font-size:20px;font-weight:800;color:#f2f5fa}
+.ce-dash-kpi .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8b93a0}
+@media (prefers-reduced-motion: reduce){.ce2-fab{transition:none}}

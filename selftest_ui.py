@@ -41,6 +41,11 @@ REQUIRED = [
     "app_ui/sculta-studio.css",
     "app_ui/ce-hotkeys.js",
     "agent_prompt_pack.py",
+    "app_ui/forge.css",
+    "app_ui/forge.js",
+    "preview_server.py",
+    "citadel_health.py",
+    "citadel_forge.py",
     "skills/polyglot-coding-languages.md",
     "skills/continuous-agent-loop.md",
     "skills/local-self-train-memory.md",
@@ -56,8 +61,8 @@ def main() -> int:
             failed.append(f"missing/empty: {rel}")
 
     ver = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    if ver != "2.0.0":
-        failed.append(f"VERSION is {ver!r}, expected 2.0.0")
+    if ver != "2.1.0":
+        failed.append(f"VERSION is {ver!r}, expected 2.1.0")
 
     html = (UI / "index.html").read_text(encoding="utf-8", errors="replace")
     for token in ("/app.js", "/styles.css", "/engines.js", "/citadel.js"):
@@ -71,6 +76,10 @@ def main() -> int:
         import local_agent  # noqa: F401
         import citadel_local_runtime  # noqa: F401
         import capability_bridge  # noqa: F401
+        import citadel_forge  # noqa: F401
+        import citadel_health  # noqa: F401
+        assert citadel_forge.generate("palette", 42)["swatches"]
+        assert citadel_health.deep_health(ROOT, "2.1.0")["checks"]
     except Exception as exc:
         failed.append(f"import error: {exc}")
 
