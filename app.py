@@ -33,7 +33,7 @@ if sys.stdout is None:
     sys.stdout = open(os.devnull, "w", encoding="utf-8", errors="replace")
 if sys.stderr is None:
     try:
-        _logs_dir = os.path.join(HERE, "logs")
+        _logs_dir = citadel_paths.logs_dir()
         os.makedirs(_logs_dir, exist_ok=True)
         sys.stderr = open(os.path.join(_logs_dir, "app_error.log"), "a", encoding="utf-8", errors="replace")
     except Exception:
@@ -41,7 +41,7 @@ if sys.stderr is None:
 
 def _boot_fail(message: str) -> None:
     try:
-        log_dir = os.path.join(HERE, "logs")
+        log_dir = citadel_paths.logs_dir()
         os.makedirs(log_dir, exist_ok=True)
         with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as handle:
             handle.write("\n" + message + "\n")
@@ -76,7 +76,20 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "1.2.0"
+
+
+def _read_app_version() -> str:
+    try:
+        with open(citadel_paths.data_file("VERSION"), encoding="utf-8") as handle:
+            ver = handle.read().strip()
+        if ver:
+            return ver
+    except Exception:
+        pass
+    return "3.0.1"
+
+
+APP_VERSION = _read_app_version()
 
 bridge.EMBEDDED_MODE = True
 
@@ -534,71 +547,113 @@ def open_app_window(url):
         return False
 
 
+def _window_mode() -> str:
+    """How to show the UI: 'native', 'browser', or 'none' (headless/CI)."""
+    mode = (os.environ.get("ZS_WINDOW_MODE") or "").strip().lower()
+    if mode in ("browser", "none", "headless", "native"):
+        return "none" if mode == "headless" else mode
+    if "--no-window" in sys.argv:
+        return "none"
+    return "native"
+
+
+def _log_desktop_window(message: str) -> None:
+    try:
+        log_path = os.path.join(citadel_paths.logs_dir(), "app_error.log")
+        with open(log_path, "a", encoding="utf-8") as log_file:
+            log_file.write(f"\n[desktop-window] {message}\n")
+    except Exception:
+        pass
+
+
+def _open_browser_fallback(url: str, reason: str) -> bool:
+    """Show the UI in the default browser instead of dying with no window.
+
+    The HTTP server keeps running after this, so the app stays usable (and
+    single-instance 'focus the existing app' works by re-opening the URL).
+    Returns True when a browser was opened.
+    """
+    _log_desktop_window(f"{reason}; falling back to default browser: {url}")
+    print(f"[Citadel Engine] {reason}; opening the app in your default browser: {url}")
+    try:
+        opened = bool(webbrowser.open(url))
+    except Exception as exc:
+        opened = False
+        _log_desktop_window(f"browser fallback failed: {exc}")
+    if not opened and sys.platform == "win32":
+        try:
+            import ctypes
+
+            ctypes.windll.user32.MessageBoxW(
+                0,
+                f"{APP_NAME} is running but could not open a window automatically.\n\n"
+                f"Open this address in your browser:\n{url}",
+                APP_NAME,
+                0x40,
+            )
+        except Exception:
+            pass
+    return opened
+
+
 def run_embedded_app_window(url):
-    """Run the UI in a native WebView2/WKWebView window, never a browser tab."""
+    """Run the UI in a native WebView2/WKWebView window.
+
+    Returns True when the native window ran (and was closed by the user).
+    Returns False when the native window is unavailable and the UI was
+    handed to the default browser instead — the caller then keeps the
+    server alive until shutdown is requested. Never raises for window
+    problems: an app that opens in a browser beats an app that won't open.
+    """
     global _webview_window
+    mode = _window_mode()
+    if mode == "none":
+        return False
+    if mode == "browser":
+        _open_browser_fallback(url, "browser mode requested (ZS_WINDOW_MODE=browser)")
+        return False
     try:
         import webview
     except Exception as exc:
-        message = (
-            "The embedded desktop window is not installed. Run CITADEL-ENGINE.cmd "
-            "again so the launcher can install pywebview, then verify Microsoft Edge WebView2 Runtime."
-        )
-        log_path = os.path.join(HERE, "logs", "app_error.log")
-        try:
-            os.makedirs(os.path.dirname(log_path), exist_ok=True)
-            with open(log_path, "a", encoding="utf-8") as log_file:
-                log_file.write(f"\n[desktop-window] pywebview import failed: {exc}\n")
-        except Exception:
-            pass
-        if sys.platform == "win32":
-            try:
-                import ctypes
-                ctypes.windll.user32.MessageBoxW(0, message, APP_NAME, 0x10)
-            except Exception:
-                pass
-        raise RuntimeError(message) from exc
+        _log_desktop_window(f"pywebview import failed: {exc}")
+        _open_browser_fallback(url, "the embedded desktop window component is unavailable")
+        return False
 
-    _webview_window = webview.create_window(
-        APP_NAME,
-        url,
-        width=1440,
-        height=920,
-        min_size=(960, 640),
-        background_color="#0b0f19",
-        text_select=True,
-    )
+    try:
+        _webview_window = webview.create_window(
+            APP_NAME,
+            url,
+            width=1440,
+            height=920,
+            min_size=(960, 640),
+            background_color="#0b0f19",
+            text_select=True,
+        )
+    except Exception as exc:
+        _log_desktop_window(f"native window creation failed: {exc}")
+        _open_browser_fallback(url, "the embedded desktop window could not be created")
+        return False
     try:
         _webview_window.events.closed += lambda: request_shutdown()
     except Exception:
         pass
-    # Windows explicitly uses the Chromium WebView2 engine. It is embedded in
-    # this app window and does not launch a separate Edge/Chrome process window.
+    # Windows explicitly uses the Chromium WebView2 engine (pywebview's
+    # edgechromium backend, i.e. WinForms + the WebView2 runtime).
     engine = "edgechromium" if sys.platform == "win32" else None
     try:
         webview.start(gui=engine, debug=False)
     except Exception as exc:
-        message = (
-            "Citadel Engine could not initialize its embedded WebView2 window. "
-            "Install or repair Microsoft Edge WebView2 Runtime, then run the launcher again. "
-            "The app will not open a separate Chrome/Edge window as a fallback."
+        _log_desktop_window(f"WebView startup failed: {exc}")
+        _webview_window = None
+        _open_browser_fallback(
+            url,
+            "the embedded WebView2 window could not start "
+            f"({exc}). Install or repair Microsoft Edge WebView2 Runtime to use the native window",
         )
-        try:
-            log_dir = os.path.join(HERE, "logs")
-            os.makedirs(log_dir, exist_ok=True)
-            with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as log_file:
-                log_file.write(f"\n[desktop-window] WebView startup failed: {exc}\n")
-        except Exception:
-            pass
-        if sys.platform == "win32":
-            try:
-                import ctypes
-                ctypes.windll.user32.MessageBoxW(0, message, APP_NAME, 0x10)
-            except Exception:
-                pass
-        raise RuntimeError(message) from exc
+        return False
     finally:
         _webview_window = None
+    return True
 
 
 def _open_folder(which):
@@ -644,6 +699,10 @@ def request_shutdown():
             pass
     if _http_server is not None:
         threading.Thread(target=_http_server.shutdown, daemon=True).start()
+    try:
+        _release_single_instance_mutex()
+    except Exception:
+        pass
 
 
 class _GitHubRawRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -1229,7 +1288,15 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/window/open":
             window = _webview_window
             if window is None:
-                return self._send_json(503, {"ok": False, "error": "The native desktop window is not active."})
+                # No native window (browser-fallback/headless instance): focus
+                # the app by opening its URL in the default browser instead of
+                # telling a second launcher "not active" and doing nothing.
+                url = f"http://127.0.0.1:{_app_port}"
+                try:
+                    opened = bool(webbrowser.open(url))
+                except Exception:
+                    opened = False
+                return self._send_json(200 if opened else 503, {"ok": opened, "mode": "browser", "url": url})
             try:
                 window.show()
                 try:
@@ -2045,46 +2112,159 @@ def _run_tray(app_url):
 
 
 _INSTANCE_MUTEX = None
+_INSTANCE_LOCK_FILE = None
+_FALLBACK_UI_PORTS = (17620, 17621, 17622, 17623, 17624, 17625)
 
 
-def _acquire_single_instance_mutex():
-    global _INSTANCE_MUTEX
-    if sys.platform != "win32":
+def _acquire_single_instance_mutex() -> bool:
+    """True when this process is the one allowed Citadel Engine instance.
+
+    Windows: named mutex (Local scope). Other platforms: an advisory file
+    lock in the writable root. Fails open (True) only if the mechanism
+    itself is unavailable — never because another instance exists.
+    """
+    global _INSTANCE_MUTEX, _INSTANCE_LOCK_FILE
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            k32 = ctypes.WinDLL("kernel32", use_errno=True)
+            k32.CreateMutexW.restype = ctypes.c_void_p
+            k32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+            k32.CloseHandle.argtypes = [ctypes.c_void_p]
+            ctypes.set_errno(0)
+            handle = k32.CreateMutexW(None, False, "Local\\CitadelEngineDesktopAppMutex")
+            if not handle:
+                return True  # mechanism failed; port probing still protects us
+            if ctypes.get_errno() == 183:  # ERROR_ALREADY_EXISTS
+                k32.CloseHandle(handle)
+                return False
+            _INSTANCE_MUTEX = handle
+            return True
+        except Exception:
+            return True
+    try:
+        import fcntl
+
+        path = os.path.join(citadel_paths.writable_root(), ".citadel-single-instance.lock")
+        handle_file = open(path, "a+", encoding="utf-8")
+        try:
+            fcntl.flock(handle_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            handle_file.close()
+            return False
+        _INSTANCE_LOCK_FILE = handle_file
+        return True
+    except Exception:
+        return True
+
+
+def _release_single_instance_mutex() -> None:
+    global _INSTANCE_MUTEX, _INSTANCE_LOCK_FILE
+    if _INSTANCE_MUTEX:
+        try:
+            import ctypes
+
+            ctypes.WinDLL("kernel32").CloseHandle(ctypes.c_void_p(_INSTANCE_MUTEX))
+        except Exception:
+            pass
+        _INSTANCE_MUTEX = None
+    if _INSTANCE_LOCK_FILE is not None:
+        try:
+            import fcntl
+
+            fcntl.flock(_INSTANCE_LOCK_FILE, fcntl.LOCK_UN)
+            _INSTANCE_LOCK_FILE.close()
+        except Exception:
+            pass
+        _INSTANCE_LOCK_FILE = None
+
+
+def _candidate_ports(preferred_port: int) -> list[int]:
+    ports: list[int] = []
+    for port in (int(preferred_port), 17614, *_FALLBACK_UI_PORTS):
+        if 0 < port < 65536 and port not in ports:
+            ports.append(port)
+    return ports
+
+
+def _find_existing_instance(preferred_port: int, attempts: int = 4, delay: float = 0.7) -> str:
+    """URL of an already-running Citadel Engine server, or ''.
+
+    Probes every port this app can end up on (preferred, default, fallback
+    range) and retries briefly so a still-starting first instance — whose
+    HTTP server is not bound yet — still counts as "already running".
+    """
+    for attempt in range(max(1, attempts)):
+        for port in _candidate_ports(preferred_port):
+            if _existing_instance_alive(port):
+                return f"http://127.0.0.1:{port}"
+        if attempt < attempts - 1:
+            time.sleep(delay)
+    return ""
+
+
+def _signal_existing_instance(url: str) -> bool:
+    """Ask the running instance to show itself; fall back to its browser URL."""
+    if open_app_window(url):
         return True
     try:
-        import ctypes
-        k32 = ctypes.windll.kernel32
-        handle = k32.CreateMutexW(None, False, "Local\\CitadelEngineDesktopAppMutex")
-        if handle and k32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-            k32.CloseHandle(handle)
-            return False
-        _INSTANCE_MUTEX = handle
+        return bool(webbrowser.open(url))
     except Exception:
-        pass
-    return True
+        return False
+
+
+def _wait_for_shutdown() -> None:
+    try:
+        while not _shutdown_requested.is_set():
+            time.sleep(0.5)
+    except KeyboardInterrupt:
+        request_shutdown()
 
 
 def _main_body():
     global _http_server, _app_port
     settings = skills_manager.load_settings()
     preferred_port = int(os.environ.get("ZS_APP_PORT") or settings.get("appPort") or 17614)
-    app_url = f"http://127.0.0.1:{preferred_port}"
 
-    if _existing_instance_alive(preferred_port):
-        open_app_window(app_url)
-        return
+    # Single instance, first: only one Citadel Engine may run at a time.
+    # A second launch focuses the existing app and exits — it must never
+    # error out or silently do nothing while the first instance is alive.
     if not _acquire_single_instance_mutex():
-        raise RuntimeError("Another Citadel Engine process is already running, but its local service did not respond. Close that process from Task Manager and retry.")
+        existing_url = _find_existing_instance(preferred_port)
+        if existing_url:
+            _signal_existing_instance(existing_url)
+            print(f"[Citadel Engine] Already running at {existing_url}; focused the existing window.")
+            return
+        _fatal_dialog(
+            "Citadel Engine is already running, but its local service did not respond.\n\n"
+            "If you cannot see the app window, close Citadel Engine from Task Manager, then open it again."
+        )
+        return
+    # We hold the lock; a live server here means an older/source instance
+    # that does not use the lock. Focus it instead of starting a rival.
+    existing_url = _find_existing_instance(preferred_port, attempts=1)
+    if existing_url:
+        _release_single_instance_mutex()
+        _signal_existing_instance(existing_url)
+        print(f"[Citadel Engine] Already running at {existing_url}; focused the existing window.")
+        return
 
     try:
         _http_server, port = create_http_server_with_fallback("127.0.0.1", preferred_port)
     except OSError:
-        if _existing_instance_alive(preferred_port):
-            open_app_window(app_url)
+        existing_url = _find_existing_instance(preferred_port)
+        if existing_url:
+            _release_single_instance_mutex()
+            _signal_existing_instance(existing_url)
             return
+        _release_single_instance_mutex()
         raise
     if port != preferred_port:
-        skills_manager.save_settings({"appPort": port})
+        try:
+            skills_manager.save_settings({"appPort": port})
+        except Exception:
+            pass
         print(f"[Citadel Engine] Desktop UI moved from busy port {preferred_port} to {port}.")
     app_url = f"http://127.0.0.1:{port}"
     _app_port = port
@@ -2096,22 +2276,22 @@ def _main_body():
     if sys.platform != "win32":
         threading.Thread(target=_discord_rpc.run_forever, name="Citadel Engine Discord RPC", daemon=True).start()
 
-    if settings.get("autoOpenWindow", True) and "--no-window" not in sys.argv:
-        try:
-            run_embedded_app_window(app_url)
-        finally:
+    if settings.get("autoOpenWindow", True) and _window_mode() != "none":
+        if run_embedded_app_window(app_url):
+            # Native window ran and was closed: shut the app down.
             request_shutdown()
+        else:
+            # Browser fallback (or browser mode): keep serving until the
+            # user quits from the UI (/api/quit) or closes via Ctrl+C.
+            print(f"[Citadel Engine] Running at {app_url} — quit from the app window or press Ctrl+C.")
+            _wait_for_shutdown()
     else:
-        try:
-            while not _shutdown_requested.is_set():
-                time.sleep(0.5)
-        except KeyboardInterrupt:
-            request_shutdown()
+        _wait_for_shutdown()
 
 
 def _fatal_dialog(message: str) -> None:
     try:
-        log_dir = os.path.join(HERE, "logs")
+        log_dir = citadel_paths.logs_dir()
         os.makedirs(log_dir, exist_ok=True)
         with open(os.path.join(log_dir, "app_error.log"), "a", encoding="utf-8") as handle:
             handle.write("\n" + message + "\n")
@@ -2125,14 +2305,40 @@ def _fatal_dialog(message: str) -> None:
             pass
 
 
+def _frozen_exit(code: int) -> None:
+    """Exit a frozen (windowed EXE) build without lingering threads.
+
+    A windowed PyInstaller process that hangs on interpreter shutdown after
+    its window closed looks like a zombie that still owns the single-instance
+    mutex and ports — the next launch then refuses to open. Cleanup happens
+    in _main_body/request_shutdown before we get here; force the exit.
+    """
+    try:
+        sys.stdout.flush()
+    except Exception:
+        pass
+    try:
+        sys.stderr.flush()
+    except Exception:
+        pass
+    os._exit(code)
+
+
 def main():
+    frozen = bool(getattr(sys, "frozen", False))
     try:
         _main_body()
-    except SystemExit:
+    except SystemExit as exc:
+        if frozen:
+            _frozen_exit(int(exc.code or 0) if isinstance(exc.code, int) else 0)
         raise
     except Exception as exc:
         _fatal_dialog(f"Citadel Engine failed to start.\n\n{exc}")
+        if frozen:
+            _frozen_exit(1)
         raise
+    if frozen:
+        _frozen_exit(0)
 
 
 if __name__ == "__main__":

@@ -19,9 +19,9 @@ def _root() -> Path:
 
 
 def _launcher() -> Path:
-    """Prefer CitadelEngine.vbs (primary), then .cmd / .exe / start_localhost.py."""
+    """Prefer the standalone CitadelEngine.exe, then CitadelEngine.vbs / .cmd."""
     root = _root()
-    for name in ("CitadelEngine.vbs", "CitadelEngine.cmd", "CitadelEngine.exe"):
+    for name in ("CitadelEngine.exe", "CitadelEngine.vbs", "CitadelEngine.cmd"):
         p = root / name
         if p.is_file():
             return p

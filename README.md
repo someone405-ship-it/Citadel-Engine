@@ -1,4 +1,4 @@
-# Citadel Engine 2.0.0
+# Citadel Engine 3.0.1
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 

@@ -8,7 +8,7 @@ from collections import Counter
 import citadel_paths
 HERE = citadel_paths.install_root()
 SKILLS_DIR = citadel_paths.data_dir("skills")
-SETTINGS_PATH = os.path.join(HERE, "app_settings.json")
+SETTINGS_PATH = os.path.join(citadel_paths.writable_root(), "app_settings.json")
 
 # Full markdown is small enough to keep in memory for the lifetime of the
 # bridge. File metadata invalidates the cache when a skill is edited, added,

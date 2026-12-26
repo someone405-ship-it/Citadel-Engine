@@ -882,6 +882,11 @@ def reload_servers():
     to_start = []
     for sid, spec in servers.items():
         cmd = spec.get("command")
+        if not cmd:
+            # Remote (URL-only) servers such as the hosted Figma MCP are not
+            # local processes; the bridge cannot start them, so skip instead
+            # of crashing.
+            continue
         args = list(spec.get("args") or [])
         env = spec.get("env") or {}
         existing = mgr.clients.get(sid)
@@ -907,7 +912,20 @@ def reload_servers():
 def restart_self():
     """Replace this process with a fresh one so config.json is reloaded from
     scratch. Children are killed first to free their stdio pipes / ports before
-    the new instance claims them. Never returns on success (os.execv)."""
+    the new instance claims them. Never returns on success (os.execv).
+
+    Embedded/frozen exception: when the bridge runs inside the desktop app
+    (EMBEDDED_MODE) or the EXE, exec'ing would replace the whole app (and the
+    single-instance mutex would block the replacement). Hot-reload the MCP
+    clients in-process instead.
+    """
+    if EMBEDDED_MODE or getattr(sys, "frozen", False):
+        log("embedded bridge: hot-reloading MCP servers from config.json...", "yl")
+        try:
+            return reload_servers()
+        except Exception as e:
+            log(f"embedded bridge reload failed: {e}", "rd")
+            return None
     log("restarting bridge to load new server config...", "yl")
     try:
         for c in mgr.clients.values():
@@ -1023,6 +1041,13 @@ class MCPClient:
     def start(self):
         with self.start_lock:
             if self.is_alive():
+                return
+            if not self.command or str(self.command).lower() == "none":
+                # URL-only/remote server (e.g. the hosted Figma MCP in
+                # config.json): there is no local process to start. Skip it
+                # instead of crashing on a bogus 'None' command.
+                self.start_error = "remote (URL-only) server - no local process to start"
+                log(f"[{self.id}] skipping remote server (no local command)", "dy")
                 return
             configured_command = self._resolve(self.command)
             if os.path.basename(configured_command).lower() == "launch_chrrxs_mcp.py":
