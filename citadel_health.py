@@ -132,3 +132,43 @@ def deep_health(root: Path | None = None, version: str = "", include_network: bo
             "fail": sum(1 for c in checks if c["status"] == "fail"),
         },
     }
+
+
+def _ver_tuple(value: str) -> tuple[int, ...]:
+    parts = []
+    for chunk in str(value or "").strip().lstrip("vV").split("."):
+        digits = "".join(ch for ch in chunk if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts) or (0,)
+
+
+def is_newer(latest: str, current: str) -> bool:
+    """True when `latest` is a newer dotted version than `current`."""
+    a, b = _ver_tuple(latest), _ver_tuple(current)
+    width = max(len(a), len(b))
+    a += (0,) * (width - len(a))
+    b += (0,) * (width - len(b))
+    return a > b
+
+
+def check_for_update(current: str, repo: str = "someone405-ship-it/Citadel-Engine", opener=None) -> dict[str, Any]:
+    """Best-effort GitHub latest-release check. Never raises; downloads nothing."""
+    import json as _json
+    import urllib.request as _url
+
+    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    try:
+        req = _url.Request(url, headers={"User-Agent": "CitadelEngine-Updater/2.2",
+                                         "Accept": "application/vnd.github+json"})
+        open_fn = opener or _url.urlopen
+        with open_fn(req, timeout=8) as resp:
+            data = _json.loads(resp.read().decode("utf-8", errors="replace"))
+        latest = str(data.get("tag_name") or "").lstrip("vV")
+        if not latest:
+            return {"ok": False, "error": "latest release has no tag", "current": current}
+        return {"ok": True, "current": current, "latest": latest,
+                "has_update": is_newer(latest, current),
+                "url": data.get("html_url") or f"https://github.com/{repo}/releases",
+                "published_at": data.get("published_at") or ""}
+    except Exception as exc:
+        return {"ok": False, "error": f"update check unavailable: {exc}"[:240], "current": current}

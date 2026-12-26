@@ -12,7 +12,8 @@
       { l: 'Skills', v: skills },
       { l: 'Engines detected', v: engines ? engines.filter(function (e) { return e.available; }).length + '/' + engines.length : '—' },
       { l: 'Health', v: health ? health.status : '—' },
-      { l: 'Version', v: (status && status.bridge && status.bridge.version) || '2.1.0' }
+      { l: 'AI tokens today', v: (window.CitadelUsage ? window.CitadelUsage.today().toLocaleString() : '—') },
+      { l: 'Version', v: (status && status.bridge && status.bridge.version) || '2.2.0' }
     ];
   }
 

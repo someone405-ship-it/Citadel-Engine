@@ -1,5 +1,39 @@
 # Changelog
 
+## 2.2.0
+
+- **OpenCode AI connects both ways** — new OpenCode panel + `opencode_bridge.py`:
+  health/binary discovery for a local `opencode serve`, Start/Stop the server
+  from the panel, sessions, chat with Build/Plan/Ask modes, a Think depth
+  selector, image attach (file/paste), animated thinking with Cancel, and a
+  usage readout. One-click merge-safe install writes Citadel's MCP server
+  (`citadel_mcp_server.py`) and the Roblox Studio MCP server into your
+  `opencode.json` (backup kept, your other servers untouched).
+- **Wait for Roblox Studio MCP** — `POST /api/studio/wait` blocks until Studio
+  and its MCP port answer (with a plain-language hint on timeout); buttons in
+  the OpenCode panel, Connection Doctor flow, AI Preview and the welcome tour.
+- **AI Preview drawer** — live view of what agents are building: Sculta
+  (built-in 3D) projects with instant script preview, an OpenSidian
+  connection graph (notes, Luau script modules, missing links) where every
+  node shows its purpose/frontmatter description, tags and neighbours, plus
+  live activity, current task and Studio status. Polls every 3s while open.
+- **Vault connections API** — `GET /api/vault/connections` (`citadel_graph.py`):
+  frontmatter purpose, wikilink edges, "uses module" edges, dangling-link nodes.
+- **Thinking animation + usage** — richer local-model thinking steps,
+  OpenCode thinking indicator with elapsed time, per-day token counter
+  (Dashboard strip) and a "Task completed" banner.
+- **Welcome tour** — 5-step first-run walkthrough with live Studio check;
+  replay from Advanced Hub.
+- **Looks** — aurora panel borders, rainbow composer, preview/tour styling,
+  custom scrollbars, optional snow theme toggle (Advanced Hub).
+- **Template search** — filter Game Templates by title/genre/focus.
+- **Update check** — `GET /api/update/check` compares VERSION with the latest
+  GitHub release (downloads nothing).
+- Ideas adapted (own implementations) from the ZeroScript-Free v2.3.0 release
+  notes: Build/Plan/Ask + Think slider, image context, usage dashboard,
+  welcome tutorial, task-completed banner, reasoning animation, update check.
+  Blender itself was NOT duplicated — Sculta already covers built-in 3D.
+
 ## 2.1.0
 
 - **Citadel Forge** — new seeded procedural generators (`citadel_forge.py`):

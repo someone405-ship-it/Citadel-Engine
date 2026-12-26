@@ -106,7 +106,14 @@
       } catch (e) { alert(String(e)); }
     });
     btn('Ping systems', load);
-    [['⚒ Forge','CitadelForge'],['▦ Dashboard','CitadelDashboard'],['🎮 Templates','CitadelGameTemplates'],['🧠 Knowledge','CitadelKnowledgeVault'],['🗂 Memory','CitadelMemoryVault'],['♥ Skill Health','CitadelSkillHealth'],['🧩 Modules','CitadelUnifiedModules'],['🩺 Doctor','CitadelConnectionDoctor']].forEach(function (kv) {
+    btn('🎓 Welcome tour', function () { if (window.CitadelTour) window.CitadelTour.open(); });
+    btn('❄ Snow theme', function () { document.body.classList.toggle('ce-snow'); });
+    btn('⬆ Check updates', function () {
+      fetch('/api/update/check', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+        alert(d.ok ? ('Citadel ' + d.current + ' → latest ' + d.latest + (d.has_update ? '\n\nA new version is available:\n' + d.url : '\n\nYou are up to date.')) : ('Update check: ' + (d.error || 'unavailable offline')));
+      }).catch(function (e) { alert('Update check failed: ' + e); });
+    });
+    [['⚒ Forge','CitadelForge'],['▦ Dashboard','CitadelDashboard'],['🎮 Templates','CitadelGameTemplates'],['🧠 Knowledge','CitadelKnowledgeVault'],['🗂 Memory','CitadelMemoryVault'],['♥ Skill Health','CitadelSkillHealth'],['🧩 Modules','CitadelUnifiedModules'],['🩺 Doctor','CitadelConnectionDoctor'],['◆ OpenCode','CitadelOpenCode'],['👁 AI Preview','CitadelAiPreview']].forEach(function (kv) {
       btn(kv[0], function () { if (window[kv[1]]) window[kv[1]].open(); });
     });
   }

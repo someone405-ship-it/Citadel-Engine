@@ -349,6 +349,8 @@
         var content = (data.message && data.message.content) || '';
         state.messages.push({ role: 'assistant', content: content });
         addMsg('bot', content || '(empty)');
+        document.dispatchEvent(new CustomEvent('citadel:usage', { detail: { tokens: Math.round(((content || '').length + text.length) / 4), kind: 'local' } }));
+        document.dispatchEvent(new CustomEvent('citadel:task-done', { detail: { label: 'Local model replied', secs: state.thinkSecs || 0 } }));
         if (data.tools && data.tools.length) {
           addMsg('bot', 'Tools: ' + data.tools.map(function (t) { return t.tool; }).join(', '));
         }

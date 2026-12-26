@@ -32,12 +32,16 @@
   const count = document.getElementById('engines-count');
   const refresh = document.getElementById('engines-refresh');
   let engines = [];
-  const glyphs = {forge:'⚒',defold:'D',construct:'C3',bevy:'Bv',roblox:'R',sculta:'S',opensidian:'O',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
+  const glyphs = {forge:'⚒',opencode:'◆',defold:'D',construct:'C3',bevy:'Bv',roblox:'R',sculta:'S',opensidian:'O',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
   function openIntegrated(id) {
     if (id === 'sculta' && window.CitadelScultaStudio && typeof window.CitadelScultaStudio.open === 'function') {
       window.CitadelScultaStudio.open();
+      return true;
+    }
+    if (id === 'opencode' && window.CitadelOpenCode && typeof window.CitadelOpenCode.open === 'function') {
+      window.CitadelOpenCode.open();
       return true;
     }
     if (id === 'forge' && window.CitadelForge && typeof window.CitadelForge.open === 'function') {
@@ -85,6 +89,7 @@
       }, 400);
       return;
     }
+    if (engine.kind === 'service' && id === 'opencode' && window.CitadelOpenCode) { window.CitadelOpenCode.open(); return; }
     if (!engine.available) {
       const env = ({unity:'CITADEL_UNITY',forge:'(integrated)',defold:'CITADEL_DEFOLD',construct:'CITADEL_CONSTRUCT',bevy:'CITADEL_BEVY',unreal:'CITADEL_UNREAL',godot:'CITADEL_GODOT',blender:'CITADEL_BLENDER',gamemaker:'CITADEL_GAMEMAKER',o3de:'CITADEL_O3DE',roblox:'CITADEL_ROBLOX_STUDIO',maya:'CITADEL_MAYA',houdini:'CITADEL_HOUDINI',cinema4d:'CITADEL_C4D',vscode:'CITADEL_VSCODE',ollama:'CITADEL_OLLAMA_URL'})[id];
       window.alert(`${engine.name} was not detected. Set ${env || 'the engine path env'} to the full executable path, then restart Citadel Engine and refresh discovery.`);

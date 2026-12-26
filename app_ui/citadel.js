@@ -26,6 +26,11 @@
   load('ce-advanced-hub', '/advanced-hub.js');
   load('ce-hotkeys', '/ce-hotkeys.js');
   load('ce-forge', '/forge.js');
+  loadCss('/citadel-polish.css');
+  load('ce-opencode', '/opencode-panel.js');
+  load('ce-ai-preview', '/ai-preview.js');
+  load('ce-tour', '/welcome-tour.js');
+  load('ce-thinking', '/thinking-anim.js');
   load('ce-branding', '/citadel-branding.js');
   load('ce-agent-bar', '/agent-mode-bar.js');
   load('ce-feature-tree', '/feature-tree.js');

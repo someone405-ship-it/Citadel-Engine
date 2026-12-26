@@ -225,6 +225,43 @@ def catalog_json() -> str:
     return json.dumps(capability_report(), indent=2)
 
 
+def wait_for_mcp(timeout_s: float = 120.0, poll_s: float = 1.0, probe=None) -> dict[str, Any]:
+    """Block until Roblox Studio + its MCP port answer, or timeout (2.2.0).
+
+    ``probe`` is injectable for tests; by default it checks both the Studio
+    process and the MCP port via capability_report's cheap fields.
+    """
+    import time as _time
+
+    timeout_s = max(1.0, min(600.0, float(timeout_s or 120)))
+    poll_s = max(0.1, min(5.0, float(poll_s or 1.0)))
+
+    def _default_probe() -> bool:
+        return bool(roblox_studio_running()) and port_open()
+
+    check = probe or _default_probe
+    started = _time.perf_counter()
+    checks = 0
+    while True:
+        checks += 1
+        try:
+            ready = bool(check())
+        except Exception:
+            ready = False
+        waited = _time.perf_counter() - started
+        if ready:
+            return {"ok": True, "ready": True, "waited_s": round(waited, 1), "checks": checks,
+                    "studio_running": roblox_studio_running(), "mcp_port_open": port_open(),
+                    "mcp_port": studio_mcp_port()}
+        if waited >= timeout_s:
+            return {"ok": False, "ready": False, "waited_s": round(waited, 1), "checks": checks,
+                    "studio_running": roblox_studio_running(), "mcp_port_open": port_open(),
+                    "mcp_port": studio_mcp_port(),
+                    "hint": "Open Roblox Studio on a place, then Assistant -> Manage MCP Servers -> "
+                            "enable 'Studio as MCP server', and wait again."}
+        _time.sleep(poll_s)
+
+
 def recommended_playbook() -> dict:
     """Default agent playbook for Studio work inside Citadel Engine."""
     return {

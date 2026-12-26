@@ -1,0 +1,87 @@
+/* Citadel Engine 2.2.0 polish — original styles.
+   Animated panel borders, thinking shimmer, rainbow composer, AI Preview
+   drawer, welcome tour, task-complete banner, optional snow theme. */
+
+/* --- panels: slow aurora gradient edge --- */
+.ce2-panel{position:relative}
+.ce2-panel::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(96,140,255,.55),rgba(64,224,196,.35),rgba(168,120,255,.5),rgba(96,140,255,.55));
+  background-size:300% 300%;animation:ce-aurora 9s ease infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes ce-aurora{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@media (prefers-reduced-motion:reduce){.ce2-panel::before{animation:none}}
+
+/* --- thinking animation (local chat + OpenCode panel) --- */
+.ce-think-spin{animation:ce-spin 1s linear infinite}
+@keyframes ce-spin{to{transform:rotate(360deg)}}
+.ce-think-line,.ce-think-step{opacity:.45;transition:opacity .3s,color .3s}
+.ce-think-line.current,.ce-think-step.current{opacity:1;color:#cfe2ff}
+.ce-think-step.done{opacity:.75;color:#9fe8c0}
+.ce-think-live{border:1px solid rgba(96,140,255,.35);border-radius:12px;padding:10px 12px;background:rgba(20,26,40,.6)}
+.ce-think-head{display:flex;align-items:center;gap:10px;font-size:12px;color:#c8d8f2}
+
+/* --- rainbow composer --- */
+.ce-rainbow{border:1px solid transparent!important;background:linear-gradient(#10141b,#10141b) padding-box,
+  linear-gradient(90deg,#5b8cff,#38e0c0,#a878ff,#ff7ad9,#5b8cff) border-box!important;background-size:auto,300% 100%;
+  animation:ce-aurora 7s linear infinite}
+#ce-local-input{border:1px solid transparent!important;border-radius:12px;
+  background:linear-gradient(rgba(16,20,27,.92),rgba(16,20,27,.92)) padding-box,
+  linear-gradient(90deg,#5b8cff,#38e0c0,#a878ff,#5b8cff) border-box!important;background-size:auto,300% 100%;
+  animation:ce-aurora 8s linear infinite}
+
+/* --- AI Preview drawer --- */
+.ce-prev-panel{width:min(1240px,97vw)}
+.ce-prev-grid{display:grid;grid-template-columns:300px 1fr 280px;gap:12px;padding:12px;overflow:auto}
+@media (max-width:1000px){.ce-prev-grid{grid-template-columns:1fr}}
+.ce-prev-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ce-prev-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:38vh}
+.ce-prev-proj{text-align:left}
+.ce-prev-script{max-height:34vh;overflow:auto}
+.ce-prev-graph{min-height:300px;border:1px solid rgba(160,170,190,.14);border-radius:12px;background:rgba(0,0,0,.28);padding:6px}
+.ce-prev-svg{width:100%;height:auto;display:block}
+.ce-prev-edge{stroke:rgba(150,175,220,.4);stroke-width:1.2}
+.ce-prev-edge.missing{stroke:rgba(255,150,130,.65);stroke-dasharray:4 4}
+.ce-prev-edge.module{stroke:rgba(110,230,190,.55)}
+.ce-prev-node circle{fill:#2a3a56;stroke:#8fb0e8;stroke-width:1.4;cursor:pointer}
+.ce-prev-node.module circle{fill:#174038;stroke:#5fe0b0}
+.ce-prev-node.missing circle{fill:#3c1f1a;stroke:#ff9a82}
+.ce-prev-node text{fill:#c8d4ea;font-size:11px;text-anchor:middle;pointer-events:none;font-family:ui-sans-serif,system-ui,sans-serif}
+.ce-prev-node.sel circle{stroke:#fff;stroke-width:2.4}
+.ce-prev-purpose{border:1px solid rgba(160,170,190,.16);border-radius:12px;padding:10px 12px;background:rgba(14,17,22,.9)}
+.ce-prev-purpose-title{font-weight:700;font-size:13px;margin-bottom:4px}
+.ce-prev-purpose-body{font-size:12px;color:#aeb8c6;line-height:1.5;white-space:pre-line}
+.ce-prev-act{font-size:12px;color:#c8d0dc;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(160,170,190,.1)}
+
+/* --- welcome tour --- */
+.ce-tour-backdrop{position:fixed;inset:0;z-index:13050;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);padding:22px}
+.ce-tour-backdrop[hidden]{display:none}
+.ce-tour-card{width:min(620px,94vw);border-radius:16px;border:1px solid rgba(160,170,190,.25);background:linear-gradient(165deg,#131922,#0a0c10);color:#e8ecf4;padding:18px 20px;box-shadow:0 24px 60px rgba(0,0,0,.55);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,sans-serif;animation:ce-tour-in .35s cubic-bezier(.22,1.2,.36,1)}
+@keyframes ce-tour-in{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.ce-tour-head{display:flex;justify-content:space-between;align-items:center}
+.ce-tour-badge{font-size:10px;letter-spacing:.16em;color:#7fd8ff;font-weight:800}
+.ce-tour-step{font-size:11px;color:#8b93a0}
+.ce-tour-card h3{margin:10px 0 6px;font-size:18px}
+.ce-tour-card p{color:#aeb8c6;line-height:1.55;font-size:13px;margin:0 0 8px}
+.ce-tour-dots{display:flex;gap:6px;margin:12px 0}
+.ce-tour-dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.18);display:inline-block}
+.ce-tour-dot.on{background:#5b8cff;width:22px}
+.ce-tour-actions{display:flex;gap:8px;align-items:center}
+
+/* --- task completed banner --- */
+.ce-done-banner{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);z-index:13100;opacity:0;transition:all .35s cubic-bezier(.22,1.2,.36,1);
+  background:linear-gradient(135deg,#14332a,#0d241e);color:#baf2d4;border:1px solid rgba(95,224,176,.45);border-radius:999px;
+  padding:10px 20px;font-size:13px;font-weight:700;box-shadow:0 14px 36px rgba(0,0,0,.5);pointer-events:none}
+.ce-done-banner.show{opacity:1;transform:translate(-50%,0)}
+
+/* --- seasonal snow (toggle from Advanced Hub) --- */
+body.ce-snow::after{content:"";position:fixed;inset:-40px 0 0;z-index:5;pointer-events:none;
+  background-image:radial-gradient(2px 2px at 20px 30px,rgba(255,255,255,.85) 50%,transparent 51%),
+  radial-gradient(1.6px 1.6px at 90px 80px,rgba(255,255,255,.7) 50%,transparent 51%),
+  radial-gradient(2.4px 2.4px at 160px 140px,rgba(255,255,255,.6) 50%,transparent 51%);
+  background-size:220px 220px;animation:ce-snow 14s linear infinite}
+@keyframes ce-snow{to{background-position:0 440px,0 660px,0 880px}}
+@media (prefers-reduced-motion:reduce){body.ce-snow::after{animation:none}}
+
+/* --- thin scrollbars inside panels --- */
+.ce2-body::-webkit-scrollbar,.ce-prev-list::-webkit-scrollbar,.ce2-pre::-webkit-scrollbar{width:8px;height:8px}
+.ce2-body::-webkit-scrollbar-thumb,.ce-prev-list::-webkit-scrollbar-thumb,.ce2-pre::-webkit-scrollbar-thumb{background:rgba(140,160,200,.35);border-radius:8px}

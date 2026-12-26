@@ -62,6 +62,9 @@ ENGINE_SPECS = [
     {"id": "bevy", "name": "Bevy (Rust)", "kind": "external",
      "description": "Launch a Bevy project via the bevy CLI / cargo bin if installed.",
      "env": "CITADEL_BEVY", "category": "game", "priority": 5},
+    {"id": "opencode", "name": "OpenCode AI", "kind": "service",
+     "description": "OpenCode coding agent (opencode serve) wired to Citadel MCP + Roblox Studio MCP. Start it from the OpenCode panel.",
+     "env": "CITADEL_OPENCODE_URL", "category": "ai", "priority": 2},
     {"id": "ollama", "name": "Ollama (Local AI)", "kind": "service",
      "description": "Local OpenAI-compatible endpoint at localhost:11434.",
      "env": "CITADEL_OLLAMA_URL", "category": "ai", "priority": 2},
@@ -91,6 +94,7 @@ def _candidate_paths(engine_id: str):
         "defold": ["defold.exe", "Defold.exe", "defold"],
         "construct": ["Construct3.exe", "Construct3"],
         "bevy": ["bevy.exe", "bevy"],
+        "opencode": ["opencode.exe", "opencode"],
     }.get(engine_id, [])
     for name in names:
         found = shutil.which(name)
@@ -143,7 +147,13 @@ def discover_engines():
                 (str(Path(p).expanduser().resolve()) for p in _candidate_paths(spec["id"]) if Path(p).expanduser().is_file()),
                 None,
             )
-        if spec["id"] == "ollama":
+        if spec["id"] == "opencode":
+            binary = next((str(Path(x).expanduser()) for x in _candidate_paths("opencode") if Path(x).expanduser().is_file()), None)
+            url = os.environ.get("CITADEL_OPENCODE_URL") or os.environ.get("OPENCODE_SERVER_URL") or "http://127.0.0.1:4096"
+            item["available"] = bool(binary)
+            item["executable"] = binary or url
+            item["capability"] = "OpenCode agent server" if binary else "Install OpenCode to enable"
+        elif spec["id"] == "ollama":
             item["available"] = True
             item["executable"] = os.environ.get("CITADEL_OLLAMA_URL") or os.environ.get("LUMA_OLLAMA_URL") or "http://localhost:11434/v1"
             item["capability"] = "Local AI endpoint"

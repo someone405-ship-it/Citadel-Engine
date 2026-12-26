@@ -6,11 +6,12 @@
   function ensureRoot() {
     if (root) return root;
     root = el('div', 'ce2-root'); root.id = 'ce-templates-root'; root.setAttribute('hidden', '');
-    root.innerHTML = '<div class="ce2-panel"><div class="ce2-head"><div><h2>Game Templates</h2><div class="ce2-sub">Starter .rbxl places — review scripts inside Studio before publishing</div></div><div class="ce2-sp"></div><button type="button" class="ce2-btn" id="ce-tpl-refresh">Refresh</button><button type="button" class="ce2-btn" id="ce-tpl-close">Close</button></div><div class="ce2-body"><div class="ce2-grid" id="ce-tpl-grid"></div></div></div>';
+    root.innerHTML = '<div class="ce2-panel"><div class="ce2-head"><div><h2>Game Templates</h2><div class="ce2-sub">Starter .rbxl places — review scripts inside Studio before publishing</div></div><div class="ce2-sp"></div><button type="button" class="ce2-btn" id="ce-tpl-refresh">Refresh</button><button type="button" class="ce2-btn" id="ce-tpl-close">Close</button></div><div class="ce2-body"><input id="ce-tpl-search" class="ce2-input" type="search" placeholder="Search templates by title, genre or focus…"><div class="ce2-grid" id="ce-tpl-grid"></div></div></div>';
     document.body.appendChild(root);
     root.addEventListener('click', function (e) { if (e.target === root) close(); });
     document.getElementById('ce-tpl-close').addEventListener('click', close);
     document.getElementById('ce-tpl-refresh').addEventListener('click', load);
+    document.getElementById('ce-tpl-search').addEventListener('input', load);
     return root;
   }
   function ensureFab() {
@@ -31,7 +32,8 @@
     grid.innerHTML = '';
     grid.appendChild(el('div', 'ce2-sub', 'Loading templates…'));
     return fetch('/api/templates', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      var items = d.templates || [];
+      var q = ((document.getElementById('ce-tpl-search') || {}).value || '').toLowerCase();
+      var items = (d.templates || []).filter(function (x) { return !q || ((x.title || '') + ' ' + (x.genre || '') + ' ' + ((x.focus || []).join(' '))).toLowerCase().includes(q); });
       grid.innerHTML = '';
       if (!items.length) { grid.appendChild(el('div', 'ce2-sub', 'No templates found in game-templates/catalog.json.')); return; }
       items.forEach(function (t) {

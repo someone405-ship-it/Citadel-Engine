@@ -1,4 +1,4 @@
-# Citadel Engine 2.1.0
+# Citadel Engine 2.2.0
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
@@ -14,8 +14,16 @@ Dev live preview (any OS): `python preview_server.py` then open the printed
 
 For Local Chat: install [Ollama](https://ollama.com), then Pull **Qwen2.5-Coder 1.5B** inside the app.
 
-## Highlights (2.1.0)
+## Highlights (2.2.0)
 
+- **OpenCode AI** — local `opencode serve` agent panel (Build/Plan/Ask, Think
+  depth, image attach); one-click install of Citadel + Roblox Studio MCP into
+  `opencode.json` so OpenCode can drive Studio, vault and Sculta
+- **AI Preview** — live Sculta builds + OpenSidian connection graph with each
+  note/script's purpose, tags and neighbours
+- **Wait for Studio MCP** — agents block until Roblox Studio answers, with a
+  clear hint when it doesn't
+- **Welcome tour, thinking animations, token counter, update check**
 - **Citadel Forge** — seeded generators: palettes, quests, loot tables,
   wave/economy curves, zone names, archetypes, title ideas (`/api/forge/*`)
 - **Deep Health** — `/api/health/deep` one-shot diagnostics for the Doctor panel

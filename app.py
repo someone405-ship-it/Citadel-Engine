@@ -69,6 +69,8 @@ try:
     import advanced_integrations  # noqa: E402
     import citadel_forge  # noqa: E402  (2.1.0: seeded procedural generators)
     import citadel_health  # noqa: E402  (2.1.0: deep health checks)
+    import opencode_bridge  # noqa: E402  (2.2.0: OpenCode server + MCP install)
+    import citadel_graph  # noqa: E402  (2.2.0: vault connections with purposes)
     try:
         import figma_bridge  # noqa: E402
     except Exception:
@@ -78,7 +80,7 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "2.1.0"  # kept in sync with ./VERSION by launch_desktop.py
+APP_VERSION = "2.2.0"  # kept in sync with ./VERSION by launch_desktop.py
 
 bridge.EMBEDDED_MODE = True
 
@@ -1175,6 +1177,59 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/forge/catalog":
             return self._send_json(200, citadel_forge.catalog())
 
+        if path == "/api/opencode/status":
+            try:
+                return self._send_json(200, opencode_bridge.status())
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/providers":
+            return self._send_json(200, opencode_bridge.list_providers())
+
+        if path == "/api/opencode/sessions":
+            try:
+                st = opencode_bridge.status()
+                return self._send_json(200, {"ok": True, "sessions": st.get("sessions", []),
+                                              "server_healthy": st.get("server_healthy")})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/mcp-config":
+            return self._send_json(200, {"ok": True, "config": opencode_bridge.mcp_snippet(HERE),
+                                         "config_path": str(opencode_bridge.opencode_config_path())})
+
+        if path == "/api/vault/connections":
+            try:
+                from urllib.parse import parse_qs as _pq2
+                _qs2 = _pq2(urlparse(self.path).query)
+                _limit = int((_qs2.get("limit") or ["300"])[0])
+                graph = citadel_graph.build_connections(
+                    citadel_workspace.vault_dir(), citadel_kit.list_modules(), max_notes=_limit)
+                return self._send_json(200, graph)
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/preview/ai-state":
+            try:
+                _act = bridge.get_activity()
+                _cap = studio_access.capability_report()
+                return self._send_json(200, {
+                    "ok": True, "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "activity": (_act.get("items") or [])[-12:],
+                    "activityStats": _act.get("stats", {}),
+                    "sculta": citadel_unified.sculta_projects(),
+                    "studio": {"connected": _cap.get("connected"), "studio_running": _cap.get("studio_running"),
+                               "mcp_port_open": _cap.get("studio_mcp_port_open"), "tool_count": _cap.get("tool_count")},
+                    "opencode": {"healthy": opencode_bridge.health().get("healthy"),
+                                 "server_url": opencode_bridge.server_url()},
+                    "state": {"currentTask": (citadel_workspace.get_state() or {}).get("currentTask")},
+                })
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/update/check":
+            return self._send_json(200, citadel_health.check_for_update(APP_VERSION))
+
         if path == "/api/toolkit/summary":
             sg = citadel_kit.get_style_guide()
             bug = citadel_kit.diagnose_bug("")
@@ -1266,6 +1321,54 @@ class AppHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 return self._send_json(500, {"ok": False, "error": f"Could not launch editor: {exc}"})
 
+
+        if path == "/api/opencode/start":
+            try:
+                return self._send_json(200, opencode_bridge.start_server())
+            except FileNotFoundError as exc:
+                return self._send_json(404, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/stop":
+            try:
+                return self._send_json(200, opencode_bridge.stop_server())
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/session":
+            try:
+                return self._send_json(200, opencode_bridge.create_session(str(body.get("title") or "")))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/message":
+            try:
+                _model = body.get("model") if isinstance(body.get("model"), dict) else None
+                _imgs = body.get("images") if isinstance(body.get("images"), list) else []
+                result = opencode_bridge.send_message(
+                    str(body.get("sessionId") or ""), str(body.get("text") or ""),
+                    images=_imgs, model=_model,
+                    agent=str(body.get("agent") or "") or None,
+                    timeout=float(body.get("timeout") or 300))
+                return self._send_json(200, result)
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(502, {"ok": False, "error": str(exc)})
+
+        if path == "/api/opencode/install-mcp":
+            try:
+                return self._send_json(200, opencode_bridge.install_mcp(HERE))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/studio/wait":
+            try:
+                result = studio_access.wait_for_mcp(timeout_s=float(body.get("timeout") or 120))
+                return self._send_json(200 if result.get("ok") else 202, result)
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path == "/api/forge/generate":
             try:

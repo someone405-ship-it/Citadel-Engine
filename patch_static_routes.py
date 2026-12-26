@@ -87,6 +87,11 @@ def apply() -> None:
                 ensure_js("/ce-hotkeys.js")
                 ensure_css("/forge.css")
                 ensure_js("/forge.js")
+                ensure_css("/citadel-polish.css")
+                ensure_js("/opencode-panel.js")
+                ensure_js("/ai-preview.js")
+                ensure_js("/welcome-tour.js")
+                ensure_js("/thinking-anim.js")
 
                 if changed:
                     data = text.encode("utf-8")
