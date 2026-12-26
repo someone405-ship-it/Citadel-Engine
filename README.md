@@ -1,4 +1,4 @@
-# Citadel Engine 2.0.0
+# Citadel Engine 3.0.0
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
@@ -11,7 +11,7 @@ Local AI command center for **Roblox Studio** — cloud agents, local Ollama mod
 
 For Local Chat: install [Ollama](https://ollama.com), then Pull **Qwen2.5-Coder 1.5B** inside the app.
 
-## Highlights (2.0.0)
+## Highlights (3.0.0)
 
 - **Advanced Hub** — floating button to every feature + diagnostics
 - **Single / Dual / Local** agent modes

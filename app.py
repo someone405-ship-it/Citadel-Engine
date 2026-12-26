@@ -76,7 +76,7 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "1.2.0"
+APP_VERSION = "3.0.0"
 
 bridge.EMBEDDED_MODE = True
 
