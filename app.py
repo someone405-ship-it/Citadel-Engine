@@ -949,6 +949,10 @@ class AppHandler(BaseHTTPRequestHandler):
             "/citadel.js": "citadel.js", "/citadel.css": "citadel.css",
             "/dashboard.js": "dashboard.js", "/dashboard.css": "dashboard.css",
             "/unified-modules.js": "unified-modules.js", "/unified-modules.css": "unified-modules.css",
+            "/owner-bubble.js": "owner-bubble.js", "/owner-bubble.css": "owner-bubble.css",
+            "/sculta-studio.js": "sculta-studio.js", "/sculta-studio.css": "sculta-studio.css",
+            "/opensidian-graph.js": "opensidian-graph.js", "/opensidian-graph.css": "opensidian-graph.css",
+            "/hud-theme.css": "hud-theme.css", "/ai-tabbar.js": "ai-tabbar.js",
         }
         if path in feature_assets:
             return self._serve_file(os.path.join(UI_DIR, feature_assets[path]))

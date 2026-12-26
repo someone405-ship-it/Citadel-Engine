@@ -17,6 +17,10 @@
   <link rel="stylesheet" href="/nexus-design-system.css">
   <link rel="stylesheet" href="/citadel-engine-theme.css">
   <link rel="stylesheet" href="/connection-theme.css">
+  <link rel="stylesheet" href="/owner-bubble.css">
+  <link rel="stylesheet" href="/sculta-studio.css">
+  <link rel="stylesheet" href="/opensidian-graph.css">
+  <link rel="stylesheet" href="/hud-theme.css">
 </head>
 <body>
   <div class="liquid-backdrop" aria-hidden="true">
@@ -78,6 +82,7 @@
         <div class="subpanel active" id="sub-overview">
           <div class="hero-card glass-surface">
             <div class="hero-left">
+              <div class="hero-brand"><img class="hero-logo" src="/citadel-engine-icon.png" alt="Citadel Engine" width="44" height="44" /><span class="hero-brand-name">CITADEL ENGINE</span></div>
               <div class="eyebrow">— CITADEL ENGINE / STUDIO ENGINEERING</div>
               <h2 class="hero-headline">
                 One bridge.<br />
@@ -319,6 +324,17 @@
       <!-- ── View: Studio Chat ─────────────────────────────────────────── -->
       <section class="view" id="view-chat">
         <div class="chat-shell">
+          <div class="ai-tabbar" id="ai-tabbar" role="tablist" aria-label="AI workspace tabs">
+            <img class="ai-tabbar-logo" src="/citadel-engine-icon.png" alt="Citadel Engine" width="22" height="22" />
+            <span class="ai-tabbar-label">AI Workspace</span>
+            <button type="button" class="ai-tab is-active" data-ai-tab="chat" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.5L18.5 9.4l-4.6 1.9L12 16l-1.9-4.7L5.5 9.4l4.6-1.9L12 3z"></path></svg>AI Chat</button>
+            <button type="button" class="ai-tab" data-ai-tab="sculta-3d" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 17l9 5 9-5"></path></svg>Sculta 3D</button>
+            <button type="button" class="ai-tab" data-ai-tab="opensidian" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"></circle><circle cx="19" cy="6" r="2.5"></circle><circle cx="12" cy="18" r="2.5"></circle><path d="M7 7.5l3.5 8M17 7.5l-3.5 8M7.5 6h9"></path></svg>OpenSidian</button>
+            <button type="button" class="ai-tab" data-ai-tab="castle" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l3 2V6l3 2V4l3 2 3-2v4l3-2v4l3-2v13H3Z"></path></svg>Agent Ops</button>
+            <button type="button" class="ai-tab" data-ai-tab="citadel" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 20 6.5v11L12 22 4 17.5v-11L12 2Z"></path><path d="m4 6.5 8 4.5 8-4.5M12 11v11"></path></svg>Mission Control</button>
+            <span class="ai-tabbar-spacer"></span>
+            <span class="ai-tabbar-status" id="ai-tabbar-status">AI CHAT · READY</span>
+          </div>
           <div class="chat-topbar">
             <div class="chat-bar-left">
               <div class="chat-model-wrap" id="chat-model-wrap">
@@ -1402,7 +1418,7 @@
 
       <section class="view unified-module-view" id="view-sculta">
         <div class="unified-shell">
-          <header class="unified-masthead sculta-masthead"><div><div class="unified-kicker">SCULTA / LOCAL GEOMETRY ENGINE</div><h2>Sculta Studio</h2><p>Write parametric geometry scripts, run strict builds, inspect generated artifacts and keep every project in the shared local Sculta workspace. The same Sculta MCP server is available to connected agents.</p></div><div class="unified-actions"><button class="unified-btn" id="unified-sculta-open-folder">REFRESH PROJECT LIST</button><button class="unified-btn" id="unified-sculta-refresh">REFRESH PROJECTS</button><button class="unified-btn primary" id="unified-sculta-build">BUILD / VALIDATE</button></div></header>
+          <header class="unified-masthead sculta-masthead"><div><div class="unified-kicker">SCULTA / LOCAL GEOMETRY ENGINE</div><h2>Sculta Studio</h2><p>Write parametric geometry scripts, run strict builds, inspect generated artifacts and keep every project in the shared local Sculta workspace. The same Sculta MCP server is available to connected agents.</p></div><div class="unified-actions"><button class="unified-btn sculta-3d-btn" id="unified-sculta-open-3d" type="button"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"></path><path d="m3 12 9 5 9-5M3 17l9 5 9-5"></path></svg>VIEW SCULTA 3D</button><button class="unified-btn" id="unified-sculta-open-folder">REFRESH PROJECT LIST</button><button class="unified-btn" id="unified-sculta-refresh">REFRESH PROJECTS</button><button class="unified-btn primary" id="unified-sculta-build">BUILD / VALIDATE</button></div></header>
           <div class="unified-engine-strip"><span id="unified-sculta-status">CHECKING SCULTA…</span><span>STRICT EVALUATION</span><span>CRITIQUE</span><span>GLB · PNG · SVG</span><span>GPL-3.0-OR-LATER</span></div>
           <div class="unified-sculta-grid"><section class="unified-panel unified-code-panel"><div class="unified-panel-head"><strong>PARAMETRIC SCRIPT</strong><label>PROJECT <input id="unified-sculta-project" value="CITADEL ENGINE-Project" maxlength="60"></label></div><textarea id="unified-sculta-editor" spellcheck="false" aria-label="Sculta script editor"># CITADEL ENGINE — Sculta starter
 base = box(4, 2, 0.4)
@@ -1723,6 +1739,10 @@ base | bevel(0.08)
   <script src="/dashboard.js"></script>
   <script src="/unified-modules.js"></script>
   <script src="/nexus-branding.js"></script>
+  <script src="/owner-bubble.js"></script>
+  <script src="/sculta-studio.js"></script>
+  <script src="/opensidian-graph.js"></script>
+  <script src="/ai-tabbar.js"></script>
 <div class="ce-watermark"><img src="/citadel-engine-icon.png" alt=""/><span>Citadel Engine</span></div>
 
 <script>

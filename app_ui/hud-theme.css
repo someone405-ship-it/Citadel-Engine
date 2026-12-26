@@ -1,0 +1,305 @@
+/* Citadel Engine — Black / Gray HUD theme
+   Source of truth: Figma "Citadel Engine — Application Design System"
+   Tokens: bg-0 #0d0e12 · bg-1 #14171c · bg-2 #1f2433 · border #383d47
+           text #b8bcc0 · muted #8c94a0 · error #d95959
+   Loaded LAST in <head> so it overrides the blue accent in
+   citadel-engine-theme.css with a restrained monochrome HUD. */
+
+:root {
+  --ce-bg: #0d0e12;
+  --ce-panel: rgba(20, 23, 28, 0.92);
+  --ce-border: rgba(180, 190, 210, 0.14);
+  --ce-glow: rgba(200, 210, 230, 0.22);
+  --ce-accent: #c8d0dc;
+  --ce-accent-2: #e8ecf4;
+  --ce-text: #d9dee6;
+  --ce-muted: #8c94a0;
+  --hud-bg-0: #0d0e12;
+  --hud-bg-1: #14171c;
+  --hud-bg-2: #1f2433;
+  --hud-border: #383d47;
+  --hud-text: #b8bcc0;
+  --hud-muted: #8c94a0;
+  --hud-error: #d95959;
+}
+
+html, body {
+  background: var(--hud-bg-0) !important;
+}
+
+/* ── Sidebar / nav: monochrome active state ── */
+.sidebar {
+  background: linear-gradient(180deg, #10131a 0%, #0a0c10 100%) !important;
+  border-right: 1px solid var(--hud-border) !important;
+}
+
+.brand-name {
+  background: linear-gradient(90deg, #ffffff, #9aa3b0) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+
+.brand-ver {
+  color: var(--hud-text) !important;
+  border-color: var(--hud-border) !important;
+}
+
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(200, 210, 230, 0.14), transparent) !important;
+  border-left: 2px solid #e8ecf4 !important;
+  box-shadow: inset 0 0 24px rgba(200, 210, 230, 0.05) !important;
+}
+
+.nav-item.active .nav-title { color: #f0f3f8 !important; }
+.nav-item.active .nav-sub { color: rgba(180, 190, 210, 0.65) !important; }
+
+.hero-gradient {
+  background: linear-gradient(90deg, #ffffff, #c8d0dc, #8c94a0) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+
+/* ── Buttons: black / gray ── */
+.btn-primary {
+  background: linear-gradient(180deg, #2a303a, #1a1e26) !important;
+  border: 1px solid rgba(200, 210, 230, 0.35) !important;
+  color: #f0f3f8 !important;
+}
+.btn-primary:hover {
+  border-color: rgba(220, 225, 235, 0.6) !important;
+  background: linear-gradient(180deg, #343b47, #22262f) !important;
+}
+
+.btn-outline {
+  background: rgba(20, 23, 28, 0.85) !important;
+  border: 1px solid var(--hud-border) !important;
+  color: var(--hud-text) !important;
+}
+.btn-outline:hover {
+  border-color: rgba(200, 210, 230, 0.45) !important;
+  color: #e8ecf4 !important;
+}
+
+.hdr-btn {
+  border: 1px solid var(--hud-border) !important;
+  background: rgba(20, 23, 28, 0.85) !important;
+  color: var(--hud-text) !important;
+}
+.hdr-btn:hover { color: #e8ecf4 !important; border-color: rgba(200, 210, 230, 0.45) !important; }
+
+/* ── AI tab bar above the chatbox ── */
+.ai-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px 0;
+  border-bottom: 1px solid var(--hud-border);
+  background: linear-gradient(180deg, rgba(16, 19, 26, 0.95), rgba(13, 14, 18, 0.95));
+  flex-wrap: wrap;
+}
+
+.ai-tabbar-label {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--hud-muted);
+  margin-right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-tabbar-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c8d0dc;
+  box-shadow: 0 0 8px rgba(200, 210, 230, 0.7);
+}
+
+.ai-tab {
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--hud-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ai-tab svg { opacity: 0.75; }
+
+.ai-tab:hover {
+  color: #d9dee6;
+  background: rgba(200, 210, 230, 0.05);
+}
+
+.ai-tab.is-active {
+  color: #f0f3f8;
+  background: var(--hud-bg-1);
+  border-color: var(--hud-border);
+  box-shadow: inset 0 2px 0 #e8ecf4;
+}
+
+.ai-tabbar-spacer { flex: 1; }
+
+.ai-tabbar-status {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--hud-muted);
+  padding-bottom: 6px;
+}
+
+/* ── Chat shell polish ── */
+.chat-shell {
+  background: var(--hud-bg-0);
+}
+
+.chat-topbar {
+  border-bottom: 1px solid var(--hud-border);
+  background: rgba(16, 19, 26, 0.9);
+}
+
+.chat-model-btn {
+  border-color: var(--hud-border) !important;
+  background: rgba(20, 23, 28, 0.9) !important;
+  color: var(--hud-text) !important;
+}
+
+.chat-model-dot {
+  background: #c8d0dc !important;
+  box-shadow: 0 0 8px rgba(200, 210, 230, 0.6) !important;
+}
+
+.chat-input-box {
+  border: 1px solid var(--hud-border) !important;
+  background: var(--hud-bg-1) !important;
+}
+.chat-input-box:focus-within {
+  border-color: rgba(200, 210, 230, 0.5) !important;
+  box-shadow: 0 0 0 1px rgba(200, 210, 230, 0.15), 0 8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+
+.chat-send-btn {
+  background: linear-gradient(180deg, #2a303a, #1a1e26) !important;
+  border: 1px solid rgba(200, 210, 230, 0.35) !important;
+  color: #f0f3f8 !important;
+}
+.chat-send-btn:hover { border-color: rgba(220, 225, 235, 0.6) !important; }
+
+.chat-studio-chip {
+  border-color: var(--hud-border) !important;
+  color: var(--hud-text) !important;
+}
+.chat-studio-chip .dot-sm { background: #c8d0dc !important; }
+
+/* ── Sculta masthead 3D viewport button ── */
+.sculta-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #2a303a, #1a1e26) !important;
+  border: 1px solid rgba(200, 210, 230, 0.4) !important;
+  color: #f0f3f8 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+.sculta-3d-btn:hover {
+  border-color: rgba(220, 225, 235, 0.65) !important;
+  background: linear-gradient(180deg, #343b47, #22262f) !important;
+}
+.sculta-3d-btn svg { opacity: 0.9; }
+
+/* ── Unified panels: monochrome ── */
+.unified-panel {
+  border-color: var(--hud-border) !important;
+  background: rgba(16, 19, 26, 0.85) !important;
+}
+
+.unified-btn.primary {
+  background: linear-gradient(180deg, #2a303a, #1a1e26) !important;
+  border-color: rgba(200, 210, 230, 0.4) !important;
+  color: #f0f3f8 !important;
+}
+.unified-btn.primary:hover { border-color: rgba(220, 225, 235, 0.65) !important; }
+
+.unified-btn {
+  border-color: var(--hud-border) !important;
+  color: var(--hud-text) !important;
+}
+.unified-btn:hover { color: #e8ecf4 !important; border-color: rgba(200, 210, 230, 0.45) !important; }
+
+/* ── Owner shout-out (sidebar) ── */
+.owner-shoutout {
+  border-color: var(--hud-border) !important;
+  background: linear-gradient(160deg, #14171c, #0d0e12) !important;
+}
+.owner-shoutout strong { color: #f0f3f8 !important; }
+
+/* ── Subtle HUD grid on main area ── */
+.main-area {
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(200, 210, 230, 0.04), transparent 55%),
+    var(--hud-bg-0);
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0d0e12; }
+::-webkit-scrollbar-thumb {
+  background: #2a303a;
+  border-radius: 6px;
+  border: 2px solid #0d0e12;
+}
+::-webkit-scrollbar-thumb:hover { background: #383d47; }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .ce-owner-bubble-card { animation: none; }
+}
+
+/* ── App logo placements ── */
+.ai-tabbar-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: contain;
+  filter: brightness(1.35) drop-shadow(0 0 8px rgba(200,210,230,0.25));
+  flex-shrink: 0;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.hero-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  filter: brightness(1.4) drop-shadow(0 0 16px rgba(200,210,230,0.3));
+}
+.hero-brand-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #e8ecf4;
+}

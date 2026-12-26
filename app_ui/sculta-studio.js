@@ -11,17 +11,103 @@
     yaw: 0.6,
     pitch: 0.35,
     distance: 8,
+    panX: 0,
+    panY: 0,
     dragging: false,
+    panning: false,
     lastX: 0,
     lastY: 0,
     autoRotate: true,
     wireframe: false,
+    texture: 'steel',
     mesh: null,
     name: 'empty',
     verts: 0,
     tris: 0,
     parts: 0,
     log: []
+  };
+
+  /* ── Procedural materials / textures ───────────────────────────────
+     Each material paints faces with a generated canvas pattern so the
+     AI-built model can be given a real surface finish in the viewport. */
+  function makePatternCanvas(size, painter) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    painter(c.getContext('2d'), size);
+    return c;
+  }
+
+  var TEXTURE_CANVASES = {};
+  function textureCanvas(name) {
+    if (TEXTURE_CANVASES[name]) return TEXTURE_CANVASES[name];
+    var c = null;
+    if (name === 'checker') {
+      c = makePatternCanvas(48, function (g, s) {
+        g.fillStyle = '#2a2f38'; g.fillRect(0, 0, s, s);
+        g.fillStyle = '#c8d0dc';
+        g.fillRect(0, 0, s / 2, s / 2);
+        g.fillRect(s / 2, s / 2, s / 2, s / 2);
+      });
+    } else if (name === 'carbon') {
+      c = makePatternCanvas(32, function (g, s) {
+        g.fillStyle = '#101216'; g.fillRect(0, 0, s, s);
+        g.fillStyle = '#23272f';
+        g.fillRect(0, 0, s / 2, s / 2);
+        g.fillRect(s / 2, s / 2, s / 2, s / 2);
+        g.fillStyle = 'rgba(200,210,230,0.14)';
+        g.fillRect(0, 0, s / 2, 2);
+        g.fillRect(s / 2, s / 2, s / 2, 2);
+      });
+    } else if (name === 'grid') {
+      c = makePatternCanvas(32, function (g, s) {
+        g.fillStyle = '#14171c'; g.fillRect(0, 0, s, s);
+        g.strokeStyle = 'rgba(200,210,230,0.5)';
+        g.lineWidth = 1;
+        g.strokeRect(0.5, 0.5, s - 1, s - 1);
+      });
+    } else if (name === 'hazard') {
+      c = makePatternCanvas(48, function (g, s) {
+        g.fillStyle = '#1a1d22'; g.fillRect(0, 0, s, s);
+        g.fillStyle = 'rgba(200,210,230,0.55)';
+        for (var i = -s; i < s * 2; i += 16) {
+          g.beginPath();
+          g.moveTo(i, s); g.lineTo(i + 8, s); g.lineTo(i + 8 + s, 0); g.lineTo(i + s, 0);
+          g.closePath(); g.fill();
+        }
+      });
+    } else if (name === 'steel') {
+      c = makePatternCanvas(64, function (g, s) {
+        g.fillStyle = '#3a414d'; g.fillRect(0, 0, s, s);
+        for (var i = 0; i < 90; i++) {
+          var y = Math.random() * s;
+          g.strokeStyle = 'rgba(' + (Math.random() > 0.5 ? '220,228,240' : '10,12,16') + ',' + (0.04 + Math.random() * 0.1) + ')';
+          g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke();
+        }
+      });
+    } else if (name === 'gunmetal') {
+      c = makePatternCanvas(48, function (g, s) {
+        g.fillStyle = '#22262e'; g.fillRect(0, 0, s, s);
+        for (var i = 0; i < 60; i++) {
+          var y = Math.random() * s;
+          g.strokeStyle = 'rgba(200,210,230,' + (0.03 + Math.random() * 0.07) + ')';
+          g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke();
+        }
+      });
+    }
+    if (c) TEXTURE_CANVASES[name] = c;
+    return c;
+  }
+
+  var MATERIALS = {
+    steel:    { label: 'Brushed Steel', base: [150, 160, 175], alpha: 0.92 },
+    gunmetal: { label: 'Gunmetal',      base: [70, 76, 88],    alpha: 0.94 },
+    carbon:   { label: 'Carbon Fiber',  base: [40, 44, 52],    alpha: 0.95 },
+    checker:  { label: 'Checker',       base: [200, 208, 220], alpha: 0.9 },
+    grid:     { label: 'Grid Plate',    base: [90, 98, 112],   alpha: 0.92 },
+    hazard:   { label: 'Hazard',        base: [120, 126, 138], alpha: 0.92 },
+    matte:    { label: 'Matte Gray',    base: [140, 150, 165], alpha: 0.85 },
+    xray:     { label: 'X-Ray',         base: [160, 180, 210], alpha: 0.28 }
   };
 
   function log(msg) {
@@ -189,8 +275,8 @@
     var dist = state.distance;
     var f = 420 / (dist + z2 + 4);
     return {
-      x: canvas.width / 2 + x1 * f,
-      y: canvas.height / 2 - y1 * f,
+      x: canvas.width / 2 + x1 * f + state.panX,
+      y: canvas.height / 2 - y1 * f + state.panY,
       z: z2
     };
   }
@@ -223,6 +309,9 @@
       var zb = (projected[fb[0]].z + projected[fb[1]].z + projected[fb[2]].z) / 3;
       return za - zb;
     });
+    var mat = MATERIALS[state.texture] || MATERIALS.steel;
+    var patternCanvas = textureCanvas(state.texture);
+    var pattern = patternCanvas ? ctx.createPattern(patternCanvas, 'repeat') : null;
     faces.forEach(function (f) {
       var a = projected[f[0]], b = projected[f[1]], c = projected[f[2]];
       ctx.beginPath();
@@ -233,8 +322,25 @@
       if (!state.wireframe) {
         var depth = (a.z + b.z + c.z) / 3;
         var shade = Math.max(0.18, Math.min(0.75, 0.45 - depth * 0.08));
-        ctx.fillStyle = 'rgba(' + Math.floor(140 + shade * 80) + ',' + Math.floor(150 + shade * 70) + ',' + Math.floor(165 + shade * 60) + ',' + (0.55 + shade * 0.3) + ')';
+        // Base material color with depth shading
+        ctx.fillStyle = 'rgba(' +
+          Math.floor(mat.base[0] * (0.55 + shade * 0.7)) + ',' +
+          Math.floor(mat.base[1] * (0.55 + shade * 0.7)) + ',' +
+          Math.floor(mat.base[2] * (0.55 + shade * 0.7)) + ',' + mat.alpha + ')';
         ctx.fill();
+        // Procedural texture overlay, clipped to the face
+        if (pattern) {
+          ctx.save();
+          ctx.clip();
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = pattern;
+          ctx.fillRect(
+            Math.min(a.x, b.x, c.x), Math.min(a.y, b.y, c.y),
+            Math.max(a.x, b.x, c.x) - Math.min(a.x, b.x, c.x),
+            Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y)
+          );
+          ctx.restore();
+        }
       }
       ctx.strokeStyle = 'rgba(210,220,235,0.35)';
       ctx.lineWidth = 1;
@@ -277,7 +383,7 @@
     overlay.innerHTML =
       '<div class="sculta-studio-shell" role="dialog" aria-label="Sculta Live 3D Studio">' +
       '  <div class="sculta-studio-top">' +
-      '    <div><h2>Sculta Live 3D Studio</h2><p class="sub">Citadel Engine · agent geometry viewport</p></div>' +
+      '    <div class="sculta-studio-brand"><img class="sculta-studio-logo" src="/citadel-engine-icon.png" alt="Citadel Engine" width="34" height="34" /><div><h2>Sculta Live 3D Studio</h2><p class="sub">Citadel Engine · agent geometry viewport</p></div></div>' +
       '    <div class="sculta-studio-actions">' +
       '      <button type="button" class="sculta-chip" data-sculta-act="idle">Idle</button>' +
       '      <button type="button" class="sculta-chip" data-sculta-act="wire">Wireframe</button>' +
@@ -288,12 +394,18 @@
       '  </div>' +
       '  <div class="sculta-studio-body">' +
       '    <div class="sculta-viewport-wrap">' +
-      '      <canvas id="sculta-viewport"></canvas>' +
+      '      <canvas id="sculta-viewport" tabindex="0" aria-label="3D viewport — drag to orbit, scroll to zoom, right-drag to pan"></canvas>' +
       '      <div class="sculta-viewport-empty" id="sculta-viewport-empty">Ask an agent to build geometry, or use a Quick Live Build preset.</div>' +
-      '      <div class="sculta-viewport-hint">Drag to orbit · Scroll to zoom</div>' +
+      '      <div class="sculta-viewport-zoom">' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="in" aria-label="Zoom in">+</button>' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="out" aria-label="Zoom out">−</button>' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="fit" aria-label="Fit view">⌂</button>' +
+      '      </div>' +
+      '      <div class="sculta-viewport-hint">Drag to orbit · Scroll / pinch to zoom · Right-drag to pan · Arrow keys to rotate</div>' +
       '    </div>' +
       '    <aside class="sculta-side">' +
       '      <div class="sculta-card"><h4>Model Stats</h4><div class="sculta-stats" id="sculta-model-name">No model</div><div class="sculta-stats" id="sculta-model-stats">0 parts · 0 verts · 0 tris</div></div>' +
+      '      <div class="sculta-card"><h4>Material / Texture</h4><div class="sculta-textures" id="sculta-textures"></div><p class="sculta-card-note">Give the AI-built model a surface finish — applied live in the viewport.</p></div>' +
       '      <div class="sculta-card"><h4>Live Build Log</h4><div class="sculta-log" id="sculta-live-log">Ready — Sculta MCP viewport online.</div></div>' +
       '      <div class="sculta-card"><h4>Recent Exports</h4><div class="sculta-exports" id="sculta-exports"></div></div>' +
       '      <div class="sculta-card"><h4>Quick Live Build</h4><div class="sculta-quick" id="sculta-quick"></div></div>' +
@@ -305,26 +417,80 @@
     canvas = document.getElementById('sculta-viewport');
     ctx = canvas.getContext('2d');
 
+    var pointers = {};
+    var pinchDist = 0;
+    function pointerDist() {
+      var pts = Object.keys(pointers).map(function (k) { return pointers[k]; });
+      if (pts.length < 2) return 0;
+      var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
     canvas.addEventListener('pointerdown', function (e) {
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+      state.panning = e.button === 2 || e.shiftKey;
       state.dragging = true;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      pinchDist = pointerDist();
+      canvas.focus();
     });
     canvas.addEventListener('pointermove', function (e) {
+      if (pointers[e.pointerId]) pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pointers).length === 2) {
+        var d = pointerDist();
+        if (pinchDist > 0 && d > 0) {
+          state.distance = Math.max(3, Math.min(20, state.distance * (pinchDist / d)));
+        }
+        pinchDist = d;
+        return;
+      }
       if (!state.dragging) return;
       var dx = e.clientX - state.lastX;
       var dy = e.clientY - state.lastY;
       state.lastX = e.clientX;
       state.lastY = e.clientY;
-      state.yaw += dx * 0.01;
-      state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + dy * 0.01));
+      if (state.panning) {
+        state.panX += dx;
+        state.panY += dy;
+      } else {
+        state.yaw += dx * 0.01;
+        state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + dy * 0.01));
+      }
     });
-    canvas.addEventListener('pointerup', function () { state.dragging = false; });
+    function endPointer(e) {
+      delete pointers[e.pointerId];
+      if (Object.keys(pointers).length === 0) {
+        state.dragging = false;
+        state.panning = false;
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     canvas.addEventListener('wheel', function (e) {
       e.preventDefault();
       state.distance = Math.max(3, Math.min(20, state.distance + e.deltaY * 0.01));
     }, { passive: false });
+    canvas.addEventListener('keydown', function (e) {
+      var step = 0.12;
+      if (e.key === 'ArrowLeft') { state.yaw -= step; e.preventDefault(); }
+      else if (e.key === 'ArrowRight') { state.yaw += step; e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { state.pitch = Math.max(-1.2, state.pitch - step); e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { state.pitch = Math.min(1.2, state.pitch + step); e.preventDefault(); }
+      else if (e.key === '+' || e.key === '=') { state.distance = Math.max(3, state.distance - 0.6); e.preventDefault(); }
+      else if (e.key === '-') { state.distance = Math.min(20, state.distance + 0.6); e.preventDefault(); }
+    });
+
+    overlay.querySelectorAll('[data-sculta-zoom]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var z = btn.getAttribute('data-sculta-zoom');
+        if (z === 'in') state.distance = Math.max(3, state.distance - 1.2);
+        if (z === 'out') state.distance = Math.min(20, state.distance + 1.2);
+        if (z === 'fit') { state.distance = 8; state.panX = 0; state.panY = 0; }
+        log('Zoom ' + z);
+      });
+    });
 
     overlay.querySelectorAll('[data-sculta-act]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -341,10 +507,26 @@
         }
         if (act === 'reset') {
           state.yaw = 0.6; state.pitch = 0.35; state.distance = 8;
+          state.panX = 0; state.panY = 0;
           log('Camera reset');
         }
         if (act === 'idle') log('Idle — waiting for agent build');
       });
+    });
+
+    var textures = document.getElementById('sculta-textures');
+    Object.keys(MATERIALS).forEach(function (key) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sculta-texture-btn' + (key === state.texture ? ' is-on' : '');
+      b.textContent = MATERIALS[key].label;
+      b.addEventListener('click', function () {
+        state.texture = key;
+        textures.querySelectorAll('.sculta-texture-btn').forEach(function (x) { x.classList.remove('is-on'); });
+        b.classList.add('is-on');
+        log('Material applied · ' + MATERIALS[key].label);
+      });
+      textures.appendChild(b);
     });
 
     var quick = document.getElementById('sculta-quick');
@@ -404,7 +586,7 @@
   }
 
   function wireButtons() {
-    document.querySelectorAll('#citadel-open-workspace, [data-open-sculta], .engine-open[data-engine="sculta"]').forEach(function (btn) {
+    document.querySelectorAll('#citadel-open-workspace, #unified-sculta-open-3d, [data-open-sculta], .engine-open[data-engine="sculta"]').forEach(function (btn) {
       if (btn.dataset.scultaBound) return;
       btn.dataset.scultaBound = '1';
       btn.addEventListener('click', function (e) {
