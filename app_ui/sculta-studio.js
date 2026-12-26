@@ -5,8 +5,6 @@
   'use strict';
 
   var overlay = null;
-  var canvas = null;
-  var ctx = null;
   var state = {
     yaw: 0.6,
     pitch: 0.35,
@@ -125,7 +123,7 @@
     var title = document.getElementById('sculta-model-name');
     if (title) title.textContent = state.name || 'No model';
     var empty = document.getElementById('sculta-viewport-empty');
-    if (empty) empty.hidden = !!state.mesh && state.mesh.length > 0;
+    if (empty) empty.hidden = !!state.mesh;
   }
 
   function makeBox(s) {
@@ -253,6 +251,264 @@
     turret: { name: 'mech_turret.obj', build: makeTurret }
   };
 
+  /* ── Rendering: WebGL scene via three.js (vendored in /vendor/three) ── */
+  var THREE = null;
+  var OrbitControlsCtor = null;
+  var renderer = null;
+  var scene = null;
+  var camera = null;
+  var controls = null;
+  var canvas = null;
+  var modelGroup = null;
+  var modelMesh = null;
+  var modelEdges = null;
+  var materialCache = {};
+  var loopId = 0;
+  var loadPromise = null;
+  var DEFAULT_CAM = { pos: [6.2, 4.6, 7.4], target: [0, 0.8, 0] };
+
+  var MATERIAL_STYLE = {
+    steel:    { metal: 0.75, rough: 0.32 },
+    gunmetal: { metal: 0.8,  rough: 0.42 },
+    carbon:   { metal: 0.35, rough: 0.55 },
+    checker:  { metal: 0.1,  rough: 0.6 },
+    grid:     { metal: 0.55, rough: 0.5 },
+    hazard:   { metal: 0.25, rough: 0.7 },
+    matte:    { metal: 0.0,  rough: 0.9 },
+    xray:     { metal: 0.0,  rough: 0.4 }
+  };
+
+  function loadThree() {
+    if (!loadPromise) {
+      loadPromise = Promise.all([
+        import('/vendor/three/three.module.js'),
+        import('/vendor/three/OrbitControls.js')
+      ]).then(function (mods) {
+        THREE = mods[0];
+        OrbitControlsCtor = mods[1].OrbitControls;
+        return true;
+      }).catch(function (err) {
+        loadPromise = null;
+        log('3D engine failed to load: ' + (err && err.message ? err.message : err));
+        return false;
+      });
+    }
+    return loadPromise;
+  }
+
+  function getMaterial(name) {
+    if (materialCache[name]) return materialCache[name];
+    var def = MATERIALS[name] || MATERIALS.steel;
+    var style = MATERIAL_STYLE[name] || MATERIAL_STYLE.steel;
+    var pattern = textureCanvas(name);
+    var map = null;
+    if (pattern) {
+      map = new THREE.CanvasTexture(pattern);
+      map.wrapS = THREE.RepeatWrapping;
+      map.wrapT = THREE.RepeatWrapping;
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+    }
+    var isX = name === 'xray';
+    var mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(def.base[0] / 255, def.base[1] / 255, def.base[2] / 255),
+      map: map,
+      metalness: style.metal,
+      roughness: style.rough,
+      transparent: isX,
+      opacity: isX ? 0.3 : 1,
+      depthWrite: !isX,
+      side: isX ? THREE.DoubleSide : THREE.FrontSide,
+      flatShading: true
+    });
+    materialCache[name] = mat;
+    return mat;
+  }
+
+  /* Build a non-indexed BufferGeometry with box-projected UVs so the
+     procedural textures wrap across every face of the AI-built model. */
+  function buildGeometry(m) {
+    var faces = m.faces, verts = m.verts;
+    var pos = new Float32Array(faces.length * 9);
+    var uv = new Float32Array(faces.length * 6);
+    var k = 0, u = 0;
+    faces.forEach(function (f) {
+      var a = verts[f[0]], b = verts[f[1]], c = verts[f[2]];
+      var e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      var e2 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      var n = [
+        Math.abs(e1[1] * e2[2] - e1[2] * e2[1]),
+        Math.abs(e1[2] * e2[0] - e1[0] * e2[2]),
+        Math.abs(e1[0] * e2[1] - e1[1] * e2[0])
+      ];
+      var axis = (n[0] >= n[1] && n[0] >= n[2]) ? 0 : (n[1] >= n[2] ? 1 : 2);
+      [a, b, c].forEach(function (v) {
+        pos[k++] = v[0]; pos[k++] = v[1]; pos[k++] = v[2];
+        var s = axis === 0 ? v[2] : v[0];
+        var t = axis === 2 ? v[1] : v[2];
+        uv[u++] = s * 0.5;
+        uv[u++] = t * 0.5;
+      });
+    });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    return g;
+  }
+
+  function clearModel() {
+    if (!modelGroup) return;
+    while (modelGroup.children.length) {
+      var child = modelGroup.children[0];
+      modelGroup.remove(child);
+      if (child.geometry) child.geometry.dispose();
+      if (child.material && child.material.isLineBasicMaterial) child.material.dispose();
+    }
+    modelMesh = null;
+    modelEdges = null;
+  }
+
+  function applyModel(refit) {
+    if (!THREE || !modelGroup) return;
+    clearModel();
+    if (!state.mesh) return;
+    var geo = buildGeometry(state.mesh);
+    var mesh = new THREE.Mesh(geo, getMaterial(state.texture));
+    mesh.material.wireframe = state.wireframe;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    modelGroup.add(mesh);
+    modelMesh = mesh;
+    modelEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo, 28),
+      new THREE.LineBasicMaterial({ color: 0xc8d0dc, transparent: true, opacity: 0.32 })
+    );
+    modelGroup.add(modelEdges);
+    // Sit the model on the floor grid.
+    modelGroup.position.y = -geo.boundingBox.min.y;
+    if (refit) fitToModel();
+  }
+
+  function applyMaterial() {
+    if (!modelMesh) return;
+    modelMesh.material = getMaterial(state.texture);
+    modelMesh.material.wireframe = state.wireframe;
+  }
+
+  function fitToModel() {
+    if (!modelMesh || !camera) return;
+    var sphere = modelMesh.geometry.boundingSphere;
+    var center = sphere.center.clone().add(modelGroup.position);
+    var radius = Math.max(sphere.radius, 0.5);
+    var dir = new THREE.Vector3(0.62, 0.45, 0.78).normalize();
+    controls.target.copy(center);
+    camera.position.copy(center).addScaledVector(dir, radius * 3.1);
+    controls.update();
+  }
+
+  function resetCamera() {
+    if (modelMesh) { fitToModel(); return; }
+    camera.position.set(DEFAULT_CAM.pos[0], DEFAULT_CAM.pos[1], DEFAULT_CAM.pos[2]);
+    controls.target.set(DEFAULT_CAM.target[0], DEFAULT_CAM.target[1], DEFAULT_CAM.target[2]);
+    controls.update();
+  }
+
+  function dolly(factor) {
+    if (!camera) return;
+    var offset = camera.position.clone().sub(controls.target);
+    var len = Math.max(controls.minDistance, Math.min(controls.maxDistance, offset.length() * factor));
+    offset.setLength(len);
+    camera.position.copy(controls.target).add(offset);
+    controls.update();
+  }
+
+  function initScene() {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x07090d, 1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x07090d, 16, 40);
+
+    camera = new THREE.PerspectiveCamera(42, 1, 0.05, 200);
+    camera.position.set(DEFAULT_CAM.pos[0], DEFAULT_CAM.pos[1], DEFAULT_CAM.pos[2]);
+
+    controls = new OrbitControlsCtor(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 2;
+    controls.maxDistance = 30;
+    controls.screenSpacePanning = true;
+    controls.autoRotate = state.autoRotate;
+    controls.autoRotateSpeed = 1.2;
+    controls.target.set(DEFAULT_CAM.target[0], DEFAULT_CAM.target[1], DEFAULT_CAM.target[2]);
+    controls.listenToKeyEvents(canvas);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xdfe7f2, 0x0b0d12, 0.85));
+    var key = new THREE.DirectionalLight(0xffffff, 1.7);
+    key.position.set(5, 9, 6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.left = -8;
+    key.shadow.camera.right = 8;
+    key.shadow.camera.top = 8;
+    key.shadow.camera.bottom = -8;
+    scene.add(key);
+    var rim = new THREE.DirectionalLight(0x9fb4d8, 0.8);
+    rim.position.set(-6, 4, -5);
+    scene.add(rim);
+
+    var floor = new THREE.Mesh(
+      new THREE.CircleGeometry(14, 72),
+      new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.95, metalness: 0 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    var grid = new THREE.GridHelper(20, 40, 0x3a414d, 0x1c2029);
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    modelGroup = new THREE.Group();
+    scene.add(modelGroup);
+  }
+
+  function resizeRenderer() {
+    var w = canvas.clientWidth;
+    var h = canvas.clientHeight;
+    if (!w || !h) return;
+    var pr = renderer.getPixelRatio();
+    if (canvas.width !== Math.floor(w * pr) || canvas.height !== Math.floor(h * pr)) {
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  function loop() {
+    loopId = requestAnimationFrame(loop);
+    resizeRenderer();
+    controls.autoRotate = state.autoRotate;
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  function startLoop() { if (!loopId) loop(); }
+  function stopLoop() { cancelAnimationFrame(loopId); loopId = 0; }
+
+  function renderExportsActive(name) {
+    document.querySelectorAll('.sculta-export-row').forEach(function (row) {
+      row.classList.toggle('is-active', row.dataset.name === name);
+    });
+  }
+
   function setMesh(mesh, name) {
     state.mesh = mesh;
     state.name = name;
@@ -262,117 +518,12 @@
     updateStats();
     log('Loaded model · ' + name);
     renderExportsActive(name);
+    if (THREE && renderer) applyModel(true);
   }
 
-  function project(v) {
-    var x = v[0], y = v[1], z = v[2];
-    var cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
-    var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
-    var x1 = x * cy + z * sy;
-    var z1 = -x * sy + z * cy;
-    var y1 = y * cp - z1 * sp;
-    var z2 = y * sp + z1 * cp;
-    var dist = state.distance;
-    var f = 420 / (dist + z2 + 4);
-    return {
-      x: canvas.width / 2 + x1 * f + state.panX,
-      y: canvas.height / 2 - y1 * f + state.panY,
-      z: z2
-    };
-  }
-
-  function drawGrid() {
-    ctx.strokeStyle = 'rgba(120,140,170,0.18)';
-    ctx.lineWidth = 1;
-    for (var i = -5; i <= 5; i++) {
-      var a = project([i, 0, -5]);
-      var b = project([i, 0, 5]);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      var c = project([-5, 0, i]);
-      var d = project([5, 0, i]);
-      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-    }
-    // axes
-    var o = project([0,0,0]);
-    var ox = project([1.2,0,0]), oy = project([0,1.2,0]), oz = project([0,0,1.2]);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#c06060'; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(ox.x,ox.y); ctx.stroke();
-    ctx.strokeStyle = '#60c080'; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(oy.x,oy.y); ctx.stroke();
-    ctx.strokeStyle = '#6090c0'; ctx.beginPath(); ctx.moveTo(o.x,o.y); ctx.lineTo(oz.x,oz.y); ctx.stroke();
-  }
-
-  function drawMesh() {
-    if (!state.mesh) return;
-    var projected = state.mesh.verts.map(project);
-    var faces = state.mesh.faces.slice().sort(function (fa, fb) {
-      var za = (projected[fa[0]].z + projected[fa[1]].z + projected[fa[2]].z) / 3;
-      var zb = (projected[fb[0]].z + projected[fb[1]].z + projected[fb[2]].z) / 3;
-      return za - zb;
-    });
-    var mat = MATERIALS[state.texture] || MATERIALS.steel;
-    var patternCanvas = textureCanvas(state.texture);
-    var pattern = patternCanvas ? ctx.createPattern(patternCanvas, 'repeat') : null;
-    faces.forEach(function (f) {
-      var a = projected[f[0]], b = projected[f[1]], c = projected[f[2]];
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.lineTo(c.x, c.y);
-      ctx.closePath();
-      if (!state.wireframe) {
-        var depth = (a.z + b.z + c.z) / 3;
-        var shade = Math.max(0.18, Math.min(0.75, 0.45 - depth * 0.08));
-        // Base material color with depth shading
-        ctx.fillStyle = 'rgba(' +
-          Math.floor(mat.base[0] * (0.55 + shade * 0.7)) + ',' +
-          Math.floor(mat.base[1] * (0.55 + shade * 0.7)) + ',' +
-          Math.floor(mat.base[2] * (0.55 + shade * 0.7)) + ',' + mat.alpha + ')';
-        ctx.fill();
-        // Procedural texture overlay, clipped to the face
-        if (pattern) {
-          ctx.save();
-          ctx.clip();
-          ctx.globalAlpha = 0.55;
-          ctx.fillStyle = pattern;
-          ctx.fillRect(
-            Math.min(a.x, b.x, c.x), Math.min(a.y, b.y, c.y),
-            Math.max(a.x, b.x, c.x) - Math.min(a.x, b.x, c.x),
-            Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y)
-          );
-          ctx.restore();
-        }
-      }
-      ctx.strokeStyle = 'rgba(210,220,235,0.35)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-  }
-
-  function frame() {
-    if (!canvas || !ctx) return;
-    var dpr = window.devicePixelRatio || 1;
-    var rect = canvas.getBoundingClientRect();
-    var w = Math.max(1, Math.floor(rect.width * dpr));
-    var h = Math.max(1, Math.floor(rect.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#07090d';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // stars
-    ctx.fillStyle = 'rgba(200,210,230,0.25)';
-    for (var i = 0; i < 40; i++) {
-      var sx = (i * 97) % canvas.width;
-      var sy = (i * 53) % canvas.height;
-      ctx.fillRect(sx, sy, 1.5, 1.5);
-    }
-    if (state.autoRotate && !state.dragging) state.yaw += 0.006;
-    drawGrid();
-    drawMesh();
-    requestAnimationFrame(frame);
-  }
+  var ICON_IN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_OUT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+  var ICON_FIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 
   function ensureOverlay() {
     if (overlay) return overlay;
@@ -394,103 +545,33 @@
       '  </div>' +
       '  <div class="sculta-studio-body">' +
       '    <div class="sculta-viewport-wrap">' +
-      '      <canvas id="sculta-viewport" tabindex="0" aria-label="3D viewport — drag to orbit, scroll to zoom, right-drag to pan"></canvas>' +
+      '      <canvas id="sculta-viewport" tabindex="0" aria-label="3D viewport: drag to orbit, scroll to zoom, right-drag to pan"></canvas>' +
       '      <div class="sculta-viewport-empty" id="sculta-viewport-empty">Ask an agent to build geometry, or use a Quick Live Build preset.</div>' +
       '      <div class="sculta-viewport-zoom">' +
-      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="in" aria-label="Zoom in">+</button>' +
-      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="out" aria-label="Zoom out">−</button>' +
-      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="fit" aria-label="Fit view">⌂</button>' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="in" aria-label="Zoom in">' + ICON_IN + '</button>' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="out" aria-label="Zoom out">' + ICON_OUT + '</button>' +
+      '        <button type="button" class="sculta-zoom-btn" data-sculta-zoom="fit" aria-label="Fit model">' + ICON_FIT + '</button>' +
       '      </div>' +
-      '      <div class="sculta-viewport-hint">Drag to orbit · Scroll / pinch to zoom · Right-drag to pan · Arrow keys to rotate</div>' +
+      '      <div class="sculta-viewport-hint">Drag to orbit · Scroll to zoom · Right-drag or Shift-drag to pan · Arrow keys pan</div>' +
       '    </div>' +
       '    <aside class="sculta-side">' +
       '      <div class="sculta-card"><h4>Model Stats</h4><div class="sculta-stats" id="sculta-model-name">No model</div><div class="sculta-stats" id="sculta-model-stats">0 parts · 0 verts · 0 tris</div></div>' +
-      '      <div class="sculta-card"><h4>Material / Texture</h4><div class="sculta-textures" id="sculta-textures"></div><p class="sculta-card-note">Give the AI-built model a surface finish — applied live in the viewport.</p></div>' +
-      '      <div class="sculta-card"><h4>Live Build Log</h4><div class="sculta-log" id="sculta-live-log">Ready — Sculta MCP viewport online.</div></div>' +
+      '      <div class="sculta-card"><h4>Material / Texture</h4><div class="sculta-textures" id="sculta-textures"></div><p class="sculta-card-note">Give the AI-built model a surface finish. Applied live in the 3D viewport.</p></div>' +
+      '      <div class="sculta-card"><h4>Live Build Log</h4><div class="sculta-log" id="sculta-live-log">Ready. Sculta MCP viewport online.</div></div>' +
       '      <div class="sculta-card"><h4>Recent Exports</h4><div class="sculta-exports" id="sculta-exports"></div></div>' +
       '      <div class="sculta-card"><h4>Quick Live Build</h4><div class="sculta-quick" id="sculta-quick"></div></div>' +
       '    </aside>' +
       '  </div>' +
       '</div>';
     document.body.appendChild(overlay);
-
     canvas = document.getElementById('sculta-viewport');
-    ctx = canvas.getContext('2d');
+    bindOverlay();
+    return overlay;
+  }
 
-    var pointers = {};
-    var pinchDist = 0;
-    function pointerDist() {
-      var pts = Object.keys(pointers).map(function (k) { return pointers[k]; });
-      if (pts.length < 2) return 0;
-      var dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
-      return Math.sqrt(dx * dx + dy * dy);
-    }
-    canvas.addEventListener('pointerdown', function (e) {
-      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      canvas.setPointerCapture(e.pointerId);
-      state.panning = e.button === 2 || e.shiftKey;
-      state.dragging = true;
-      state.lastX = e.clientX;
-      state.lastY = e.clientY;
-      pinchDist = pointerDist();
-      canvas.focus();
-    });
-    canvas.addEventListener('pointermove', function (e) {
-      if (pointers[e.pointerId]) pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      if (Object.keys(pointers).length === 2) {
-        var d = pointerDist();
-        if (pinchDist > 0 && d > 0) {
-          state.distance = Math.max(3, Math.min(20, state.distance * (pinchDist / d)));
-        }
-        pinchDist = d;
-        return;
-      }
-      if (!state.dragging) return;
-      var dx = e.clientX - state.lastX;
-      var dy = e.clientY - state.lastY;
-      state.lastX = e.clientX;
-      state.lastY = e.clientY;
-      if (state.panning) {
-        state.panX += dx;
-        state.panY += dy;
-      } else {
-        state.yaw += dx * 0.01;
-        state.pitch = Math.max(-1.2, Math.min(1.2, state.pitch + dy * 0.01));
-      }
-    });
-    function endPointer(e) {
-      delete pointers[e.pointerId];
-      if (Object.keys(pointers).length === 0) {
-        state.dragging = false;
-        state.panning = false;
-      }
-    }
-    canvas.addEventListener('pointerup', endPointer);
-    canvas.addEventListener('pointercancel', endPointer);
+  function bindOverlay() {
+    canvas.addEventListener('pointerdown', function () { canvas.focus(); });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    canvas.addEventListener('wheel', function (e) {
-      e.preventDefault();
-      state.distance = Math.max(3, Math.min(20, state.distance + e.deltaY * 0.01));
-    }, { passive: false });
-    canvas.addEventListener('keydown', function (e) {
-      var step = 0.12;
-      if (e.key === 'ArrowLeft') { state.yaw -= step; e.preventDefault(); }
-      else if (e.key === 'ArrowRight') { state.yaw += step; e.preventDefault(); }
-      else if (e.key === 'ArrowUp') { state.pitch = Math.max(-1.2, state.pitch - step); e.preventDefault(); }
-      else if (e.key === 'ArrowDown') { state.pitch = Math.min(1.2, state.pitch + step); e.preventDefault(); }
-      else if (e.key === '+' || e.key === '=') { state.distance = Math.max(3, state.distance - 0.6); e.preventDefault(); }
-      else if (e.key === '-') { state.distance = Math.min(20, state.distance + 0.6); e.preventDefault(); }
-    });
-
-    overlay.querySelectorAll('[data-sculta-zoom]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var z = btn.getAttribute('data-sculta-zoom');
-        if (z === 'in') state.distance = Math.max(3, state.distance - 1.2);
-        if (z === 'out') state.distance = Math.min(20, state.distance + 1.2);
-        if (z === 'fit') { state.distance = 8; state.panX = 0; state.panY = 0; }
-        log('Zoom ' + z);
-      });
-    });
 
     overlay.querySelectorAll('[data-sculta-act]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -499,18 +580,30 @@
         if (act === 'wire') {
           state.wireframe = !state.wireframe;
           btn.classList.toggle('is-on', state.wireframe);
+          applyMaterial();
           log(state.wireframe ? 'Wireframe on' : 'Shaded mode');
         }
         if (act === 'spin') {
           state.autoRotate = !state.autoRotate;
           btn.classList.toggle('is-on', state.autoRotate);
+          log(state.autoRotate ? 'Auto-rotate on' : 'Auto-rotate off');
         }
         if (act === 'reset') {
-          state.yaw = 0.6; state.pitch = 0.35; state.distance = 8;
-          state.panX = 0; state.panY = 0;
+          if (renderer) resetCamera();
           log('Camera reset');
         }
-        if (act === 'idle') log('Idle — waiting for agent build');
+        if (act === 'idle') log('Idle. Waiting for agent build');
+      });
+    });
+
+    overlay.querySelectorAll('[data-sculta-zoom]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var z = btn.getAttribute('data-sculta-zoom');
+        if (!renderer) return;
+        if (z === 'in') dolly(0.8);
+        if (z === 'out') dolly(1.25);
+        if (z === 'fit') resetCamera();
+        log('Zoom ' + z);
       });
     });
 
@@ -524,6 +617,7 @@
         state.texture = key;
         textures.querySelectorAll('.sculta-texture-btn').forEach(function (x) { x.classList.remove('is-on'); });
         b.classList.add('is-on');
+        applyMaterial();
         log('Material applied · ' + MATERIALS[key].label);
       });
       textures.appendChild(b);
@@ -548,6 +642,8 @@
       state.name = 'empty';
       state.verts = state.tris = state.parts = 0;
       updateStats();
+      applyModel(false);
+      renderExportsActive(null);
       log('Scene cleared');
     });
     quick.appendChild(clear);
@@ -563,15 +659,6 @@
       });
       exports.appendChild(row);
     });
-
-    requestAnimationFrame(frame);
-    return overlay;
-  }
-
-  function renderExportsActive(name) {
-    document.querySelectorAll('.sculta-export-row').forEach(function (row) {
-      row.classList.toggle('is-active', row.dataset.name === name);
-    });
   }
 
   function open() {
@@ -579,10 +666,26 @@
     overlay.hidden = false;
     log('Studio opened');
     updateStats();
+    loadThree().then(function (ok) {
+      if (!overlay || overlay.hidden) return;
+      var empty = document.getElementById('sculta-viewport-empty');
+      if (!ok) {
+        if (empty) {
+          empty.hidden = false;
+          empty.textContent = '3D engine could not load. Check the vendored three.js files in /vendor/three.';
+        }
+        return;
+      }
+      if (!renderer) initScene();
+      applyModel(false);
+      if (modelMesh) fitToModel();
+      startLoop();
+    });
   }
 
   function close() {
     if (overlay) overlay.hidden = true;
+    stopLoop();
   }
 
   function wireButtons() {
@@ -603,7 +706,6 @@
   } else {
     wireButtons();
   }
-  // Re-bind when engine grid re-renders
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('.engine-open[data-engine="sculta"]');
     if (t) {

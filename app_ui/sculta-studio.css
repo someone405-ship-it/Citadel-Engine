@@ -284,3 +284,19 @@
   line-height: 1.45;
   color: rgba(170, 180, 200, 0.5);
 }
+
+/* ── WebGL viewport canvas ── */
+.sculta-viewport-wrap { position: relative; }
+#sculta-viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+#sculta-viewport:active { cursor: grabbing; }
+#sculta-viewport:focus-visible { box-shadow: inset 0 0 0 1px rgba(200, 210, 230, 0.35); }
+.sculta-zoom-btn svg { display: block; }
