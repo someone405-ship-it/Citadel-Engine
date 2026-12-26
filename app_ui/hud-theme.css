@@ -329,3 +329,7 @@ html, body {
   box-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
   filter: brightness(1.6) drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
 }
+
+/* ── Line icons replace symbol glyphs (no emoji rendering) ── */
+.quick-ic svg { display: block; margin: auto; color: #c8d0dc; }
+.owner-spark svg { width: 13px; height: 13px; vertical-align: -2px; color: #c8d0dc; }
