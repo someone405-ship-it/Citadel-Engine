@@ -79,7 +79,7 @@
       '</button>' +
       '<div class="ce-owner-bubble-card">' +
       '  <button type="button" class="ce-owner-bubble-close" id="ce-owner-bubble-close" aria-label="Collapse">×</button>' +
-      '  <div class="ce-owner-bubble-brand"><img class="ce-owner-bubble-logo" src="/citadel-engine-icon.png" alt="Citadel Engine" width="30" height="30" /><span>Citadel Engine</span></div>' +
+      '  <div class="ce-owner-bubble-brand"><img class="ce-owner-bubble-logo" src="/citadel-app-icon.png" alt="Citadel Engine" width="30" height="30" /><span>Citadel Engine</span></div>' +
       '  <div class="ce-owner-bubble-kicker">Shout-out</div>' +
       '  <div class="ce-owner-bubble-title">Original creator</div>' +
       '  <div class="ce-owner-bubble-handle">' + OWNER + '</div>' +

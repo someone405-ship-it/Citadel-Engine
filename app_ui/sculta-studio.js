@@ -383,7 +383,7 @@
     overlay.innerHTML =
       '<div class="sculta-studio-shell" role="dialog" aria-label="Sculta Live 3D Studio">' +
       '  <div class="sculta-studio-top">' +
-      '    <div class="sculta-studio-brand"><img class="sculta-studio-logo" src="/citadel-engine-icon.png" alt="Citadel Engine" width="34" height="34" /><div><h2>Sculta Live 3D Studio</h2><p class="sub">Citadel Engine · agent geometry viewport</p></div></div>' +
+      '    <div class="sculta-studio-brand"><img class="sculta-studio-logo" src="/citadel-app-icon.png" alt="Citadel Engine" width="34" height="34" /><div><h2>Sculta Live 3D Studio</h2><p class="sub">Citadel Engine · agent geometry viewport</p></div></div>' +
       '    <div class="sculta-studio-actions">' +
       '      <button type="button" class="sculta-chip" data-sculta-act="idle">Idle</button>' +
       '      <button type="button" class="sculta-chip" data-sculta-act="wire">Wireframe</button>' +

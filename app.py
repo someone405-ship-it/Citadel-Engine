@@ -935,7 +935,7 @@ class AppHandler(BaseHTTPRequestHandler):
                      "/nexus-design-system.css": "nexus-design-system.css",
                      "/citadel-engine-theme.css": "citadel-engine-theme.css",
                      "/connection-theme.css": "connection-theme.css",
-                     "/citadel-engine-icon.png": "citadel-engine-icon.png",
+                     "/citadel-engine-icon.png": "citadel-engine-icon.png", "/citadel-app-icon.png": "citadel-app-icon.png",
                      "/citadel-branding.js": "citadel-branding.js"}
         if path in ui_assets:
             return self._serve_file(os.path.join(UI_DIR, ui_assets[path]))

@@ -314,8 +314,8 @@ html, body {
   border-radius: 12px !important;
   background: radial-gradient(circle at 50% 35%, #1f2433 0%, #0d0e12 75%) !important;
   border: 1px solid rgba(200, 210, 230, 0.4) !important;
-  box-shadow: 0 0 0 3px rgba(200, 210, 230, 0.06), 0 0 18px rgba(140, 150, 255, 0.25) !important;
-  filter: brightness(1.6) drop-shadow(0 0 6px rgba(160, 170, 255, 0.7)) !important;
+  box-shadow: 0 0 0 3px rgba(200, 210, 230, 0.06), 0 0 18px rgba(255, 255, 255, 0.12) !important;
+  filter: brightness(1.6) drop-shadow(0 0 6px rgba(255, 255, 255, 0.45)) !important;
 }
 
 .hero-logo {
@@ -326,6 +326,6 @@ html, body {
   border-radius: 16px;
   background: radial-gradient(circle at 50% 35%, #1f2433 0%, #0d0e12 75%);
   border: 1px solid rgba(200, 210, 230, 0.35);
-  box-shadow: 0 0 24px rgba(140, 150, 255, 0.25);
-  filter: brightness(1.6) drop-shadow(0 0 8px rgba(160, 170, 255, 0.7));
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
+  filter: brightness(1.6) drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
 }
