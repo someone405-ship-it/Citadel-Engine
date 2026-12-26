@@ -1,4 +1,4 @@
-# Citadel Engine 2.3.0
+# Citadel Engine 2.4.0
 
 Local AI command center for **Roblox Studio** — cloud agents, local Ollama models, Sculta, OpenSidian, skills, and self-train memory.
 
@@ -14,8 +14,11 @@ Dev live preview (any OS): `python preview_server.py` then open the printed
 
 For Local Chat: install [Ollama](https://ollama.com), then Pull **Qwen2.5-Coder 1.5B** inside the app.
 
-## Highlights (2.3.0)
+## Highlights (2.4.0)
 
+- **🎙 Built-in Voice Studio** — Piper/Edge/system TTS, character presets,
+  describe-a-voice, batch narration, mic record + import; AI agents create
+  parts via MCP tools and every action is logged by part name
 - **🎲 Daily Challenge + Forge→Vault** — a deterministic build brief every day
 - **🏆 Builder Badges, synthesized UI sounds, Studio snapshots, session report export, clipboard→vault capture** — the surprise layer
 - **OpenCode AI** — local `opencode serve` agent panel (Build/Plan/Ask, Think

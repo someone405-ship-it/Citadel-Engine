@@ -189,7 +189,7 @@ def capability_report() -> dict[str, Any]:
     return {
         "ok": True,
         "product": "Citadel Engine",
-        "version": "1.0.9",
+        "version": APP_VERSION if "APP_VERSION" in dir() else "2.4.0",
         "studio_running": running,
         "studio_mcp_port": studio_mcp_port(),
         "studio_mcp_port_open": mcp_up,

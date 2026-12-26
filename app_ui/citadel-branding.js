@@ -1,11 +1,11 @@
 // Citadel Engine branding bootstrap
-window.CITADEL_BRAND = { name: 'Citadel Engine', version: '2.3.0' };
+window.CITADEL_BRAND = { name: 'Citadel Engine', version: '2.4.0' };
 
 (function () {
   'use strict';
   try {
     var ver = document.getElementById('brand-ver');
-    if (ver) ver.textContent = 'V2.3.0';
+    if (ver) ver.textContent = 'V2.4.0';
     document.title = 'Citadel Engine';
   } catch (e) {}
 

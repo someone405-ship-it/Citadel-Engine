@@ -25,6 +25,7 @@
     { id: 'snapshot', icon: '📸', name: 'Snapshot!', desc: 'Capture a Studio snapshot in AI Preview' },
     { id: 'snow', icon: '❄', name: 'Let It Snow', desc: 'Turn on the snow theme' },
     { id: 'daily', icon: '🎲', name: 'Daily Devotee', desc: 'Roll the Daily Challenge' },
+    { id: 'first-voice', icon: '🎙', name: 'Smooth Talker', desc: 'Make your first voice-audio part' },
     { id: 'konami', icon: '🕹', name: 'Secret Keeper', desc: '↑↑↓↓←→←→ B A — you found it' }
   ];
   var byId = {};
@@ -108,6 +109,7 @@
   document.addEventListener('citadel:snow', function () { unlock('snow'); });
   document.addEventListener('citadel:daily', function () { unlock('daily'); });
   document.addEventListener('citadel:konami', function () { unlock('konami'); });
+  document.addEventListener('citadel:voice', function () { unlock('first-voice'); });
 
   // Panel-open badges: wrap the public open() of the main panels once loaded.
   function panelOpened(name) {

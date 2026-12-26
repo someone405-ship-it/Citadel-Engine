@@ -72,6 +72,7 @@ try:
     import opencode_bridge  # noqa: E402  (2.2.0: OpenCode server + MCP install)
     import citadel_graph  # noqa: E402  (2.2.0: vault connections with purposes)
     import citadel_report  # noqa: E402  (2.3.0: session report markdown)
+    import voice_studio  # noqa: E402  (2.4.0: built-in voice studio)
     try:
         import figma_bridge  # noqa: E402
     except Exception:
@@ -81,7 +82,7 @@ except Exception as _boot_exc:
     raise
 
 APP_NAME = "Citadel Engine"
-APP_VERSION = "2.3.0"  # kept in sync with ./VERSION by launch_desktop.py
+APP_VERSION = "2.4.0"  # kept in sync with ./VERSION by launch_desktop.py
 
 bridge.EMBEDDED_MODE = True
 
@@ -1178,6 +1179,35 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/forge/catalog":
             return self._send_json(200, citadel_forge.catalog())
 
+        if path == "/api/voice/engines":
+            try:
+                return self._send_json(200, voice_studio.discover_engines())
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/voice/parts":
+            try:
+                return self._send_json(200, voice_studio.list_parts())
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/voice/log":
+            try:
+                from urllib.parse import parse_qs as _pq4
+                _qs4 = _pq4(urlparse(self.path).query)
+                return self._send_json(200, voice_studio.recent_logs(int((_qs4.get("limit") or ["40"])[0])))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc), "logs": []})
+
+        if path == "/api/voice/file":
+            try:
+                from urllib.parse import parse_qs as _pq5
+                _qs5 = _pq5(urlparse(self.path).query)
+                _f = voice_studio.part_file((_qs5.get("name") or [""])[0])
+                return self._send_bytes(200, _f.read_bytes(), mimetypes.guess_type(str(_f))[0] or "audio/wav")
+            except Exception as exc:
+                return self._send_json(404, {"ok": False, "error": str(exc)})
+
         if path == "/api/forge/daily":
             try:
                 from urllib.parse import parse_qs as _pq3
@@ -1351,6 +1381,50 @@ class AppHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 return self._send_json(500, {"ok": False, "error": f"Could not launch editor: {exc}"})
 
+
+        if path == "/api/voice/generate":
+            try:
+                _actor = str(body.get("actor") or "user")
+                if _actor == "user":
+                    _actor = "voice-studio"  # panel; generate() labels it "You"
+                return self._send_json(200, voice_studio.generate({**body, "actor": _actor}))
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(502, {"ok": False, "error": str(exc)})
+
+        if path == "/api/voice/design":
+            try:
+                return self._send_json(200, voice_studio.design_voice(str(body.get("description") or "")))
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/voice/record":
+            try:
+                return self._send_json(200, voice_studio.save_upload(body, "record"))
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path == "/api/voice/import":
+            try:
+                return self._send_json(200, voice_studio.save_upload(body, "import"))
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        if path in ("/api/voice/rename", "/api/voice/delete", "/api/voice/tag"):
+            try:
+                _fn = {"/api/voice/rename": voice_studio.rename_part,
+                       "/api/voice/delete": voice_studio.delete_part,
+                       "/api/voice/tag": voice_studio.tag_part}[path]
+                return self._send_json(200, _fn(body))
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path == "/api/opencode/start":
             try:

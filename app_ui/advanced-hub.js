@@ -116,7 +116,7 @@
         alert(d.ok ? ('Citadel ' + d.current + ' → latest ' + d.latest + (d.has_update ? '\n\nA new version is available:\n' + d.url : '\n\nYou are up to date.')) : ('Update check: ' + (d.error || 'unavailable offline')));
       }).catch(function (e) { alert('Update check failed: ' + e); });
     });
-    [['⚒ Forge','CitadelForge'],['▦ Dashboard','CitadelDashboard'],['🎮 Templates','CitadelGameTemplates'],['🧠 Knowledge','CitadelKnowledgeVault'],['🗂 Memory','CitadelMemoryVault'],['♥ Skill Health','CitadelSkillHealth'],['🧩 Modules','CitadelUnifiedModules'],['🩺 Doctor','CitadelConnectionDoctor'],['◆ OpenCode','CitadelOpenCode'],['👁 AI Preview','CitadelAiPreview']].forEach(function (kv) {
+    [['⚒ Forge','CitadelForge'],['▦ Dashboard','CitadelDashboard'],['🎮 Templates','CitadelGameTemplates'],['🧠 Knowledge','CitadelKnowledgeVault'],['🗂 Memory','CitadelMemoryVault'],['♥ Skill Health','CitadelSkillHealth'],['🧩 Modules','CitadelUnifiedModules'],['🩺 Doctor','CitadelConnectionDoctor'],['◆ OpenCode','CitadelOpenCode'],['👁 AI Preview','CitadelAiPreview'],['🎙 Voice Studio','CitadelVoiceStudio']].forEach(function (kv) {
       btn(kv[0], function () { if (window[kv[1]]) window[kv[1]].open(); });
     });
   }

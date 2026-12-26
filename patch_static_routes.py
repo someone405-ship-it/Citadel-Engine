@@ -94,6 +94,7 @@ def apply() -> None:
                 ensure_js("/thinking-anim.js")
                 ensure_js("/sounds.js")
                 ensure_js("/achievements.js")
+                ensure_js("/voice-studio.js")
 
                 if changed:
                     data = text.encode("utf-8")

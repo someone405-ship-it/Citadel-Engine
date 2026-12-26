@@ -24,6 +24,7 @@ no ambiguity about provenance.
   when the tab is hidden).
 - Splash/boot pacing: minimum boot animation 5.0s → 1.5s, failsafe 9.5s → 4s
   (in `app_ui/app.js`, `app_ui/app-controller.js`, `citadel.js`, inline failsafe).
+- `voice_studio.py` + `app_ui/voice-studio.js` — original built-in TTS/record/import studio (see boundary note below).
 - `citadel_kit.py` — removed the copied obfuscation-noise block
   (`_0xC1/_0xC2/_0xN*`); style-guide/gate content kept, header rewritten.
 
@@ -47,6 +48,18 @@ Across repo-owned sources (app, bridge, UI, skills, tools, docs, launcher):
 
 `tests/test_rebrand.py` enforces: no legacy brand strings in repo-owned
 sources, and no re-introduction of the old one-line UI stubs.
+
+## VoiceStudio inspiration boundary (2.4.0)
+
+The built-in Voice Studio was inspired by the upstream
+[VoiceStudio](https://github.com/debpalash/voicestudio) project
+(AGPL-3.0-only, © Palash Debnath and contributors). Only *ideas* were
+gathered (local engines, voice design by description, narration
+batching, MCP access, named activity). **No VoiceStudio code, model
+weights or binaries are copied or vendored** — `voice_studio.py`, the
+preset catalog and the panel are original Citadel code running on
+Piper / Edge TTS / OS system voices already present on the user's
+machine. VoiceStudio's own AGPL terms continue to apply to its repo.
 
 ## Kept as-is under their own licences (not rebranded, not rewritten)
 

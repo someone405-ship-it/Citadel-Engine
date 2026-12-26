@@ -32,12 +32,16 @@
   const count = document.getElementById('engines-count');
   const refresh = document.getElementById('engines-refresh');
   let engines = [];
-  const glyphs = {forge:'⚒',opencode:'◆',defold:'D',construct:'C3',bevy:'Bv',roblox:'R',sculta:'S',opensidian:'O',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
+  const glyphs = {forge:'⚒',opencode:'◆',voicestudio:'🎙',defold:'D',construct:'C3',bevy:'Bv',roblox:'R',sculta:'S',opensidian:'O',unity:'U',unreal:'UE',godot:'G',blender:'B',gamemaker:'GM',o3de:'3D',maya:'M',houdini:'H',cinema4d:'C4',vscode:'</>',ollama:'AI'};
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
   function openIntegrated(id) {
     if (id === 'sculta' && window.CitadelScultaStudio && typeof window.CitadelScultaStudio.open === 'function') {
       window.CitadelScultaStudio.open();
+      return true;
+    }
+    if (id === 'voicestudio' && window.CitadelVoiceStudio && typeof window.CitadelVoiceStudio.open === 'function') {
+      window.CitadelVoiceStudio.open();
       return true;
     }
     if (id === 'opencode' && window.CitadelOpenCode && typeof window.CitadelOpenCode.open === 'function') {

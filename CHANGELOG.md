@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.4.0
+
+- **Built-in Voice Studio** (`voice_studio.py`, 🎙 panel) — original-code
+  speech studio with three engine backends, auto-selected: **Piper**
+  (offline neural; drop `.onnx` voices into `AudioLab/Voices`), **Edge TTS**
+  (`pip install edge-tts`), and the **system voice** (Windows SAPI, macOS
+  `say`, Linux espeak-ng/festival/flite). Character presets (Narrator,
+  Goblin, Villain, Robot, Kid…), rate/pitch controls, and
+  **describe-a-voice** ("fast squeaky goblin" → matching preset).
+- **Make your own audio** — microphone recording (MediaRecorder) and file
+  import land in the same parts library as TTS output: play, rename, tag
+  (VO/NPC/SFX/Music/System), delete.
+- **Batch narration** — one line = one part, numbered, for stories/quests.
+- **AI-accessible** — `citadel_voice_list_engines`, `citadel_voice_generate`
+  (text or lines, preset/voice/engine/rate/pitch, `actor` name) and
+  `citadel_voice_list_parts` MCP tools, so OpenCode/browser agents (e.g.
+  Antigravity via MCP) can create audio parts themselves.
+- **Named activity log** — every generate/batch/record/import/rename/tag/
+  delete/design action writes a journal line naming the part, engine,
+  voice, word count and duration (e.g. "🎙 generated part 'GoblinWarning' —
+  🤖 AI (antigravity) · system (goblin) · 3 words…"), shown live in the
+  panel and in AI Preview activity.
+- New badge "Smooth Talker" for the first voice part. Version 2.4.0.
+
+Feature ideas were gathered from the upstream VoiceStudio project
+(AGPL-3.0); no upstream code, models or binaries are included — see
+REBRAND-NOTES.md.
+
 ## 2.3.0
 
 - **Builder Badges** — 17 achievements (First Forge, Master Smith, Production

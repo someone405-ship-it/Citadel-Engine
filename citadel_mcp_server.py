@@ -43,6 +43,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"from": {"type": "string"}, "to": {"type": "string"}, "relation": {"type": "string"}}, "required": ["from", "to"]}},
     {"name": "feature_tree_sync_vault", "description": "Write Systems-Map.md and feature notes into the OpenSidian vault.", "inputSchema": {"type": "object", "properties": {}}},
     {"name": "citadel_get_agent_context", "description": "Role-aware handoff packet for architect/builder.", "inputSchema": {"type": "object", "properties": {"agent_id": {"type": "string"}}, "required": ["agent_id"]}},
+    {"name": "citadel_voice_list_engines", "description": "List built-in Voice Studio TTS engines, voices and character presets.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "citadel_voice_generate", "description": "Generate a speech audio part with the built-in Voice Studio. Saves the file, tags it and writes a journal log naming the part. actor should identify you, e.g. 'opencode' or 'antigravity'.", "inputSchema": {"type": "object", "properties": {"text": {"type": "string"}, "lines": {"type": "array", "items": {"type": "string"}}, "name": {"type": "string"}, "engine": {"type": "string", "enum": ["auto", "piper", "edge", "system"]}, "voice": {"type": "string"}, "preset": {"type": "string"}, "rate": {"type": "number"}, "pitch": {"type": "integer"}, "actor": {"type": "string"}}, "required": []}},
+    {"name": "citadel_voice_list_parts", "description": "List Voice Studio audio parts (name, engine, tag, duration).", "inputSchema": {"type": "object", "properties": {}}},
     {"name": "citadel_create_workspace_backup", "description": "Backup workspace state and vault.", "inputSchema": {"type": "object", "properties": {}}},
 ]
 
@@ -150,6 +153,15 @@ def _call(name, a):
                 "Never mark a task done without verification evidence.",
             ],
         }
+    if name == "citadel_voice_list_engines":
+        import voice_studio as vs
+        return vs.discover_engines()
+    if name == "citadel_voice_generate":
+        import voice_studio as vs
+        return vs.generate({**a, "actor": str(a.get("actor") or "mcp-agent")})
+    if name == "citadel_voice_list_parts":
+        import voice_studio as vs
+        return vs.list_parts()
     if name == "citadel_create_workspace_backup":
         return cw.create_backup()
     raise ValueError("Unknown Citadel MCP tool: " + str(name))

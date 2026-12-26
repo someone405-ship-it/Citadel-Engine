@@ -75,6 +75,8 @@ def feature_matrix() -> dict[str, Any]:
              "desc": "GET /api/report/session — Markdown report of activity, task, Sculta, vault, Studio."},
             {"id": "studio_snapshot", "name": "Studio Snapshot", "group": "Studio", "status": "ready",
              "desc": "POST /api/preview/studio captures the Studio viewport into the AI Preview gallery."},
+            {"id": "voice_studio", "name": "Voice Studio (built-in)", "group": "Audio", "status": "ready",
+             "desc": "Piper/Edge/system TTS, character presets, describe-a-voice, batch narration, mic record + import; citadel_voice_* MCP tools for agents; every action logged by part name."},
             {"id": "advanced_hub", "name": "Advanced Hub", "group": "UI", "status": "ready",
              "desc": "One panel to launch and verify every surface."},
         ],
@@ -110,6 +112,8 @@ def list_tools() -> list[dict[str, str]]:
         {"id": "studio.wait", "desc": "POST /api/studio/wait {timeout}"},
         {"id": "preview.ai_state", "desc": "GET /api/preview/ai-state"},
         {"id": "vault.connections", "desc": "GET /api/vault/connections"},
+        {"id": "voice.generate", "desc": "POST /api/voice/generate {text|lines,name,engine,voice,preset,actor}"},
+        {"id": "voice.parts", "desc": "GET /api/voice/parts + /api/voice/log"},
         {"id": "diagnostics.ping", "desc": "Health ping all subsystems"},
     ]
 
