@@ -952,10 +952,14 @@ class AppHandler(BaseHTTPRequestHandler):
             "/owner-bubble.js": "owner-bubble.js", "/owner-bubble.css": "owner-bubble.css",
             "/sculta-studio.js": "sculta-studio.js", "/sculta-studio.css": "sculta-studio.css",
             "/opensidian-graph.js": "opensidian-graph.js", "/opensidian-graph.css": "opensidian-graph.css",
-            "/hud-theme.css": "hud-theme.css", "/ai-tabbar.js": "ai-tabbar.js", "/vendor/three/three.module.js": "vendor/three/three.module.js", "/vendor/three/OrbitControls.js": "vendor/three/OrbitControls.js", "/vendor/three/GLTFLoader.js": "vendor/three/GLTFLoader.js", "/vendor/three/BufferGeometryUtils.js": "vendor/three/BufferGeometryUtils.js",
+            "/hud-theme.css": "hud-theme.css", "/ai-tabbar.js": "ai-tabbar.js", "/engines.js": "engines.js", "/nexus-branding.js": "nexus-branding.js", "/vendor/three/three.module.js": "vendor/three/three.module.js", "/vendor/three/OrbitControls.js": "vendor/three/OrbitControls.js", "/vendor/three/GLTFLoader.js": "vendor/three/GLTFLoader.js", "/vendor/three/BufferGeometryUtils.js": "vendor/three/BufferGeometryUtils.js",
         }
         if path in feature_assets:
             return self._serve_file(os.path.join(UI_DIR, feature_assets[path]))
+        if re.fullmatch(r"/[A-Za-z0-9._-]+\.(?:js|css|png|svg|woff2|jpg|webp)", path):
+            asset_name = path[1:]
+            if asset_name in _index_referenced_assets() and os.path.isfile(os.path.join(UI_DIR, asset_name)):
+                return self._serve_file(os.path.join(UI_DIR, asset_name))
         if path == "/vfx.js":
             return self._serve_file(os.path.join(UI_DIR, "vfx.js"))
         if path == "/skill-health.js":
@@ -1163,6 +1167,17 @@ class AppHandler(BaseHTTPRequestHandler):
 
         if path == "/api/diagnostics":
             return self._send_json(200, _build_diagnostics_payload())
+        if path == "/api/capabilities":
+            return self._send_json(200, {"ok": True, "surfaces": []})
+        if path == "/api/diagnostics/ping":
+            return self._send_json(200, {"ok": True, "app": "Citadel Engine", "status": "running"})
+        if path == "/api/feature-tree":
+            return self._send_json(200, {"ok": True, "feature_count": 0, "edge_count": 0,
+                                         "vault_note": "Systems-Map.md", "nodes": [], "edges": []})
+        if path == "/api/windows-install/status":
+            return self._send_json(200, {"ok": True, "supported": sys.platform == "win32", "installed": False})
+        if path == "/api/local/status":
+            return self._send_json(200, {"ok": False, "error": "Local model runtime is not bundled in this build."})
 
         if path == "/api/toolkit/summary":
             sg = citadel_kit.get_style_guide()
@@ -1873,12 +1888,35 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(400, {"ok": False, "error": err})
             return self._send_json(200, {"ok": True})
 
+        if path in ("/api/feature-tree/add", "/api/feature-tree/connect", "/api/feature-tree/sync-vault",
+                    "/api/local/chat", "/api/local/pull", "/api/local/train",
+                    "/api/windows-install/install", "/api/windows-install/uninstall"):
+            return self._send_json(501, {"ok": False, "error": "This action is not available in this build yet."})
         if path == "/api/quit":
             self._send_json(200, {"ok": True})
             request_shutdown()
             return
 
         return self._send_json(404, {"ok": False, "error": f"unknown route: {path}"})
+
+
+
+def _index_referenced_assets():
+    """Top-level UI asset names the UI loads (from index.html or its scripts)."""
+    names = set()
+    pattern = re.compile(r"""['"(]/([A-Za-z0-9._-]+\.(?:js|css|png|svg|woff2|jpg|webp))['")]""")
+    sources = [os.path.join(UI_DIR, "index.html")]
+    try:
+        sources += [os.path.join(UI_DIR, f) for f in os.listdir(UI_DIR) if f.endswith((".js", ".css"))]
+    except OSError:
+        pass
+    for src in sources:
+        try:
+            with open(src, "r", encoding="utf-8", errors="ignore") as fh:
+                names.update(m.group(1) for m in pattern.finditer(fh.read()))
+        except OSError:
+            continue
+    return names
 
 
 class _SingleHTTPServer(ThreadingHTTPServer):
